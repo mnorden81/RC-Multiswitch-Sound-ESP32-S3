@@ -471,10 +471,15 @@ void soundLuaSounds(LuaMenu& m) {
 // ── Sound-Zuordnung (v1.07, Felder direkt nach dem letzten Sound) ───────────────────────────────
 // "Platz" waehlt nur aus, welcher Platz gerade bearbeitet wird (nicht
 // gespeichert). "Datei" zeigt die Dateien im Sound-Speicher als
-// Auswahlliste: "(leer)", dann die aktuelle Datei des Platzes, dann die
-// uebrigen alphabetisch. Namen auf 12 Zeichen gekuerzt. Die Liste wird bei
-// jedem Abruf neu gelesen; get/set rechnen mit derselben Liste, solange sich
-// zwischen Anzeige und Schreiben nichts an den Dateien aendert. Neue
+// Auswahlliste: "(leer)", dann alle Dateien alphabetisch. Namen auf 12
+// Zeichen gekuerzt. Die Reihenfolge haengt NICHT von der aktuellen Datei ab:
+// das ELRS-Lua laedt nach dem Schreiben nur den Wert von "Datei" neu und
+// behaelt die alte Liste, darum muss jede Datei auf ihrer Position bleiben
+// (bis v1.13/v0.15/v7.26 stand die aktuelle Datei vorne, nach der Auswahl
+// zeigte der Sender dann den alten Namen). Fehlt die aktuelle Datei oder
+// passt sie nicht mehr in die Liste, steht sie ganz hinten. Die Liste wird
+// bei jedem Abruf neu gelesen; get/set rechnen mit derselben Liste, solange
+// sich zwischen Anzeige und Schreiben nichts an den Dateien aendert. Neue
 // Dateien erscheinen am Sender nach erneutem Oeffnen des Menues. Das ELRS-
 // Lua laedt "Datei" und "Groesse" neu, wenn "Platz" geaendert wird.
 static uint8_t luaMapSlot = 3;   // Sound 1
@@ -484,6 +489,14 @@ static constexpr int    LUA_FILE_MAX      = 20;
 static char    luaFileOpts[LUA_FILE_OPTS_MAX + 16];
 static char    luaFileNames[LUA_FILE_MAX][SND_FILE_LEN];
 static uint8_t luaFileCount = 0;   // ohne "(leer)"
+static uint8_t luaFileCur   = 0;   // Position der aktuellen Datei, 0 = (leer)
+
+static void luaShortName(const char* name, char* out, size_t outLen) {
+    size_t nl = strlen(name);
+    if (nl > 4 && strcasecmp(name + nl - 4, ".wav") == 0) nl -= 4;
+    if (nl > 12) snprintf(out, outLen, "%.11s~", name);
+    else         snprintf(out, outLen, "%.*s", (int)nl, name);
+}
 
 static void luaBuildFileList() {
     // Liste nur kurz auf dem Heap (statisch waeren es 2,5 KB dauerhaft weniger
@@ -492,21 +505,33 @@ static void luaBuildFileList() {
     int n = files ? soundListFiles(files, SND_LIST_MAX) : 0;
     const char* cur = scfg.Sound_File[luaMapSlot];
     luaFileCount = 0;
+    luaFileCur   = 0;
     size_t len = snprintf(luaFileOpts, sizeof(luaFileOpts), "(leer)");
-    auto add = [&](const char* name) {
-        if (luaFileCount >= LUA_FILE_MAX) return;
+    // Platz fuer die aktuelle Datei freihalten, bis sie in der Liste steht,
+    // damit sie notfalls hinten angehaengt werden kann
+    char curShort[16] = "";
+    if (cur[0]) luaShortName(cur, curShort, sizeof(curShort));
+    auto add = [&](const char* name, bool reserve) -> bool {
+        size_t needCnt = reserve ? 2 : 1;
+        size_t needLen = reserve ? 1 + strlen(curShort) : 0;
+        if (luaFileCount + needCnt > (size_t)LUA_FILE_MAX) return false;
         char shortName[16];
-        size_t nl = strlen(name);
-        if (nl > 4 && strcasecmp(name + nl - 4, ".wav") == 0) nl -= 4;
-        if (nl > 12) snprintf(shortName, sizeof(shortName), "%.11s~", name);
-        else         snprintf(shortName, sizeof(shortName), "%.*s", (int)nl, name);
-        if (len + 1 + strlen(shortName) > LUA_FILE_OPTS_MAX) return;
+        luaShortName(name, shortName, sizeof(shortName));
+        if (len + 1 + strlen(shortName) + needLen > LUA_FILE_OPTS_MAX) return false;
         len += snprintf(luaFileOpts + len, sizeof(luaFileOpts) - len, ";%s", shortName);
         snprintf(luaFileNames[luaFileCount++], SND_FILE_LEN, "%s", name);
+        return true;
     };
-    if (cur[0]) add(cur);   // aktuelle Datei immer sichtbar, auch wenn sie fehlt
-    for (int i = 0; i < n; i++)
-        if (strcasecmp(files[i].name, cur) != 0) add(files[i].name);
+    // Bei der ersten Datei, die nicht mehr passt, aufhoeren (keine Luecken,
+    // sonst verschieben sich spaeter die Positionen)
+    for (int i = 0; i < n; i++) {
+        bool isCur = cur[0] && strcasecmp(files[i].name, cur) == 0;
+        if (isCur && luaFileCur) continue;   // doppelt (Gross-/Kleinschreibung)
+        if (!add(files[i].name, cur[0] && !luaFileCur && !isCur)) break;
+        if (isCur) luaFileCur = luaFileCount;
+    }
+    // aktuelle Datei fehlt auf dem Speicher oder passte nicht: ganz hinten
+    if (cur[0] && !luaFileCur && add(cur, false)) luaFileCur = luaFileCount;
     delete[] files;
 }
 static uint8_t luaGetMapSlot(uint8_t)               { return luaMapSlot; }
@@ -515,9 +540,9 @@ static void luaViewMapFile(uint8_t, LuaView& v, char*) {
     luaBuildFileList();
     v.text = luaFileOpts;
     v.max  = luaFileCount;
-    v.value = scfg.Sound_File[luaMapSlot][0] ? 1 : 0;
+    v.value = luaFileCur;
 }
-static uint8_t luaGetMapFile(uint8_t)               { return scfg.Sound_File[luaMapSlot][0] ? 1 : 0; }
+static uint8_t luaGetMapFile(uint8_t)               { return luaFileCur; }   // luaViewMapFile setzt den Wert
 static void    luaSetMapFile(uint8_t, uint8_t v) {
     luaBuildFileList();
     if (v == 0) soundMapSet(luaMapSlot, "");
