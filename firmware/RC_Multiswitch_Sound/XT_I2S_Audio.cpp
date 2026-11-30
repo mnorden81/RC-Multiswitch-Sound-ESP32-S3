@@ -717,6 +717,11 @@ XT_I2S_Class::XT_I2S_Class(uint8_t LRCLKPin, uint8_t BCLKPin, uint8_t I2SOutPin,
     pin_config.ws_io_num = LRCLKPin;
     pin_config.data_out_num = I2SOutPin;
     pin_config.data_in_num = I2S_PIN_NO_CHANGE;
+    // v1.13: kein MCLK-Ausgang. pin_config liegt in einem globalen Objekt und
+    // ist daher mit 0 vorbelegt - mck_io_num = 0 wuerde den Master-Takt auf
+    // GPIO0 legen (Strapping-Pin/BOOT-Taster). Der PCM5102A erzeugt seinen
+    // Takt selbst aus BCK (SCK auf GND), braucht also keinen MCLK.
+    pin_config.mck_io_num = I2S_PIN_NO_CHANGE;
 
     PortNum = PassedPortNum;
 
