@@ -2,6 +2,12 @@
 
 Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben. Noch keine Version ist auf der Platine getestet.
 
+## v1.13
+- Fix: Der I2S-Treiber hat den Master-Takt (MCLK) auf GPIO0 gelegt, den BOOT-Taster (Strapping-Pin). Jetzt wird kein MCLK mehr ausgegeben (`mck_io_num = I2S_PIN_NO_CHANGE`, wie im Sound Mini). Der PCM5102A braucht keinen MCLK.
+
+## v1.12
+- Mischer repariert: Kanal-Maske (negatives Sample zerstörte den anderen Kanal), Begrenzer statt Verzerrer, Volumen über 100 % kippt nicht mehr über, lineare Interpolation bei anderen Abtastraten und Motor-Drehzahl, 8-Bit-WAV richtig gelesen.
+
 ## v1.11 (RC_Common 1.5.2)
 - Lua: statt acht Ordnern „Ausgang 1“ bis „Ausgang 8“ ein Ordner „Ausgaenge“ mit Auswahl „Ausgang Nr“ (1–8), darunter Name, Quelle, Nr, Blink, AN, AUS, PWM Modus, Festwert, Test. Gleiches Prinzip wie Ordner „Sounds“ und RC-Multiswitch v5.05. 71 statt 132 Felder, das Menü lädt schneller.
 - Neue Feld-IDs: Ausgaenge 5–15, WLAN 16–19, UART B/C 20–24, Motor 25–37, Einstellungen 38–49, Gerätename 50, Sounds 51–58, Sound-Zuordnung 59–62, LED Farbfolge 63, Funk 64–71. NVS und Web-UI unverändert; der Sender lädt das Menü nach dem Update neu.
