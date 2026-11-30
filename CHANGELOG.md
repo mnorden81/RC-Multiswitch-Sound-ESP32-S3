@@ -2,6 +2,9 @@
 
 Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben. Noch keine Version ist auf der Platine getestet.
 
+## v1.14
+- Fix: Lua-Ordner „Sound-Zuordnung“: Die Auswahl „Datei“ übernimmt die gewählte Datei jetzt sichtbar. Bisher stand die aktuelle Datei vorne in der Liste; nach der Auswahl hat das Modul neu sortiert, das ELRS-Lua behält aber seine alte Liste und zeigte darum wieder den alten Namen (die Zuordnung wirkte „nicht übernommen“, ein zweiter Versuch konnte eine falsche Datei treffen). Jetzt bleibt die Liste immer alphabetisch und jede Datei auf ihrer Position. Fehlt die aktuelle Datei oder passt sie nicht mehr in die Liste (max. 20 Dateien / 200 Zeichen), steht sie ganz hinten. Gleich in allen Soundmodulen.
+
 ## v1.13
 - Fix: Der I2S-Treiber hat den Master-Takt (MCLK) auf GPIO0 gelegt, den BOOT-Taster (Strapping-Pin). Jetzt wird kein MCLK mehr ausgegeben (`mck_io_num = I2S_PIN_NO_CHANGE`, wie im Sound Mini). Der PCM5102A braucht keinen MCLK.
 
