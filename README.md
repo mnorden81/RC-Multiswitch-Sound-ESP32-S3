@@ -56,7 +56,7 @@ Board: ESP32-S3-DevKitC-1 N16R8 (oder Clone)
 Schritt für Schritt von den einzelnen Bauteilen bis zum getesteten Modul: Stückliste, Bestücken mit Fotos und Bestückungsplan, Anschlüsse, Inbetriebnahme, Gehäuse und Fehlersuche.
 [Bauanleitung öffnen](https://raw.githack.com/mnorden81/RC-Multiswitch-Sound-ESP32-S3/main/docs/bauanleitung/Bauanleitung.html) (Datei: [`docs/bauanleitung/Bauanleitung.html`](docs/bauanleitung/Bauanleitung.html)).
 
-## Firmware (v1.14, nicht auf Hardware getestet)
+## Firmware (v1.14, auf Hardware getestet)
 Arduino-Sketch [firmware/RC_Multiswitch_Sound](firmware/RC_Multiswitch_Sound), Beschreibung in [firmware/README.md](firmware/README.md), alle Versionen in [CHANGELOG.md](CHANGELOG.md).
 
 Reine Zusammenfuehrung von zwei bestehenden Firmwares:
@@ -68,7 +68,7 @@ Neu gegenueber den Basis-Firmwares (Entscheidungen 21.-28.10.2026):
 - Zwei Adressen: Schalt-Adresse (Ausgaenge, zugleich CRSF-Geraeteadresse) und Sound-Adresse (Einzelkanal-Sounds). Gleiche Zahl = dieselben Schalter schalten beides.
 - Status-LED in der Web-UI waehlbar: IO48 (DevKitC-1 v1.0, Vorgabe) oder IO38 (v1.1). Ab v1.08 dasselbe Farbschema wie alle Module: grün langsam = OK, rot schnell = Failsafe / kein RC-Link, rot Aufblitzen (kurz alle 1 s) = kein Signal, blau Doppelblitz = doppelte Moduladresse, violett statt grün/rot = WLAN an. Rot und Grün vertauscht? Lua Global > „LED Farbfolge“ umstellen (Vorgabe GRB).
 - Lua-Menue: Ordner zeigen ihren aktuellen Wert (z. B. „Ausgang 1 (Kanal_L 5)“, „Einstellungen (ELRS CRSF)“), Felder ohne Wirkung werden ausgeblendet (z. B. reine SBUS-Felder, Blinkzeiten bei Dauerlicht). Das RC-System wird im Lua nur angezeigt, umstellen geht in der Web-UI. Reihenfolge im Hauptmenü: Version, Global, Ausgang 1–8, WLAN, UART B/C, Motor, Einstellungen, Gerätename, Sounds, Sound-Zuordnung, Funk.
-- Klangqualität (ab v1.12): Mischer repariert. Ein Kanal wurde bei jedem negativen Sample zerstört, der eingebaute „Kompressor“ hat alles über ca. −9 dB verzerrt (jetzt ein sauberer Begrenzer, der nur bei Übersteuerung eingreift), Volumen über 100 % kippt nicht mehr über, andere Abtastraten und die Motor-Drehzahl werden weich umgerechnet (lineare Interpolation, kein Phasensprung an der Puffergrenze), 8-Bit-WAV wird richtig gelesen. Nicht auf Hardware getestet.
+- Klangqualität (ab v1.12): Mischer repariert. Ein Kanal wurde bei jedem negativen Sample zerstört, der eingebaute „Kompressor“ hat alles über ca. −9 dB verzerrt (jetzt ein sauberer Begrenzer, der nur bei Übersteuerung eingreift), Volumen über 100 % kippt nicht mehr über, andere Abtastraten und die Motor-Drehzahl werden weich umgerechnet (lineare Interpolation, kein Phasensprung an der Puffergrenze), 8-Bit-WAV wird richtig gelesen. Auf Hardware getestet (v1.14, 01.12.2026).
 - Lua-Ordner „Ausgaenge“ (ab v1.11, wie Multiswitch v5.05): oben „Ausgang Nr“ (1–8) wählen, darunter die Einstellungen dieses Ausgangs. 71 statt 132 Lua-Felder.
 - Lua-Ordner „Sounds“ (ab v1.10, gleich in allen Soundmodulen): oben „Sound Nr“ (1–24) wählen, darunter Name, Quelle, Kanal Nr, Volumen, Wiedergabe Mode und Test Sound dieses Sounds. Damit sind alle 24 Sounds am Sender einstellbar.
 - Funk (ab v1.10, wie Multiswitch v5.04 und CRSF-Router): RC-System „CRSF + Funk senden (Zentrale)“ am Empfänger oder „CRSF aus Funk (Teilnehmer)“, dann bleibt UART A frei. Kennung und Funkkanal bei allen Modulen eines Fahrzeugs gleich einstellen (Reiter RC-System, Karte „Funk“, oder Lua-Ordner „Funk“). Reiter „Funk“ zeigt Verbindung, Verlust und RSSI. Der Access Point läuft dann auf dem Funkkanal.
@@ -160,7 +160,7 @@ Hochgeladene WAV-Dateien behalten ihren Namen. Umlaute werden ersetzt (ä → ae
 
 ## Stand
 - Hardware: Schaltplan v0.8, PCB in Arbeit. ERC-Stand v0.3 (hardware/ERC.rpt): 1 Fehler (IO8 unbeschaltet, seit v0.4 mit No-Connect-Flag, plus Rest-Leitungsstueck entfernt) und 55 Warnungen (Bibliotheksversionen "power"/"Device"/"local", harmlos). Nach v0.8 ERC neu ausfuehren.
-- Firmware: v1.09, baut in GitHub Actions, auf Hardware noch nicht getestet. Änderungen siehe [CHANGELOG.md](CHANGELOG.md).
+- Firmware: v1.14, baut in GitHub Actions, auf Hardware getestet (01.12.2026). Freigegeben als Release v1.14 (PiperPilot-Web-Flasher). Änderungen siehe [CHANGELOG.md](CHANGELOG.md).
 
 ## Offene Punkte
 - R1-R16 vom Anwender je LED bzw. Verbraucher auslegen (3S, ca. 11-12 V); Helligkeit schwankt mit dem Ladezustand.

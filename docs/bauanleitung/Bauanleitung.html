@@ -39,7 +39,7 @@ header.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:
 header.top .lead{font-size:18px;color:var(--muted);max-width:60ch;margin-top:12px}
 .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .chip{font:500 13px/1 var(--f-mono);padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--paper)}
-header.top img{border-radius:10px;border:1px solid var(--line);width:100%;max-height:420px;object-fit:cover}
+header.top img{border-radius:10px;border:1px solid var(--line);width:auto;max-width:100%;max-height:520px;justify-self:center}
 nav.toc{display:flex;flex-wrap:wrap;gap:6px 18px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:34px;font-size:15px}
 nav.toc a{color:var(--ink);text-decoration:none}
 nav.toc a:hover{color:var(--accent)}
@@ -123,7 +123,7 @@ a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offs
       <span class="chip">Bauzeit ca. 2–3 h</span>
     </div>
   </div>
-  <img src="bilder/platine-audio-bestueckt.jpg" alt="Platine mit eingelötetem Verstärker HW-327, PCM5102A-Modul und microSD-Modul" width="830" height="1000">
+  <img src="bilder/modul-fertig.jpg" alt="Fertig aufgebautes Modul mit ESP32-S3, Verstärker HW-327, LEDs, Treiber-IC und gewinkelter Ausgangsleiste" width="556" height="1000">
 </header>
 
 <nav class="toc" aria-label="Inhalt">
@@ -391,7 +391,8 @@ a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offs
       <div class="note ok">Prüfpunkt: 12 V am Verstärker, ca. 6 V an CN4, 5 V am PCM-Modul.</div>
       <label class="check"><input type="checkbox" id="c13"> erledigt</label>
     </div><div class="side"><div class="plan" data-hl="CN1,CN2,CN4,U1,U2"><p class="cap">Bestückungsplan</p></div>
-      <figure><img src="bilder/esp32-s3-board.jpg" alt="ESP32-S3 Board" loading="lazy"><figcaption>ESP32-S3 N16R8: Lötbrücke „RGB“ neben der LED.</figcaption></figure></div></li>
+      <figure><img src="bilder/esp32-s3-board.jpg" alt="ESP32-S3 Board" loading="lazy"><figcaption>ESP32-S3 N16R8: Lötbrücke „RGB“ neben der LED.</figcaption></figure>
+      <figure><img src="bilder/modul-fertig.jpg" alt="Fertig aufgebautes Modul" loading="lazy"><figcaption>So sieht das fertige Modul aus: ESP aufgesteckt, Treiber-IC im Sockel, J1 hier gewinkelt.</figcaption></figure></div></li>
   
   </ol>
 </section>
