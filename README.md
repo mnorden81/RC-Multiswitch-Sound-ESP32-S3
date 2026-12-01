@@ -51,6 +51,11 @@ Board: ESP32-S3-DevKitC-1 N16R8 (oder Clone)
 - Footprint ESP32-S3-DevKitC-1_THT mit Reihenabstand 25,4 mm. Vor dem Layout am echten Board nachmessen. Eigene Footprints fuer PCM5102A, microSD-Modul und TPA3118-Modul liegen in hardware/footprints.pretty; die Masse sind aus Fotos geschaetzt und vor dem Layout nachzumessen.
 - Nicht gleichzeitig USB und BEC anschliessen, ohne die Schutzdiode des Boards zu pruefen.
 
+## Bauanleitung
+
+Schritt für Schritt von den einzelnen Bauteilen bis zum getesteten Modul: Stückliste, Bestücken mit Fotos und Bestückungsplan, Anschlüsse, Inbetriebnahme, Gehäuse und Fehlersuche.
+[Bauanleitung öffnen](https://raw.githack.com/mnorden81/RC-Multiswitch-Sound-ESP32-S3/main/docs/bauanleitung/Bauanleitung.html) (Datei: [`docs/bauanleitung/Bauanleitung.html`](docs/bauanleitung/Bauanleitung.html)).
+
 ## Firmware (v1.14, nicht auf Hardware getestet)
 Arduino-Sketch [firmware/RC_Multiswitch_Sound](firmware/RC_Multiswitch_Sound), Beschreibung in [firmware/README.md](firmware/README.md), alle Versionen in [CHANGELOG.md](CHANGELOG.md).
 

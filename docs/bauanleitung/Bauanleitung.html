@@ -1,0 +1,1410 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
+<title>Bauanleitung Multiswitch-Sound S3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: Werkstatt-Handbuch. Linke Spalte Text, rechte Spalte Bestückungsplan; ein Schritt = ein Block. */
+:root{
+  --bg:#f4f6f8; --paper:#ffffff; --ink:#14202b; --muted:#56636f; --line:#d6dde3;
+  --accent:#c9861a; --accent-soft:#f6e7cc; --warn:#b3261e; --warn-soft:#fbe4e1; --ok:#2e7d4f; --ok-soft:#e1f2e8;
+  --pcb:#1d4f7a; --pcb-silk:#e9f1f7; --pad:#bfa067; --pad-on:#ffb21f; --hole:#0b2233;
+  --f-head:"Archivo","Segoe UI",Arial,sans-serif; --f-body:"IBM Plex Sans","Segoe UI",Arial,sans-serif; --f-mono:"IBM Plex Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f161d; --paper:#16212b; --ink:#e4ebf1; --muted:#9aa8b5; --line:#2a3946;
+  --accent:#e9a43a; --accent-soft:#3a2c14; --warn:#ff8a80; --warn-soft:#3b1a18; --ok:#7bd19f; --ok-soft:#163223;
+  --pcb:#17466d; --pcb-silk:#dbe7f0; --pad:#9c8455; --pad-on:#ffb21f; --hole:#08151f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f161d; --paper:#16212b; --ink:#e4ebf1; --muted:#9aa8b5; --line:#2a3946;
+  --accent:#e9a43a; --accent-soft:#3a2c14; --warn:#ff8a80; --warn-soft:#3b1a18; --ok:#7bd19f; --ok-soft:#163223;
+  --pcb:#17466d; --pcb-silk:#dbe7f0; --pad:#9c8455; --pad-on:#ffb21f; --hole:#08151f; color-scheme:dark}
+img{max-width:100%;height:auto;display:block}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-body)}
+.wrap{max-width:1120px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-head);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,5vw,46px);font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(22px,3vw,28px);font-weight:700;margin-bottom:14px}
+h3{font-size:19px;font-weight:700}
+p{margin:0 0 10px}
+a{color:var(--accent)}
+code,.mono{font-family:var(--f-mono);font-size:.92em}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+header.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center;margin-bottom:28px}
+header.top .lead{font-size:18px;color:var(--muted);max-width:60ch;margin-top:12px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{font:500 13px/1 var(--f-mono);padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--paper)}
+header.top img{border-radius:10px;border:1px solid var(--line);width:100%;max-height:420px;object-fit:cover}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 18px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:34px;font-size:15px}
+nav.toc a{color:var(--ink);text-decoration:none}
+nav.toc a:hover{color:var(--accent)}
+section{margin-bottom:48px}
+.note{border-radius:8px;padding:12px 14px;margin:12px 0;font-size:15px}
+.note b{font-weight:600}
+.note.warn{background:var(--warn-soft);border-left:4px solid var(--warn)}
+.note.tip{background:var(--accent-soft);border-left:4px solid var(--accent)}
+.note.ok{background:var(--ok-soft);border-left:4px solid var(--ok)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:600 12px/1.3 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td.ref{font-family:var(--f-mono);font-weight:600;white-space:nowrap}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.part{background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.part figure{margin:0;height:170px;display:grid;place-items:center;background:var(--bg);border-bottom:1px solid var(--line)}
+.part figure img{height:170px;width:100%;object-fit:cover}
+.part figure svg{height:140px;width:auto;max-width:90%}
+.part .body{padding:10px 12px 12px}
+.part .body h3{font-size:16px;margin-bottom:4px}
+.part .body p{font-size:14px;color:var(--muted);margin:0}
+.part .refs{font:600 12px var(--f-mono);color:var(--accent);margin-bottom:2px}
+ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:22px;counter-reset:st}
+.step{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px}
+.step.done{opacity:.62}
+.step .num{font:800 14px var(--f-head);color:var(--accent);letter-spacing:.04em}
+.step h3{margin:2px 0 10px;font-size:21px}
+.step ul{margin:0 0 10px;padding-left:20px}
+.step li{margin-bottom:4px}
+.step .side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.step .side img{border-radius:8px;border:1px solid var(--line)}
+.step .side figcaption{font-size:13px;color:var(--muted);margin-top:4px}
+.step figure{margin:0}
+.check{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);cursor:pointer;margin-top:6px}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+.plan{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+.plan .cap{font:600 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px 2px}
+svg.pcb{width:100%;height:auto;display:block}
+svg.pcb .board{fill:var(--pcb)}
+svg.pcb .silk{stroke:var(--pcb-silk);stroke-width:.15;fill:none;opacity:.75}
+svg.pcb .fab{fill:none;stroke:none}
+svg.pcb .mod{stroke:var(--pcb-silk);stroke-width:.2;fill:none;stroke-dasharray:1 .6;opacity:.45}
+svg.pcb .pad{fill:var(--pad);opacity:.55}
+svg.pcb .hole{fill:var(--hole)}
+svg.pcb .ref{font:500 1.35px var(--f-mono);fill:var(--pcb-silk);text-anchor:middle;opacity:.6}
+svg.pcb .ref.big{font:700 2.6px var(--f-head)}
+svg.pcb .fp.on .pad{fill:var(--pad-on);opacity:1}
+svg.pcb .fp.on .silk,svg.pcb .fp.on .mod{stroke:var(--pad-on);opacity:1;stroke-dasharray:none;stroke-width:.3}
+svg.pcb .ref.on{fill:var(--pad-on);opacity:1;font-weight:700}
+.pict{color:var(--ink)}
+.pict .acc{fill:var(--accent)} .pict .accs{stroke:var(--accent)}
+.pict text{font:500 9px var(--f-mono);fill:var(--muted)}
+.pict .b{fill:var(--paper);stroke:var(--ink);stroke-width:1.5}
+.pict .l{stroke:var(--muted);stroke-width:2;fill:none}
+.pict .dk{fill:var(--ink)}
+.pict .mid{fill:var(--muted)}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.progress{font:600 13px var(--f-mono);color:var(--muted);margin:-6px 0 16px}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:14px}
+a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:820px){
+  header.top{grid-template-columns:1fr}
+  .step{grid-template-columns:1fr}
+  .cols2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <div class="eyebrow">PiperPilot · Bauanleitung · Entwurf zur Prüfung</div>
+    <h1>Multiswitch-Sound S3</h1>
+    <p class="lead">8-Kanal-Schaltmodul und Soundmodul auf einer Platine. Diese Anleitung führt Schritt für Schritt von den einzelnen Bauteilen bis zum fertig getesteten Modul: Bestücken, Verdrahten, Inbetriebnahme und Einbau ins Gehäuse.</p>
+    <div class="meta">
+      <span class="chip">Platine v0.10 (Stand 52c448c)</span>
+      <span class="chip">Firmware v1.14</span>
+      <span class="chip">ESP32-S3 N16R8</span>
+      <span class="chip">Bauzeit ca. 2–3 h</span>
+    </div>
+  </div>
+  <img src="bilder/platine-audio-bestueckt.jpg" alt="Platine mit eingelötetem Verstärker HW-327, PCM5102A-Modul und microSD-Modul" width="830" height="1000">
+</header>
+
+<nav class="toc" aria-label="Inhalt">
+  <a href="#bauteile">1 Bauteile</a>
+  <a href="#werkzeug">2 Werkzeug</a>
+  <a href="#bestuecken">3 Bestücken</a>
+  <a href="#anschluesse">4 Anschlüsse</a>
+  <a href="#inbetriebnahme">5 Inbetriebnahme</a>
+  <a href="#gehaeuse">6 Gehäuse</a>
+  <a href="#fehlersuche">7 Fehlersuche</a>
+</nav>
+
+<div class="note warn"><b>Vorab zwei Dinge, die noch geprüft werden:</b> Der Verstärker HW-327 hat einen Eingang IN+/IN− (differenziell). Der Platinen-Footprint J11 wurde aus einem Foto abgeleitet und wird gerade nachgemessen. Bis das geklärt ist, gilt: <b>einen neuen Verstärker immer zuerst lose testen und erst dann einlöten</b> (Schritt 5). Außerdem ist der Aufdruck „CN2: 5V-12V“ falsch: Der Verstärker braucht mindestens 8 V, richtig ist ein 3S-Akku mit 9–12,6 V.</div>
+
+<!-- ============ 1 BAUTEILE ============ -->
+<section id="bauteile">
+  <div class="eyebrow">Kapitel 1</div>
+  <h2>Die Bauteile</h2>
+  <p>Erst alle Teile bereitlegen und mit der Liste vergleichen. Die Bezeichnungen (R1, D1, J11 …) stehen genauso auf der Platine.</p>
+
+  <div class="parts">
+    <article class="part"><figure><img src="bilder/platine-leer.jpg" alt="Leere Platine" loading="lazy"></figure>
+      <div class="body"><div class="refs">PCB</div><h3>Platine</h3><p>106 × 68 mm, zweilagig. Bezeichnungen und Umrisse aller Teile sind aufgedruckt.</p></div></article>
+
+    <article class="part"><figure><img src="bilder/esp32-s3-board.jpg" alt="ESP32-S3 Board N16R8 mit zwei USB-C-Buchsen" loading="lazy"></figure>
+      <div class="body"><div class="refs">U1</div><h3>ESP32-S3-DevKitC-1 N16R8</h3><p>Oder Nachbau mit zwei USB-C-Buchsen. Wird steckbar auf Buchsenleisten gesetzt. Lötbrücke „RGB“ beachten (Schritt 6).</p></div></article>
+
+    <article class="part"><figure><img src="bilder/esp32-buchsenleiste.jpg" alt="ESP32-Board auf Buchsenleiste gesteckt, Seitenansicht" loading="lazy"></figure>
+      <div class="body"><div class="refs">U1</div><h3>2 × Buchsenleiste 1×22</h3><p>Raster 2,54 mm. Sie heben den ESP so weit an, dass PCM- und SD-Modul darunter Platz haben.</p></div></article>
+
+    <article class="part"><figure><img src="bilder/pcm5102a-rueckseite.jpg" alt="PCM5102A-Modul Rückseite mit Lötbrücken H1L bis H4L" loading="lazy"></figure>
+      <div class="body"><div class="refs">J2</div><h3>DAC-Modul PCM5102A</h3><p>Wandelt das digitale I2S-Signal in Audio. Vier Lötbrücken auf der Rückseite einstellen (Schritt 3). Dazu Stiftleisten 1×6 und 1×4.</p></div></article>
+
+    <article class="part"><figure>
+      <svg class="pict" viewBox="0 0 200 140" aria-label="Skizze microSD-Modul"><rect class="b" x="40" y="20" width="110" height="100" rx="4"/><rect x="80" y="8" width="62" height="52" rx="3" class="mid" opacity=".35"/><text x="86" y="38">Karte</text><g class="acc"><circle cx="55" cy="36" r="4"/><circle cx="55" cy="50" r="4"/><circle cx="55" cy="64" r="4"/><circle cx="55" cy="78" r="4"/><circle cx="55" cy="92" r="4"/><circle cx="55" cy="106" r="4"/></g><g><text x="64" y="39">VCC 3,3 V</text><text x="64" y="53">CS</text><text x="64" y="67">MOSI</text><text x="64" y="81">SCK</text><text x="64" y="95">MISO</text><text x="64" y="109">GND</text></g></svg>
+    </figure>
+      <div class="body"><div class="refs">J9</div><h3>microSD-Modul, 6-polig</h3><p>Nur ein reines 3,3-V-Modul ohne Spannungsregler verwenden. Module für 5 V laufen an 3,3 V nicht zuverlässig.</p></div></article>
+
+    <article class="part"><figure>
+      <svg class="pict" viewBox="0 0 200 140" aria-label="Skizze Verstärker HW-327"><rect class="b" x="30" y="12" width="140" height="116" rx="6"/><circle cx="40" cy="22" r="5" class="mid"/><circle cx="160" cy="22" r="5" class="mid"/><circle cx="40" cy="118" r="5" class="mid"/><circle cx="160" cy="118" r="5" class="mid"/><rect x="58" y="20" width="36" height="16" class="mid" opacity=".35"/><rect x="108" y="20" width="36" height="16" class="mid" opacity=".35"/><text x="64" y="48">OUT</text><text x="108" y="48">POWER</text><rect x="78" y="62" width="44" height="22" class="dk"/><text x="74" y="98">TPA3118</text><g class="acc"><rect x="60" y="106" width="8" height="8"/><circle cx="78" cy="110" r="4"/></g><text x="54" y="124">IN</text></svg>
+    </figure>
+      <div class="body"><div class="refs">J11</div><h3>Verstärker HW-327 (TPA3118, mono)</h3><p>8–24 V, wird direkt aus dem Akku versorgt. Eingang IN+/IN−, kein Lautstärke-Poti. Vier Löcher M3.</p></div></article>
+
+    <article class="part"><figure><img src="bilder/elko-diode.jpg" alt="Elko und Schutzdiode" loading="lazy"></figure>
+      <div class="body"><div class="refs">C1 · D1</div><h3>Elko 470 µF / 35 V und Schutzdiode P6KE15A</h3><p>Beide sind gepolt. Elko: langes Bein = Plus. Diode: Ring = Kathode (K).</p></div></article>
+
+    <article class="part"><figure>
+      <svg class="pict" viewBox="0 0 200 140" aria-label="Skizze IC und Sockel"><rect class="b" x="45" y="35" width="110" height="70" rx="3"/><path d="M45 62 a8 8 0 0 1 0 16" class="b"/><g class="mid"><rect x="54" y="25" width="6" height="10"/><rect x="66" y="25" width="6" height="10"/><rect x="78" y="25" width="6" height="10"/><rect x="90" y="25" width="6" height="10"/><rect x="102" y="25" width="6" height="10"/><rect x="114" y="25" width="6" height="10"/><rect x="126" y="25" width="6" height="10"/><rect x="138" y="25" width="6" height="10"/><rect x="54" y="105" width="6" height="10"/><rect x="66" y="105" width="6" height="10"/><rect x="78" y="105" width="6" height="10"/><rect x="90" y="105" width="6" height="10"/><rect x="102" y="105" width="6" height="10"/><rect x="114" y="105" width="6" height="10"/><rect x="126" y="105" width="6" height="10"/><rect x="138" y="105" width="6" height="10"/></g><circle cx="58" cy="96" r="3" class="acc"/><text x="60" y="74">Kerbe</text><text x="62" y="130">Pin 1 (Punkt)</text></svg>
+    </figure>
+      <div class="body"><div class="refs">U2</div><h3>Treiber TBD62083APG + Sockel DIP-18</h3><p>8 Schaltkanäle, je max. 500 mA, zusammen ca. 1,5 A. Ein ULN2803A passt auch (mehr Spannungsabfall, eher 1 A gesamt).</p></div></article>
+
+    <article class="part"><figure>
+      <svg class="pict" viewBox="0 0 200 140" aria-label="Skizze Widerstand"><path class="l" d="M30 40 V70 H62 M138 70 H170 V40"/><rect class="b" x="62" y="58" width="76" height="24" rx="11"/><rect x="76" y="58" width="6" height="24" class="acc"/><rect x="90" y="58" width="6" height="24" class="dk"/><rect x="104" y="58" width="6" height="24" class="mid"/><rect x="122" y="58" width="5" height="24" class="acc" opacity=".6"/><text x="56" y="112">Raster 7,62 mm</text><path d="M30 100 H170" class="l" stroke-dasharray="3 3"/></svg>
+    </figure>
+      <div class="body"><div class="refs">R1–R8 · R9–R16</div><h3>Widerstände ¼ W</h3><p>R1–R8: Vorwiderstände der Kontroll-LEDs. R9–R16: zwischen Treiber und Ausgang, Wert legst du je Verbraucher fest. Ungepolt.</p></div></article>
+
+    <article class="part"><figure>
+      <svg class="pict" viewBox="0 0 200 140" aria-label="Skizze LED"><path d="M80 70 V40 a20 20 0 0 1 40 0 V70 Z" class="b"/><rect x="74" y="70" width="52" height="7" class="b"/><path d="M120 40 V77" class="accs" stroke-width="3"/><path class="l" d="M90 77 V130 M110 77 V118"/><text x="62" y="128">A +</text><text x="116" y="116">K −</text><text x="128" y="48">flache</text><text x="128" y="59">Seite = K</text></svg>
+    </figure>
+      <div class="body"><div class="refs">LED1–LED8</div><h3>LEDs 3 mm</h3><p>Zeigen an, welcher Ausgang gerade schaltet. Gepolt: langes Bein = Anode (+), kurzes Bein und flache Seite = Kathode (−).</p></div></article>
+
+    <article class="part"><figure>
+      <svg class="pict" viewBox="0 0 200 140" aria-label="Skizze JST-PH Stecker"><rect class="b" x="45" y="30" width="110" height="56" rx="3"/><rect x="56" y="40" width="88" height="36" class="mid" opacity=".25"/><g class="acc"><rect x="64" y="50" width="6" height="16"/><rect x="88" y="50" width="6" height="16"/><rect x="112" y="50" width="6" height="16"/><rect x="136" y="50" width="6" height="16" opacity="0"/></g><path class="l" d="M67 86 V112 M91 86 V112 M115 86 V112 M139 86 V112"/><text x="40" y="128">Öffnung zeigt zur Platinenkante</text></svg>
+    </figure>
+      <div class="body"><div class="refs">CN1 · J5 · J6 · CN2 · CN4</div><h3>JST-PH-Buchsen, liegend</h3><p>CN1, J5, J6: 4-polig (S4B-PH-K). CN2 (Akku) und CN4 (Lautsprecher): 2-polig (S2B-PH-K). Raster 2,0 mm.</p></div></article>
+
+    <article class="part"><figure>
+      <svg class="pict" viewBox="0 0 200 140" aria-label="Skizze Stiftleiste 2x8"><rect class="b" x="30" y="50" width="140" height="36" rx="2"/><g class="acc"><rect x="38" y="56" width="6" height="6"/><rect x="38" y="74" width="6" height="6"/><rect x="55" y="56" width="6" height="6"/><rect x="55" y="74" width="6" height="6"/><rect x="72" y="56" width="6" height="6"/><rect x="72" y="74" width="6" height="6"/><rect x="89" y="56" width="6" height="6"/><rect x="89" y="74" width="6" height="6"/><rect x="106" y="56" width="6" height="6"/><rect x="106" y="74" width="6" height="6"/><rect x="123" y="56" width="6" height="6"/><rect x="123" y="74" width="6" height="6"/><rect x="140" y="56" width="6" height="6"/><rect x="140" y="74" width="6" height="6"/><rect x="157" y="56" width="6" height="6"/><rect x="157" y="74" width="6" height="6"/></g><text x="44" y="110">gerade oder gewinkelt</text></svg>
+    </figure>
+      <div class="body"><div class="refs">J1</div><h3>Stiftleiste 2×8</h3><p>Ausgänge 1–8 für die Verbraucher. Gerade, oder gewinkelt für die Gehäuse-Variante mit Ausgang durch die Vorderwand.</p></div></article>
+  </div>
+
+  <h3 style="margin:26px 0 10px">Stückliste</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Bauteil</th><th>Anzahl</th><th>Wert / Typ</th><th>Hinweis</th></tr></thead>
+    <tbody>
+      <tr><td class="ref">U1</td><td>1</td><td>ESP32-S3-DevKitC-1 N16R8 (oder Nachbau)</td><td>dazu 2 Buchsenleisten 1×22, 2,54 mm</td></tr>
+      <tr><td class="ref">U2</td><td>1</td><td>TBD62083APG (oder ULN2803A)</td><td>mit IC-Sockel DIP-18</td></tr>
+      <tr><td class="ref">J2</td><td>1</td><td>PCM5102A-Modul (lila, mit Klinkenbuchse)</td><td>Stiftleisten 1×6 und 1×4, Abstandshalter aus Kunststoff</td></tr>
+      <tr><td class="ref">J9</td><td>1</td><td>microSD-Modul 6-polig, 3,3 V</td><td>ohne Spannungsregler</td></tr>
+      <tr><td class="ref">J11</td><td>1</td><td>Verstärker HW-327 (TPA3118, mono)</td><td>4 × M3-Schrauben und Abstandshülsen</td></tr>
+      <tr><td class="ref">C1</td><td>1</td><td>Elko 470 µF / 35 V, Ø 10 mm, Raster 5 mm</td><td>Low-ESR</td></tr>
+      <tr><td class="ref">D1</td><td>1</td><td>TVS-Diode P6KE15A (DO-15)</td><td>Überspannungsschutz für den Akku-Eingang</td></tr>
+      <tr><td class="ref">R1–R8</td><td>8</td><td>¼ W, Wert nach LED-Farbe</td><td>Rot/Gelb 270 Ω, Grün 220 Ω, Blau/Weiß 56 Ω (ca. 5 mA an 3,3 V)</td></tr>
+      <tr><td class="ref">R9–R16</td><td>8</td><td>¼ W oder stärker, Wert nach Verbraucher</td><td>Drahtbrücke, wenn der Verbraucher schon einen eigenen Vorwiderstand hat</td></tr>
+      <tr><td class="ref">LED1–8</td><td>8</td><td>LED 3 mm</td><td>Farbe frei</td></tr>
+      <tr><td class="ref">CN1, J5, J6</td><td>3</td><td>JST PH 4-polig liegend (S4B-PH-K)</td><td>UART A, B, C</td></tr>
+      <tr><td class="ref">CN2, CN4</td><td>2</td><td>JST PH 2-polig liegend (S2B-PH-K)</td><td>Akku, Lautsprecher</td></tr>
+      <tr><td class="ref">J1</td><td>1</td><td>Stiftleiste 2×8, 2,54 mm</td><td>gerade oder gewinkelt</td></tr>
+      <tr><td class="ref">–</td><td>1</td><td>Lautsprecher 4–8 Ω</td><td>mit JST-PH-Stecker</td></tr>
+      <tr><td class="ref">–</td><td>1</td><td>microSD-Karte (FAT32)</td><td>für die Sound-Dateien</td></tr>
+      <tr><td class="ref">–</td><td>1</td><td>3S-LiPo (9–12,6 V) und Empfänger mit BEC (5 V)</td><td>Akku für Verstärker und Ausgänge, BEC für den ESP</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ 2 WERKZEUG ============ -->
+<section id="werkzeug">
+  <div class="eyebrow">Kapitel 2</div>
+  <h2>Werkzeug</h2>
+  <div class="cols2">
+    <ul style="margin:0;padding-left:20px">
+      <li>Lötkolben mit feiner Spitze, ca. 330 °C, Lötzinn 0,5–0,8 mm mit Flussmittel</li>
+      <li>Seitenschneider, Pinzette, Entlötlitze</li>
+      <li>Multimeter mit Durchgangsprüfer</li>
+      <li>Labornetzteil mit Strombegrenzung (ideal) oder 3S-Akku</li>
+    </ul>
+    <ul style="margin:0;padding-left:20px">
+      <li>USB-C-<b>Daten</b>kabel und PC mit Chrome oder Edge</li>
+      <li>Lötbrücken-Zinn und etwas Isopropanol zum Reinigen</li>
+      <li>Kreppband zum Festhalten der Bauteile beim Löten</li>
+      <li>Optional: 3D-Drucker für das Gehäuse</li>
+    </ul>
+  </div>
+  <div class="note tip"><b>Reihenfolge:</b> Zuerst der Modulbereich: Stiftleisten, PCM5102A, microSD, Verstärker und die Buchsenleisten für den ESP. Solange die Platine noch leer ist, liegt sie dabei eben auf und alles lässt sich gerade ausrichten. Danach folgen die Einzelbauteile, jeweils vom flachsten zum höchsten.</div>
+</section>
+
+<!-- ============ 3 BESTÜCKEN ============ -->
+<section id="bestuecken">
+  <div class="eyebrow">Kapitel 3</div>
+  <h2>Bestücken, Schritt für Schritt</h2>
+  <p>Rechts neben jedem Schritt zeigt der Bestückungsplan die Plätze des Schritts in Orange. Der Plan ist aus der KiCad-Platine erzeugt und so gedreht wie auf den Fotos: Buchsen oben links, Stiftleiste J1 unten links. Eckige Lötpads markieren Pin 1, Minus oder die Kathode.</p>
+  <p class="progress" id="prog" aria-live="polite"></p>
+  <ol class="steps">
+    <li class="step" id="s1"><div>
+      <div class="num">SCHRITT 1</div><h3>Platine prüfen</h3>
+      <ul>
+        <li>Platine auf Haarrisse, Kurzschlüsse zwischen Leiterbahnen und Lötstopplack-Fehler ansehen.</li>
+        <li>Mit dem Durchgangsprüfer an <span class="mono">CN2</span> messen: zwischen den beiden Pins (Akku + und −) darf <b>kein</b> Durchgang sein.</li>
+        <li>Genauso an <span class="mono">CN1</span> zwischen Pin 1 (GND) und Pin 2 (+5 V).</li>
+      </ul>
+      <div class="note ok">Prüfpunkt: Beide Messungen zeigen „offen“ (OL).</div>
+      <label class="check"><input type="checkbox" id="c1"> erledigt</label>
+    </div><div class="side"><div class="plan" data-hl="CN1,CN2"><p class="cap">Bestückungsplan</p></div>
+      <figure><img src="bilder/platine-leer.jpg" alt="Leere Platine" loading="lazy"><figcaption>Die leere Platine, gleiche Lage wie der Plan.</figcaption></figure></div></li>
+    <li class="step" id="s2"><div>
+      <div class="num">SCHRITT 2</div><h3>Stiftleisten für die Module</h3>
+      <ul>
+        <li><b>J2</b> (PCM5102A): eine 1×6-Leiste (VIN … SCK) und eine 1×4-Leiste (G, R, G, L).</li>
+        <li><b>J9</b> (microSD): eine 1×6-Leiste.</li>
+        <li><b>J11</b> (Verstärker): einzelne Stifte für IN/GND, PWR+/PWR− und OUT+/OUT−.</li>
+        <li>Kurzes Ende in die Platine, langes Ende nach oben. Tipp: das Modul zum Löten lose aufstecken, dann stehen die Stifte genau gerade.</li>
+      </ul>
+      <label class="check"><input type="checkbox" id="c2"> erledigt</label>
+    </div><div class="side"><div class="plan" data-hl="J2,J9,J11"><p class="cap">Bestückungsplan</p></div>
+      <figure><img src="bilder/platine-stiftleisten.jpg" alt="Platine mit eingelöteten Stiftleisten" loading="lazy"><figcaption>Stiftleisten für Verstärker, PCM5102A und microSD sind eingelötet (Platine hier quer).</figcaption></figure></div></li>
+    <li class="step" id="s3"><div>
+      <div class="num">SCHRITT 3</div><h3>DAC-Modul PCM5102A</h3>
+      <ul>
+        <li><b>Zuerst die Lötbrücken auf der Rückseite setzen</b>, später kommt man nicht mehr heran. Jede Brücke hat drei Pads. Das mittlere Pad wird mit einem Zinntropfen zur Seite H oder zur Seite L verbunden.</li>
+      </ul>
+      <div class="tablewrap"><table><thead><tr><th>Brücke</th><th>Funktion</th><th>Stellung</th></tr></thead><tbody>
+        <tr><td class="ref">H1L</td><td>FLT, Filter</td><td>L</td></tr>
+        <tr><td class="ref">H2L</td><td>DEMP, De-Emphasis</td><td>L</td></tr>
+        <tr><td class="ref">H3L</td><td>XSMT, Stummschaltung</td><td><b>H</b> (sonst bleibt der DAC stumm)</td></tr>
+        <tr><td class="ref">H4L</td><td>FMT, Datenformat I2S</td><td>L</td></tr>
+      </tbody></table></div>
+      <ul style="margin-top:10px">
+        <li>Das Modul liegt <b>flach</b> auf einem Kunststoff-Abstandshalter. Unter den fünf offenen Löchern (FLT … LROUT) verläuft eine Masse-Bahn: ohne Abstand droht ein Kurzschluss.</li>
+        <li>Alle sechs Pins und die vier Pins G/R/G/L anlöten. <b>L und G sind der einzige Audio-Weg zum Verstärker</b>, die dürfen nicht fehlen.</li>
+        <li>Die Klinkenbuchse zeigt nach unten (Richtung LEDs). Sie ist praktisch zum Test mit einem Kopfhörer.</li>
+      </ul>
+      <label class="check"><input type="checkbox" id="c3"> erledigt</label>
+    </div><div class="side"><div class="plan" data-hl="J2"><p class="cap">Bestückungsplan</p></div>
+      <figure><img src="bilder/pcm5102a-rueckseite.jpg" alt="Rückseite PCM5102A mit Lötbrücken" loading="lazy"><figcaption>Rückseite mit den Lötbrücken H1L–H4L, hier noch offen.</figcaption></figure></div></li>
+    <li class="step" id="s4"><div>
+      <div class="num">SCHRITT 4</div><h3>microSD-Modul</h3>
+      <ul>
+        <li>Prüfen, dass es ein 3,3-V-Modul ist (kein Spannungsregler-Chip auf dem Modul). Es wird vom 3,3-V-Pin des ESP versorgt.</li>
+        <li>Pinfolge VCC, CS, MOSI, SCK, MISO, GND muss zum Aufdruck passen.</li>
+        <li>Der Kartenschlitz ragt ca. 2,5 mm über die Platinenkante hinaus. So ist die Karte später durch die Gehäusewand erreichbar.</li>
+      </ul>
+      <label class="check"><input type="checkbox" id="c4"> erledigt</label>
+    </div><div class="side"><div class="plan" data-hl="J9"><p class="cap">Bestückungsplan</p></div></div></li>
+    <li class="step" id="s5"><div>
+      <div class="num">SCHRITT 5</div><h3>Verstärker HW-327: erst lose testen, dann einlöten</h3>
+      <ul>
+        <li><b>Lose-Test vor dem Einlöten:</b> 12 V an POWER, einen Lautsprecher an OUT und ein Handy-Kopfhörersignal an IN. Kommt Ton, ist das Modul in Ordnung.</li>
+        <li>Am Modul mit dem Multimeter nachsehen, welches IN-Pad Masse ist (Durchgang zu POWER −). Das muss zum GND-Pad von J11 passen.</li>
+        <li>Modul auf die Stifte setzen und mit vier M3-Schrauben und Hülsen befestigen. Die Schrauben halten später auch die Platine im Gehäuse.</li>
+        <li>Die MUTE-Pads bleiben offen.</li>
+      </ul>
+      <div class="note warn"><b>Wird noch geprüft:</b> Der HW-327 hat IN+ und IN−. Ob die Platine diese richtig auf L und GND legt, wird gerade am echten Modul nachgemessen. Dieser Schritt wird danach ergänzt.</div>
+      <label class="check"><input type="checkbox" id="c5"> erledigt</label>
+    </div><div class="side"><div class="plan" data-hl="J11"><p class="cap">Bestückungsplan</p></div>
+      <figure><img src="bilder/platine-audio-bestueckt.jpg" alt="Platine mit eingelötetem Verstärker, DAC und SD-Modul" loading="lazy"><figcaption>Audio-Teil fertig: HW-327 links, PCM5102A und microSD im Bereich des ESP.</figcaption></figure></div></li>
+    <li class="step" id="s6"><div>
+      <div class="num">SCHRITT 6</div><h3>Buchsenleisten für den ESP32</h3>
+      <ul>
+        <li>Die beiden 1×22-Buchsenleisten einsetzen und den ESP zum Ausrichten aufstecken. Dann löten.</li>
+        <li>Den ESP wieder abziehen. Er kommt erst nach dem Spannungstest drauf.</li>
+        <li>Bei Nachbau-Boards mit zwei USB-C-Buchsen: die Lötbrücke <b>„RGB“</b> neben der LED schließen, sonst bleibt die Status-LED dunkel.</li>
+      </ul>
+      <div class="note tip">Der ESP sitzt über PCM- und SD-Modul. Prüfen, dass keine Stifte oder Bauteile der Module den ESP von unten berühren.</div>
+      <label class="check"><input type="checkbox" id="c6"> erledigt</label>
+    </div><div class="side"><div class="plan" data-hl="U1"><p class="cap">Bestückungsplan</p></div>
+      <figure><img src="bilder/esp32-buchsenleiste.jpg" alt="ESP auf Buchsenleiste" loading="lazy"><figcaption>ESP-Board auf der Buchsenleiste, von der Seite.</figcaption></figure></div></li>
+    <li class="step" id="s7"><div>
+      <div class="num">SCHRITT 7</div><h3>Widerstände R1–R16</h3>
+      <ul>
+        <li>Beine im Raster 7,62 mm biegen, Widerstand flach auflegen. Die Richtung ist egal.</li>
+        <li><b>R1–R8</b> (rechts neben den LEDs): Vorwiderstände der Kontroll-LEDs. Werte nach LED-Farbe, siehe Tabelle unten.</li>
+        <li><b>R9–R16</b> (neben dem IC): liegen zwischen Treiber und Ausgang J1. Den Wert legst du für deinen Verbraucher und die Akkuspannung (9–12,6 V) fest. Verlustleistung beachten. Hat der Verbraucher schon einen eigenen Vorwiderstand (z. B. LED-Streifen), eine Drahtbrücke einsetzen.</li>
+        <li>Beine von unten anlöten, dann knapp über der Lötstelle abschneiden.</li>
+      </ul>
+      <div class="tablewrap"><table><thead><tr><th>LED-Farbe</th><th>R1–R8</th></tr></thead><tbody><tr><td>Rot, Gelb</td><td>270 Ω</td></tr><tr><td>Grün</td><td>220 Ω</td></tr><tr><td>Blau, Weiß</td><td>56 Ω</td></tr></tbody></table></div>
+      <label class="check"><input type="checkbox" id="c7"> erledigt</label>
+    </div><div class="side"><div class="plan" data-hl="R1,R2,R3,R4,R5,R6,R7,R8,R9,R10,R11,R12,R13,R14,R15,R16"><p class="cap">Bestückungsplan</p></div></div></li>
+    <li class="step" id="s8"><div>
+      <div class="num">SCHRITT 8</div><h3>Schutzdiode D1</h3>
+      <ul>
+        <li>P6KE15A im Raster 12,7 mm biegen.</li>
+        <li><b>Der Ring auf der Diode zeigt zum Pad mit „K“</b> (eckiges Pad). Die Kathode hängt am Akku-Plus (VLOAD).</li>
+        <li>Die Diode schützt vor Spannungsspitzen. Wird der Akku verpolt angesteckt, schließt sie kurz: eine Sicherung im Akkukabel ist deshalb sinnvoll.</li>
+      </ul>
+      <label class="check"><input type="checkbox" id="c8"> erledigt</label>
+    </div><div class="side"><div class="plan" data-hl="D1"><p class="cap">Bestückungsplan</p></div>
+      <figure><img src="bilder/elko-diode.jpg" alt="Elko C1 und Diode D1" loading="lazy"><figcaption>Rechts die Diode D1: der helle Ring ist die Kathode.</figcaption></figure></div></li>
+    <li class="step" id="s9"><div>
+      <div class="num">SCHRITT 9</div><h3>IC-Sockel U2</h3>
+      <ul>
+        <li>Den 18-poligen Sockel so einsetzen, dass seine <b>Kerbe zur Kerbe im Aufdruck</b> zeigt (unten, Richtung Platinenrand).</li>
+        <li>Erst zwei diagonale Ecken löten, prüfen ob er flach aufliegt, dann den Rest.</li>
+        <li>Den Treiber-IC selbst noch <b>nicht</b> einsetzen. Er kommt erst nach dem ersten Spannungstest (Schritt 13).</li>
+      </ul>
+      <div class="note tip">Auf der Platine steht noch „ULN2803A“. Der TBD62083APG hat dieselbe Pinbelegung und ersetzt ihn direkt.</div>
+      <label class="check"><input type="checkbox" id="c9"> erledigt</label>
+    </div><div class="side"><div class="plan" data-hl="U2"><p class="cap">Bestückungsplan</p></div></div></li>
+    <li class="step" id="s10"><div>
+      <div class="num">SCHRITT 10</div><h3>Kontroll-LEDs LED1–LED8</h3>
+      <ul>
+        <li><b>Kurzes Bein (Kathode, flache Seite) ins eckige Pad.</b> Die flache Seite im Aufdruck zeigt dieselbe Richtung.</li>
+        <li>Für das Gehäuse müssen die LEDs in die Löcher im Deckel reichen. Deshalb erst je ein Bein anlöten, beim Probeeinbau die Höhe anpassen, dann das zweite Bein löten.</li>
+        <li>LED1–LED4 sind die obere Reihe, LED5–LED8 die untere, jeweils von links nach rechts. LEDn gehört zu Ausgang n.</li>
+      </ul>
+      <label class="check"><input type="checkbox" id="c10"> erledigt</label>
+    </div><div class="side"><div class="plan" data-hl="LED1,LED2,LED3,LED4,LED5,LED6,LED7,LED8"><p class="cap">Bestückungsplan</p></div></div></li>
+    <li class="step" id="s11"><div>
+      <div class="num">SCHRITT 11</div><h3>Buchsen und Ausgangsleiste</h3>
+      <ul>
+        <li><b>CN1, J5, J6</b> (4-polig) und <b>CN2, CN4</b> (2-polig): liegend einsetzen, die Öffnung zeigt zur Platinenkante. Die großen Haltelaschen zuerst löten, dann die Kontakte.</li>
+        <li><b>J1</b> (2×8): gerade nach oben, oder gewinkelt mit den Stiften Richtung Platinenkante, wenn du das gewinkelte Gehäuse druckst.</li>
+        <li>Belegung siehe <a href="#anschluesse">Kapitel 4</a>.</li>
+      </ul>
+      <label class="check"><input type="checkbox" id="c11"> erledigt</label>
+    </div><div class="side"><div class="plan" data-hl="CN1,CN2,CN4,J5,J6,J1"><p class="cap">Bestückungsplan</p></div></div></li>
+    <li class="step" id="s12"><div>
+      <div class="num">SCHRITT 12</div><h3>Elko C1</h3>
+      <ul>
+        <li><b>Langes Bein (+) ins Pad am „+“-Zeichen.</b> Der weiß gefüllte Halbkreis im Aufdruck ist die Minus-Seite, dort liegt auch der helle Streifen auf dem Elko.</li>
+        <li>Ganz auf die Platine drücken, damit er später nicht am Deckel anstößt.</li>
+      </ul>
+      <div class="note warn">Ein verpolter Elko kann platzen. Vor dem Löten noch einmal prüfen.</div>
+      <label class="check"><input type="checkbox" id="c12"> erledigt</label>
+    </div><div class="side"><div class="plan" data-hl="C1"><p class="cap">Bestückungsplan</p></div>
+      <figure><img src="bilder/elko-diode.jpg" alt="Elko C1 und Diode D1" loading="lazy"><figcaption>Links der Elko C1: das lange Bein ist Plus.</figcaption></figure></div></li>
+    <li class="step" id="s13"><div>
+      <div class="num">SCHRITT 13</div><h3>Erster Spannungstest, dann ESP und IC einsetzen</h3>
+      <ul>
+        <li>Ohne ESP und ohne Treiber-IC: Akku oder Netzteil (12 V, Strombegrenzung ca. 300 mA) an <span class="mono">CN2</span>.</li>
+        <li>Messen: <b>J11 PWR+ ≈ 12 V</b>. An <span class="mono">CN4</span> jeder Pin gegen GND ≈ 6 V (der Verstärker arbeitet).</li>
+        <li>5 V vom Empfänger/BEC an <span class="mono">CN1</span>: <b>PCM VIN ≈ 5 V</b>.</li>
+        <li>Alles abstecken. Dann den <b>Treiber-IC</b> einsetzen (Kerbe zur Kerbe am Sockel, Beine vorher leicht gerade biegen) und den <b>ESP</b> aufstecken: USB-Buchsen zum Aufdruck „USB“, Antenne zum Aufdruck „ANTENNE“.</li>
+      </ul>
+      <div class="note ok">Prüfpunkt: 12 V am Verstärker, ca. 6 V an CN4, 5 V am PCM-Modul.</div>
+      <label class="check"><input type="checkbox" id="c13"> erledigt</label>
+    </div><div class="side"><div class="plan" data-hl="CN1,CN2,CN4,U1,U2"><p class="cap">Bestückungsplan</p></div>
+      <figure><img src="bilder/esp32-s3-board.jpg" alt="ESP32-S3 Board" loading="lazy"><figcaption>ESP32-S3 N16R8: Lötbrücke „RGB“ neben der LED.</figcaption></figure></div></li>
+  
+  </ol>
+</section>
+
+<!-- ============ 4 ANSCHLÜSSE ============ -->
+<section id="anschluesse">
+  <div class="eyebrow">Kapitel 4</div>
+  <h2>Anschlüsse und Verdrahtung</h2>
+  <div class="cols2">
+    <div class="plan" data-hl="CN1,CN2,CN4,J5,J6,J1"><p class="cap">Lage der Anschlüsse</p></div>
+    <div style="min-width:0">
+      <div class="tablewrap"><table>
+        <thead><tr><th>Anschluss</th><th>Pin 1 (eckig)</th><th>Pin 2</th><th>Pin 3</th><th>Pin 4</th></tr></thead>
+        <tbody>
+          <tr><td class="ref">CN1 UART A</td><td>GND</td><td>+5 V</td><td>RX</td><td>TX</td></tr>
+          <tr><td class="ref">J5 UART B</td><td>GND</td><td>+5 V</td><td>TX</td><td>RX</td></tr>
+          <tr><td class="ref">J6 UART C</td><td>GND</td><td>+5 V</td><td>TX</td><td>RX</td></tr>
+          <tr><td class="ref">CN2 Akku</td><td>− (GND)</td><td>+ 9–12,6 V</td><td></td><td></td></tr>
+          <tr><td class="ref">CN4 Lautspr.</td><td>SPK+</td><td>SPK−</td><td></td><td></td></tr>
+        </tbody>
+      </table></div>
+      <ul style="margin-top:12px;padding-left:20px">
+        <li><b>CN1</b> geht zum Empfänger (CRSF oder SBUS). Von dort kommen auch die 5 V für den ESP. TX des Empfängers an RX des Moduls.</li>
+        <li><b>J5, J6</b> führen zum nächsten Modul der Kette, zu einem S.Port-Sensor oder einem GPS. Die Funktion wählst du im Lua-Menü oder in der Web-Oberfläche.</li>
+        <li><b>CN2</b>: 3S-LiPo. Versorgt Verstärker und Ausgänge. Unter ca. 9 V schaltet der Verstärker nicht mehr zuverlässig.</li>
+        <li><b>CN4</b>: ein Lautsprecher 4–8 Ω. <b>Nie einen Pol an GND</b> legen, der Ausgang ist ein Brückenausgang.</li>
+        <li><b>J1</b>: in jeder Reihe ist ein Pin der Ausgang (OUT1–OUT8), der andere Akku-Plus. Verbraucher-Plus an den Plus-Pin, Verbraucher-Minus an den Ausgang. Je Kanal max. 500 mA, alle zusammen ca. 1,5 A.</li>
+      </ul>
+      <div class="note warn">USB und BEC nicht gleichzeitig anschließen, solange nicht geprüft ist, ob dein ESP-Board eine Schutzdiode hat.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5 INBETRIEBNAHME ============ -->
+<section id="inbetriebnahme">
+  <div class="eyebrow">Kapitel 5</div>
+  <h2>Inbetriebnahme</h2>
+  <ol class="steps">
+    <li class="step" id="s14"><div>
+      <div class="num">SCHRITT 14</div><h3>Firmware aufspielen</h3>
+      <ul>
+        <li>ESP mit einem USB-C-Datenkabel an den PC. Akku und Empfänger dabei abstecken.</li>
+        <li>Der Weg steht im README des Repos unter <a href="https://github.com/mnorden81/RC-Multiswitch-Sound-ESP32-S3#firmware-flashen" target="_blank" rel="noopener">„Firmware flashen“</a>: fertige Datei aus GitHub mit dem Espressif-Web-Flasher, oder Arduino IDE.</li>
+        <li>Arduino IDE: Board <span class="mono">ESP32S3 Dev Module</span>, USB CDC On Boot Enabled, USB Mode USB-OTG (TinyUSB), Partition Minimal SPIFFS, PSRAM Disabled.</li>
+        <li>Klappt das Hochladen nicht: BOOT halten, kurz RST drücken, BOOT loslassen, noch einmal hochladen.</li>
+      </ul>
+      <label class="check"><input type="checkbox" id="c14"> erledigt</label>
+    </div><div class="side"><div class="plan" data-hl="U1"><p class="cap">ESP32 (U1)</p></div></div></li>
+
+    <li class="step" id="s15"><div>
+      <div class="num">SCHRITT 15</div><h3>SD-Karte vorbereiten</h3>
+      <ul>
+        <li>microSD-Karte mit FAT32 formatieren.</li>
+        <li>Eigene Sounds mit dem Werkzeug <a href="https://github.com/mnorden81/RC-Multiswitch-Sound-ESP32-S3/tree/main/werkzeuge" target="_blank" rel="noopener">Sound-Aufbereitung</a> passend umwandeln. Zum ersten Test reichen die Testsounds aus <span class="mono">werkzeuge/testsounds/</span>.</li>
+        <li>Dateien auf die Karte kopieren und die Karte einstecken. Später geht das Hochladen auch per WLAN.</li>
+      </ul>
+      <label class="check"><input type="checkbox" id="c15"> erledigt</label>
+    </div><div class="side"><div class="plan" data-hl="J9"><p class="cap">microSD (J9)</p></div></div></li>
+
+    <li class="step" id="s16"><div>
+      <div class="num">SCHRITT 16</div><h3>Funktionstest</h3>
+      <ul>
+        <li>USB abstecken. Empfänger an CN1, Akku an CN2, Lautsprecher an CN4.</li>
+        <li><b>Status-LED:</b> grün langsam = in Ordnung. Rot schnell = kein RC-Signal. Violett = WLAN an. Sind Rot und Grün vertauscht, im Lua-Menü unter Global „LED Farbfolge“ umstellen.</li>
+        <li><b>WLAN:</b> BOOT 2 s halten. Netz „MultiSwitch“, Passwort <span class="mono">123456789</span>, dann im Browser <span class="mono">192.168.1.1</span>.</li>
+        <li><b>Sound:</b> im Reiter „Speicher“ eine Datei einem Platz zuordnen, Lautstärke über 0, „Test“ drücken. Der Ton kommt aus dem Lautsprecher, und zur Gegenprobe auch aus der Klinke am PCM-Modul.</li>
+        <li><b>Ausgänge:</b> Schalter am Sender betätigen. Die passende Kontroll-LED leuchtet, der Verbraucher an J1 schaltet.</li>
+      </ul>
+      <div class="note tip">Während der ESP am PC hängt, meldet er die SD-Karte als USB-Laufwerk an und pausiert den Ton. Für den Soundtest daher ohne USB arbeiten.</div>
+      <label class="check"><input type="checkbox" id="c16"> erledigt</label>
+    </div><div class="side"><div class="plan" data-hl="LED1,LED2,LED3,LED4,LED5,LED6,LED7,LED8,CN4,J1"><p class="cap">LEDs, Lautsprecher, Ausgänge</p></div></div></li>
+  </ol>
+</section>
+
+<!-- ============ 6 GEHÄUSE ============ -->
+<section id="gehaeuse">
+  <div class="eyebrow">Kapitel 6</div>
+  <h2>Einbau ins Gehäuse</h2>
+  <ul style="padding-left:20px">
+    <li>Druckdateien liegen im Repo unter <a href="https://github.com/mnorden81/RC-Multiswitch-Sound-ESP32-S3/tree/main/hardware/gehaeuse" target="_blank" rel="noopener">hardware/gehaeuse</a>: Unterteil und Deckel, jeweils normal oder in der Variante „gewinkelt“ (J1 zeigt durch die Vorderwand).</li>
+    <li>Die Platine wird mit den vier M3-Schrauben durch die Löcher des Verstärkers am Boden verschraubt. Der Deckel hält mit vier Schrauben 2,5 × 8 mm.</li>
+    <li>Links liegen die Öffnungen für USB-C, microSD, CN1 und CN2, vorne für J5, J6 und CN4. Im Deckel sitzen die acht LED-Löcher, ein Fenster über dem ESP und Lüftungsschlitze über dem Verstärker.</li>
+    <li>Vor dem Festschrauben die LED-Höhe anpassen (Schritt 10).</li>
+  </ul>
+</section>
+
+<!-- ============ 7 FEHLERSUCHE ============ -->
+<section id="fehlersuche">
+  <div class="eyebrow">Kapitel 7</div>
+  <h2>Wenn etwas nicht geht</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Symptom</th><th>Prüfen</th></tr></thead>
+    <tbody>
+      <tr><td>Status-LED bleibt dunkel</td><td>Lötbrücke „RGB“ am ESP-Board geschlossen? In der Web-Oberfläche LED-Pin IO48 oder IO38 wählen.</td></tr>
+      <tr><td>Kein Ton, auch nicht an der Klinke</td><td>SD-Karte erkannt? Lötbrücke H3L (XSMT) auf H? IO14 (BCK) misst ca. 1,6 V? USB abgesteckt?</td></tr>
+      <tr><td>Ton an der Klinke, aber nicht am Lautsprecher</td><td>Pins L und G am PCM-Modul gelötet? Durchgang L → J11 IN? Verstärker lose testen (Schritt 5). CN4 je Pin ca. 6 V?</td></tr>
+      <tr><td>Ausgang n schaltet falschen Stecker</td><td>Platinen bis v0.9 haben die Kanäle verdreht: dort schaltet Ausgang n den Stecker 9−n. Ab v0.10 behoben.</td></tr>
+      <tr><td>Ausgang schaltet nicht</td><td>Treiber-IC richtig herum im Sockel? Akku an CN2? Verbraucher-Plus am Plus-Pin von J1?</td></tr>
+      <tr><td>Kein RC-Signal</td><td>TX vom Empfänger an RX vom Modul? RC-System (CRSF/SBUS) in der Web-Oberfläche richtig?</td></tr>
+    </tbody>
+  </table></div>
+  <p style="margin-top:12px">Die ausführliche Checkliste entlang des Tonwegs mit allen Messpunkten folgt im Repo als eigener Abschnitt.</p>
+</section>
+
+<footer>
+  <p>Bauanleitung Multiswitch-Sound S3 · PiperPilot · Entwurf vom 01.12.2026. Bestückungsplan erzeugt aus der KiCad-Platine im Repo (Stand 52c448c).</p>
+</footer>
+</div>
+
+<template id="pcbtpl">
+<svg class="pcb" viewBox="-3 -3 74.15 112.00" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bestueckungsplan">
+<rect class="board" x="0" y="0" width="68.15" height="106.00" rx="1"/>
+<g class="fp" data-ref="D1">
+<line class="silk" x1="31.05" y1="14.29" x2="31.05" y2="15.28"/>
+<line class="silk" x1="32.97" y1="16.42" x2="29.13" y2="16.42"/>
+<line class="silk" x1="32.97" y1="16.54" x2="29.13" y2="16.54"/>
+<line class="silk" x1="32.97" y1="16.66" x2="29.13" y2="16.66"/>
+<line class="silk" x1="31.05" y1="24.11" x2="31.05" y2="23.12"/>
+<line class="fab" x1="31.05" y1="12.85" x2="31.05" y2="15.4"/>
+<line class="fab" x1="32.85" y1="16.44" x2="29.25" y2="16.44"/>
+<line class="fab" x1="32.85" y1="16.54" x2="29.25" y2="16.54"/>
+<line class="fab" x1="32.85" y1="16.64" x2="29.25" y2="16.64"/>
+<line class="fab" x1="31.05" y1="25.55" x2="31.05" y2="23.0"/>
+<rect class="silk" x="29.13" y="15.28" width="3.840" height="7.840"/>
+<rect class="fab" x="29.25" y="15.4" width="3.600" height="7.600"/>
+<rect class="pad sq" x="29.850" y="11.650" width="2.400" height="2.400" rx="0.4"/>
+<circle class="pad" cx="31.05" cy="25.55" r="1.200"/>
+</g>
+<g class="fp" data-ref="LED3">
+<line class="silk" x1="64.986" y1="91.74" x2="64.83" y2="91.74"/>
+<line class="silk" x1="62.67" y1="91.74" x2="62.514" y2="91.74"/>
+<line class="fab" x1="64.916" y1="91.8" x2="62.584" y2="91.8"/>
+<circle class="fab" cx="63.75" cy="94.8" r="1.500"/>
+<rect class="pad sq" x="62.850" y="91.130" width="1.800" height="1.800" rx="0.15"/>
+<circle class="pad" cx="63.75" cy="94.57" r="0.900"/>
+</g>
+<g class="fp" data-ref="R3">
+<line class="silk" x1="59.61" y1="91.93" x2="59.61" y2="92.26"/>
+<line class="silk" x1="53.07" y1="91.93" x2="59.61" y2="91.93"/>
+<line class="silk" x1="53.07" y1="92.26" x2="53.07" y2="91.93"/>
+<line class="silk" x1="53.07" y1="94.34" x2="53.07" y2="94.67"/>
+<line class="silk" x1="59.61" y1="94.67" x2="59.61" y2="94.34"/>
+<line class="silk" x1="53.07" y1="94.67" x2="59.61" y2="94.67"/>
+<line class="fab" x1="60.15" y1="93.3" x2="59.49" y2="93.3"/>
+<line class="fab" x1="52.53" y1="93.3" x2="53.19" y2="93.3"/>
+<rect class="fab" x="53.19" y="92.05" width="6.300" height="2.500"/>
+<circle class="pad" cx="52.53" cy="93.3" r="0.800"/>
+<circle class="pad" cx="60.15" cy="93.3" r="0.800"/>
+</g>
+<g class="fp" data-ref="CN2">
+<line class="silk" x1="33.06" y1="0.79" x2="26.94" y2="0.79"/>
+<line class="silk" x1="30.5" y1="0.79" x2="30.5" y2="5.15"/>
+<line class="silk" x1="26.94" y1="0.79" x2="26.94" y2="8.61"/>
+<line class="silk" x1="31.8" y1="3.05" x2="31.8" y2="0.79"/>
+<line class="silk" x1="31.3" y1="3.05" x2="31.3" y2="0.79"/>
+<line class="silk" x1="30.5" y1="5.15" x2="29.5" y2="5.15"/>
+<line class="silk" x1="29.5" y1="5.15" x2="29.5" y2="0.79"/>
+<line class="silk" x1="33.06" y1="7.01" x2="32.14" y2="7.01"/>
+<line class="silk" x1="32.14" y1="7.01" x2="32.14" y2="8.61"/>
+<line class="silk" x1="31.86" y1="7.01" x2="32.14" y2="7.01"/>
+<line class="silk" x1="31.86" y1="7.01" x2="31.86" y2="8.225"/>
+<line class="silk" x1="27.86" y1="7.01" x2="28.14" y2="7.01"/>
+<line class="silk" x1="26.94" y1="7.01" x2="27.86" y2="7.01"/>
+<line class="silk" x1="33.06" y1="8.61" x2="33.06" y2="0.79"/>
+<line class="silk" x1="32.14" y1="8.61" x2="33.06" y2="8.61"/>
+<line class="silk" x1="27.86" y1="8.61" x2="27.86" y2="7.01"/>
+<line class="silk" x1="26.94" y1="8.61" x2="27.86" y2="8.61"/>
+<line class="fab" x1="32.95" y1="0.9" x2="27.05" y2="0.9"/>
+<line class="fab" x1="27.05" y1="0.9" x2="27.05" y2="8.5"/>
+<line class="fab" x1="31.5" y1="5.775" x2="30.5" y2="5.775"/>
+<line class="fab" x1="30.5" y1="5.775" x2="31.0" y2="6.275"/>
+<line class="fab" x1="31.0" y1="6.275" x2="31.5" y2="5.775"/>
+<line class="fab" x1="32.25" y1="6.9" x2="32.25" y2="8.5"/>
+<line class="fab" x1="27.75" y1="6.9" x2="32.25" y2="6.9"/>
+<line class="fab" x1="32.95" y1="8.5" x2="32.95" y2="0.9"/>
+<line class="fab" x1="32.25" y1="8.5" x2="32.95" y2="8.5"/>
+<line class="fab" x1="27.75" y1="8.5" x2="27.75" y2="6.9"/>
+<line class="fab" x1="27.05" y1="8.5" x2="27.75" y2="8.5"/>
+<rect class="silk" x="31.3" y="3.05" width="1.000" height="1.600"/>
+<rect class="silk" x="27.7" y="3.05" width="1.000" height="1.600"/>
+<rect class="pad sq" x="30.400" y="6.275" width="1.200" height="1.750" rx="0.4"/>
+<rect class="pad" x="28.400" y="6.275" width="1.200" height="1.750" rx="0.600"/>
+</g>
+<g class="fp" data-ref="J2">
+<rect class="silk" x="45.7" y="26.0" width="16.300" height="31.300"/>
+<rect class="mod" x="45.8" y="26.1" width="16.100" height="31.100"/>
+<rect class="mod" x="48.6" y="32.6" width="8.200" height="8.700"/>
+<rect class="mod" x="43.9" y="47.2" width="13.900" height="10.000"/>
+<circle class="mod" cx="59.9" cy="33.67" r="0.700"/>
+<circle class="mod" cx="59.9" cy="36.21" r="0.700"/>
+<circle class="mod" cx="59.9" cy="38.75" r="0.700"/>
+<circle class="mod" cx="59.9" cy="41.29" r="0.700"/>
+<circle class="mod" cx="59.9" cy="43.83" r="0.700"/>
+<rect class="pad sq" x="46.550" y="26.450" width="1.700" height="1.700" rx="0.15"/>
+<circle class="pad" cx="49.94" cy="27.3" r="0.850"/>
+<circle class="pad" cx="52.48" cy="27.3" r="0.850"/>
+<circle class="pad" cx="55.02" cy="27.3" r="0.850"/>
+<circle class="pad" cx="57.56" cy="27.3" r="0.850"/>
+<circle class="pad" cx="60.1" cy="27.3" r="0.850"/>
+<circle class="pad" cx="60.6" cy="46.37" r="0.850"/>
+<circle class="pad" cx="60.6" cy="48.91" r="0.850"/>
+<circle class="pad" cx="60.6" cy="51.45" r="0.850"/>
+<circle class="pad" cx="60.6" cy="53.99" r="0.850"/>
+</g>
+<g class="fp" data-ref="R5">
+<line class="silk" x1="43.41" y1="81.93" x2="43.41" y2="82.26"/>
+<line class="silk" x1="36.87" y1="81.93" x2="43.41" y2="81.93"/>
+<line class="silk" x1="36.87" y1="82.26" x2="36.87" y2="81.93"/>
+<line class="silk" x1="36.87" y1="84.34" x2="36.87" y2="84.67"/>
+<line class="silk" x1="43.41" y1="84.67" x2="43.41" y2="84.34"/>
+<line class="silk" x1="36.87" y1="84.67" x2="43.41" y2="84.67"/>
+<line class="fab" x1="43.95" y1="83.3" x2="43.29" y2="83.3"/>
+<line class="fab" x1="36.33" y1="83.3" x2="36.99" y2="83.3"/>
+<rect class="fab" x="36.99" y="82.05" width="6.300" height="2.500"/>
+<circle class="pad" cx="36.33" cy="83.3" r="0.800"/>
+<circle class="pad" cx="43.95" cy="83.3" r="0.800"/>
+</g>
+<g class="fp" data-ref="R15">
+<line class="silk" x1="17.26" y1="82.96" x2="10.72" y2="82.96"/>
+<line class="silk" x1="10.72" y1="82.96" x2="10.72" y2="83.29"/>
+<line class="silk" x1="17.26" y1="83.29" x2="17.26" y2="82.96"/>
+<line class="silk" x1="17.26" y1="85.37" x2="17.26" y2="85.7"/>
+<line class="silk" x1="17.26" y1="85.7" x2="10.72" y2="85.7"/>
+<line class="silk" x1="10.72" y1="85.7" x2="10.72" y2="85.37"/>
+<line class="fab" x1="17.8" y1="84.33" x2="17.14" y2="84.33"/>
+<line class="fab" x1="10.18" y1="84.33" x2="10.84" y2="84.33"/>
+<rect class="fab" x="10.84" y="83.08" width="6.300" height="2.500"/>
+<circle class="pad" cx="17.8" cy="84.33" r="0.800"/>
+<circle class="pad" cx="10.18" cy="84.33" r="0.800"/>
+</g>
+<g class="fp" data-ref="LED1">
+<line class="silk" x1="64.986" y1="81.74" x2="64.83" y2="81.74"/>
+<line class="silk" x1="62.67" y1="81.74" x2="62.514" y2="81.74"/>
+<line class="fab" x1="64.916" y1="81.8" x2="62.584" y2="81.8"/>
+<circle class="fab" cx="63.75" cy="84.8" r="1.500"/>
+<rect class="pad sq" x="62.850" y="81.130" width="1.800" height="1.800" rx="0.15"/>
+<circle class="pad" cx="63.75" cy="84.57" r="0.900"/>
+</g>
+<g class="fp" data-ref="J1">
+<line class="silk" x1="7.38" y1="81.26" x2="2.08" y2="81.26"/>
+<line class="silk" x1="7.38" y1="99.15" x2="7.38" y2="81.26"/>
+<line class="silk" x1="7.38" y1="99.15" x2="4.73" y2="99.15"/>
+<line class="silk" x1="4.73" y1="99.15" x2="4.73" y2="101.8"/>
+<line class="silk" x1="7.38" y1="100.42" x2="7.38" y2="101.8"/>
+<line class="silk" x1="7.38" y1="101.8" x2="6.0" y2="101.8"/>
+<line class="silk" x1="4.73" y1="101.8" x2="2.08" y2="101.8"/>
+<line class="silk" x1="2.08" y1="101.8" x2="2.08" y2="81.26"/>
+<line class="fab" x1="7.27" y1="81.37" x2="7.27" y2="100.42"/>
+<line class="fab" x1="2.19" y1="81.37" x2="7.27" y2="81.37"/>
+<line class="fab" x1="7.27" y1="100.42" x2="6.0" y2="101.69"/>
+<line class="fab" x1="6.0" y1="101.69" x2="2.19" y2="101.69"/>
+<line class="fab" x1="2.19" y1="101.69" x2="2.19" y2="81.37"/>
+<rect class="pad sq" x="5.150" y="99.570" width="1.700" height="1.700" rx="0.15"/>
+<circle class="pad" cx="3.46" cy="100.42" r="0.850"/>
+<circle class="pad" cx="6.0" cy="97.88" r="0.850"/>
+<circle class="pad" cx="3.46" cy="97.88" r="0.850"/>
+<circle class="pad" cx="6.0" cy="95.34" r="0.850"/>
+<circle class="pad" cx="3.46" cy="95.34" r="0.850"/>
+<circle class="pad" cx="6.0" cy="92.8" r="0.850"/>
+<circle class="pad" cx="3.46" cy="92.8" r="0.850"/>
+<circle class="pad" cx="6.0" cy="90.26" r="0.850"/>
+<circle class="pad" cx="3.46" cy="90.26" r="0.850"/>
+<circle class="pad" cx="6.0" cy="87.72" r="0.850"/>
+<circle class="pad" cx="3.46" cy="87.72" r="0.850"/>
+<circle class="pad" cx="6.0" cy="85.18" r="0.850"/>
+<circle class="pad" cx="3.46" cy="85.18" r="0.850"/>
+<circle class="pad" cx="6.0" cy="82.64" r="0.850"/>
+<circle class="pad" cx="3.46" cy="82.64" r="0.850"/>
+</g>
+<g class="fp" data-ref="J5">
+<line class="silk" x1="9.91" y1="0.84" x2="2.09" y2="0.84"/>
+<line class="silk" x1="8.31" y1="0.84" x2="8.31" y2="1.76"/>
+<line class="silk" x1="2.09" y1="0.84" x2="2.09" y2="10.96"/>
+<line class="silk" x1="9.91" y1="1.76" x2="9.91" y2="0.84"/>
+<line class="silk" x1="8.31" y1="1.76" x2="9.91" y2="1.76"/>
+<line class="silk" x1="8.31" y1="2.04" x2="8.31" y2="1.76"/>
+<line class="silk" x1="8.31" y1="2.04" x2="9.525" y2="2.04"/>
+<line class="silk" x1="4.35" y1="2.1" x2="2.09" y2="2.1"/>
+<line class="silk" x1="4.35" y1="2.6" x2="2.09" y2="2.6"/>
+<line class="silk" x1="6.45" y1="3.4" x2="6.45" y2="8.4"/>
+<line class="silk" x1="2.09" y1="3.4" x2="6.45" y2="3.4"/>
+<line class="silk" x1="6.45" y1="8.4" x2="2.09" y2="8.4"/>
+<line class="silk" x1="9.91" y1="10.04" x2="8.31" y2="10.04"/>
+<line class="silk" x1="8.31" y1="10.04" x2="8.31" y2="9.76"/>
+<line class="silk" x1="9.91" y1="10.96" x2="9.91" y2="10.04"/>
+<line class="silk" x1="8.31" y1="10.96" x2="8.31" y2="10.04"/>
+<line class="silk" x1="2.09" y1="10.96" x2="9.91" y2="10.96"/>
+<line class="fab" x1="9.8" y1="0.95" x2="2.2" y2="0.95"/>
+<line class="fab" x1="2.2" y1="0.95" x2="2.2" y2="10.85"/>
+<line class="fab" x1="9.8" y1="1.65" x2="9.8" y2="0.95"/>
+<line class="fab" x1="8.2" y1="1.65" x2="9.8" y2="1.65"/>
+<line class="fab" x1="7.075" y1="2.4" x2="7.075" y2="3.4"/>
+<line class="fab" x1="7.575" y1="2.9" x2="7.075" y2="2.4"/>
+<line class="fab" x1="7.075" y1="3.4" x2="7.575" y2="2.9"/>
+<line class="fab" x1="9.8" y1="10.15" x2="8.2" y2="10.15"/>
+<line class="fab" x1="8.2" y1="10.15" x2="8.2" y2="1.65"/>
+<line class="fab" x1="9.8" y1="10.85" x2="9.8" y2="10.15"/>
+<line class="fab" x1="2.2" y1="10.85" x2="9.8" y2="10.85"/>
+<rect class="silk" x="4.35" y="1.6" width="1.600" height="1.000"/>
+<rect class="silk" x="4.35" y="9.2" width="1.600" height="1.000"/>
+<rect class="pad sq" x="7.575" y="2.300" width="1.750" height="1.200" rx="0.4"/>
+<rect class="pad" x="7.575" y="4.300" width="1.750" height="1.200" rx="0.600"/>
+<rect class="pad" x="7.575" y="6.300" width="1.750" height="1.200" rx="0.600"/>
+<rect class="pad" x="7.575" y="8.300" width="1.750" height="1.200" rx="0.600"/>
+</g>
+<g class="fp" data-ref="LED2">
+<line class="silk" x1="64.986" y1="86.74" x2="64.83" y2="86.74"/>
+<line class="silk" x1="62.67" y1="86.74" x2="62.514" y2="86.74"/>
+<line class="fab" x1="64.916" y1="86.8" x2="62.584" y2="86.8"/>
+<circle class="fab" cx="63.75" cy="89.8" r="1.500"/>
+<rect class="pad sq" x="62.850" y="86.130" width="1.800" height="1.800" rx="0.15"/>
+<circle class="pad" cx="63.75" cy="89.57" r="0.900"/>
+</g>
+<g class="fp" data-ref="R1">
+<line class="silk" x1="59.61" y1="81.93" x2="59.61" y2="82.26"/>
+<line class="silk" x1="53.07" y1="81.93" x2="59.61" y2="81.93"/>
+<line class="silk" x1="53.07" y1="82.26" x2="53.07" y2="81.93"/>
+<line class="silk" x1="53.07" y1="84.34" x2="53.07" y2="84.67"/>
+<line class="silk" x1="59.61" y1="84.67" x2="59.61" y2="84.34"/>
+<line class="silk" x1="53.07" y1="84.67" x2="59.61" y2="84.67"/>
+<line class="fab" x1="60.15" y1="83.3" x2="59.49" y2="83.3"/>
+<line class="fab" x1="52.53" y1="83.3" x2="53.19" y2="83.3"/>
+<rect class="fab" x="53.19" y="82.05" width="6.300" height="2.500"/>
+<circle class="pad" cx="52.53" cy="83.3" r="0.800"/>
+<circle class="pad" cx="60.15" cy="83.3" r="0.800"/>
+</g>
+<g class="fp" data-ref="R7">
+<line class="silk" x1="43.41" y1="91.93" x2="43.41" y2="92.26"/>
+<line class="silk" x1="36.87" y1="91.93" x2="43.41" y2="91.93"/>
+<line class="silk" x1="36.87" y1="92.26" x2="36.87" y2="91.93"/>
+<line class="silk" x1="36.87" y1="94.34" x2="36.87" y2="94.67"/>
+<line class="silk" x1="43.41" y1="94.67" x2="43.41" y2="94.34"/>
+<line class="silk" x1="36.87" y1="94.67" x2="43.41" y2="94.67"/>
+<line class="fab" x1="43.95" y1="93.3" x2="43.29" y2="93.3"/>
+<line class="fab" x1="36.33" y1="93.3" x2="36.99" y2="93.3"/>
+<rect class="fab" x="36.99" y="92.05" width="6.300" height="2.500"/>
+<circle class="pad" cx="36.33" cy="93.3" r="0.800"/>
+<circle class="pad" cx="43.95" cy="93.3" r="0.800"/>
+</g>
+<g class="fp" data-ref="R11">
+<line class="silk" x1="17.26" y1="94.96" x2="10.72" y2="94.96"/>
+<line class="silk" x1="10.72" y1="94.96" x2="10.72" y2="95.29"/>
+<line class="silk" x1="17.26" y1="95.29" x2="17.26" y2="94.96"/>
+<line class="silk" x1="17.26" y1="97.37" x2="17.26" y2="97.7"/>
+<line class="silk" x1="17.26" y1="97.7" x2="10.72" y2="97.7"/>
+<line class="silk" x1="10.72" y1="97.7" x2="10.72" y2="97.37"/>
+<line class="fab" x1="17.8" y1="96.33" x2="17.14" y2="96.33"/>
+<line class="fab" x1="10.18" y1="96.33" x2="10.84" y2="96.33"/>
+<rect class="fab" x="10.84" y="95.08" width="6.300" height="2.500"/>
+<circle class="pad" cx="17.8" cy="96.33" r="0.800"/>
+<circle class="pad" cx="10.18" cy="96.33" r="0.800"/>
+</g>
+<g class="fp" data-ref="U2">
+<line class="silk" x1="28.19" y1="80.28" x2="22.89" y2="80.28"/>
+<line class="silk" x1="22.89" y1="80.28" x2="22.89" y2="103.26"/>
+<line class="silk" x1="28.19" y1="103.26" x2="28.19" y2="80.28"/>
+<line class="silk" x1="26.54" y1="103.26" x2="28.19" y2="103.26"/>
+<line class="silk" x1="22.89" y1="103.26" x2="24.54" y2="103.26"/>
+<line class="fab" x1="28.715" y1="80.34" x2="28.715" y2="102.2"/>
+<line class="fab" x1="22.365" y1="80.34" x2="28.715" y2="80.34"/>
+<line class="fab" x1="28.715" y1="102.2" x2="27.715" y2="103.2"/>
+<line class="fab" x1="27.715" y1="103.2" x2="22.365" y2="103.2"/>
+<line class="fab" x1="22.365" y1="103.2" x2="22.365" y2="80.34"/>
+<rect class="silk" x="20.4" y="80.22" width="10.280" height="23.100"/>
+<rect class="fab" x="20.46" y="80.28" width="10.160" height="22.980"/>
+<rect class="pad sq" x="28.550" y="101.130" width="1.600" height="1.600" rx="0.4"/>
+<circle class="pad" cx="29.35" cy="99.39" r="0.800"/>
+<circle class="pad" cx="29.35" cy="96.85" r="0.800"/>
+<circle class="pad" cx="29.35" cy="94.31" r="0.800"/>
+<circle class="pad" cx="29.35" cy="91.77" r="0.800"/>
+<circle class="pad" cx="29.35" cy="89.23" r="0.800"/>
+<circle class="pad" cx="29.35" cy="86.69" r="0.800"/>
+<circle class="pad" cx="29.35" cy="84.15" r="0.800"/>
+<circle class="pad" cx="29.35" cy="81.61" r="0.800"/>
+<circle class="pad" cx="21.73" cy="81.61" r="0.800"/>
+<circle class="pad" cx="21.73" cy="84.15" r="0.800"/>
+<circle class="pad" cx="21.73" cy="86.69" r="0.800"/>
+<circle class="pad" cx="21.73" cy="89.23" r="0.800"/>
+<circle class="pad" cx="21.73" cy="91.77" r="0.800"/>
+<circle class="pad" cx="21.73" cy="94.31" r="0.800"/>
+<circle class="pad" cx="21.73" cy="96.85" r="0.800"/>
+<circle class="pad" cx="21.73" cy="99.39" r="0.800"/>
+<circle class="pad" cx="21.73" cy="101.93" r="0.800"/>
+</g>
+<g class="fp" data-ref="R12">
+<line class="silk" x1="17.26" y1="91.96" x2="10.72" y2="91.96"/>
+<line class="silk" x1="10.72" y1="91.96" x2="10.72" y2="92.29"/>
+<line class="silk" x1="17.26" y1="92.29" x2="17.26" y2="91.96"/>
+<line class="silk" x1="17.26" y1="94.37" x2="17.26" y2="94.7"/>
+<line class="silk" x1="17.26" y1="94.7" x2="10.72" y2="94.7"/>
+<line class="silk" x1="10.72" y1="94.7" x2="10.72" y2="94.37"/>
+<line class="fab" x1="17.8" y1="93.33" x2="17.14" y2="93.33"/>
+<line class="fab" x1="10.18" y1="93.33" x2="10.84" y2="93.33"/>
+<rect class="fab" x="10.84" y="92.08" width="6.300" height="2.500"/>
+<circle class="pad" cx="17.8" cy="93.33" r="0.800"/>
+<circle class="pad" cx="10.18" cy="93.33" r="0.800"/>
+</g>
+<g class="fp" data-ref="LED8">
+<line class="silk" x1="48.786" y1="96.74" x2="48.63" y2="96.74"/>
+<line class="silk" x1="46.47" y1="96.74" x2="46.314" y2="96.74"/>
+<line class="fab" x1="48.716" y1="96.8" x2="46.384" y2="96.8"/>
+<circle class="fab" cx="47.55" cy="99.8" r="1.500"/>
+<rect class="pad sq" x="46.650" y="96.130" width="1.800" height="1.800" rx="0.15"/>
+<circle class="pad" cx="47.55" cy="99.57" r="0.900"/>
+</g>
+<g class="fp" data-ref="J9">
+<rect class="silk" x="44.47" y="0.4" width="17.800" height="17.900"/>
+<rect class="mod" x="46.37" y="-2.1" width="14.000" height="11.800"/>
+<rect class="mod" x="44.57" y="0.5" width="17.600" height="17.700"/>
+<circle class="hole" cx="45.92" cy="13.9" r="1.10"/>
+<circle class="hole" cx="60.87" cy="13.9" r="1.10"/>
+<rect class="pad sq" x="46.520" y="16.450" width="1.700" height="1.700" rx="0.15"/>
+<circle class="pad" cx="49.91" cy="17.3" r="0.850"/>
+<circle class="pad" cx="52.45" cy="17.3" r="0.850"/>
+<circle class="pad" cx="54.99" cy="17.3" r="0.850"/>
+<circle class="pad" cx="57.53" cy="17.3" r="0.850"/>
+<circle class="pad" cx="60.07" cy="17.3" r="0.850"/>
+</g>
+<g class="fp" data-ref="R2">
+<line class="silk" x1="59.61" y1="86.93" x2="59.61" y2="87.26"/>
+<line class="silk" x1="53.07" y1="86.93" x2="59.61" y2="86.93"/>
+<line class="silk" x1="53.07" y1="87.26" x2="53.07" y2="86.93"/>
+<line class="silk" x1="53.07" y1="89.34" x2="53.07" y2="89.67"/>
+<line class="silk" x1="59.61" y1="89.67" x2="59.61" y2="89.34"/>
+<line class="silk" x1="53.07" y1="89.67" x2="59.61" y2="89.67"/>
+<line class="fab" x1="60.15" y1="88.3" x2="59.49" y2="88.3"/>
+<line class="fab" x1="52.53" y1="88.3" x2="53.19" y2="88.3"/>
+<rect class="fab" x="53.19" y="87.05" width="6.300" height="2.500"/>
+<circle class="pad" cx="52.53" cy="88.3" r="0.800"/>
+<circle class="pad" cx="60.15" cy="88.3" r="0.800"/>
+</g>
+<g class="fp" data-ref="LED4">
+<line class="silk" x1="64.986" y1="96.74" x2="64.83" y2="96.74"/>
+<line class="silk" x1="62.67" y1="96.74" x2="62.514" y2="96.74"/>
+<line class="fab" x1="64.916" y1="96.8" x2="62.584" y2="96.8"/>
+<circle class="fab" cx="63.75" cy="99.8" r="1.500"/>
+<rect class="pad sq" x="62.850" y="96.130" width="1.800" height="1.800" rx="0.15"/>
+<circle class="pad" cx="63.75" cy="99.57" r="0.900"/>
+</g>
+<g class="fp" data-ref="J11">
+<rect class="silk" x="2.17" y="32.13" width="35.170" height="45.540"/>
+<rect class="mod" x="19.1" y="40.52" width="9.850" height="10.880"/>
+<rect class="mod" x="6.15" y="40.52" width="9.850" height="10.880"/>
+<rect class="mod" x="13.92" y="57.88" width="11.400" height="7.250"/>
+<rect class="mod" x="2.27" y="32.23" width="34.970" height="45.340"/>
+<circle class="mod" cx="7.19" cy="52.7" r="4.140"/>
+<circle class="mod" cx="31.54" cy="53.21" r="4.150"/>
+<circle class="mod" cx="7.19" cy="62.54" r="4.150"/>
+<circle class="mod" cx="31.54" cy="63.06" r="4.140"/>
+<circle class="hole" cx="5.35" cy="74.91" r="1.50"/>
+<circle class="hole" cx="34.45" cy="74.91" r="1.50"/>
+<circle class="hole" cx="5.35" cy="35.21" r="1.50"/>
+<circle class="hole" cx="34.45" cy="35.21" r="1.50"/>
+<rect class="pad sq" x="12.400" y="73.660" width="1.700" height="1.700" rx="0.15"/>
+<circle class="pad" cx="15.79" cy="74.51" r="0.850"/>
+<rect class="pad sq" x="27.260" y="33.910" width="2.800" height="2.800" rx="0.15"/>
+<circle class="pad" cx="24.85" cy="35.31" r="1.400"/>
+<circle class="pad" cx="11.9" cy="35.31" r="1.400"/>
+<circle class="pad" cx="15.71" cy="35.31" r="1.400"/>
+<circle class="pad" cx="23.25" cy="74.51" r="0.850"/>
+<circle class="pad" cx="25.79" cy="74.51" r="0.850"/>
+</g>
+<g class="fp" data-ref="LED7">
+<line class="silk" x1="48.786" y1="91.74" x2="48.63" y2="91.74"/>
+<line class="silk" x1="46.47" y1="91.74" x2="46.314" y2="91.74"/>
+<line class="fab" x1="48.716" y1="91.8" x2="46.384" y2="91.8"/>
+<circle class="fab" cx="47.55" cy="94.8" r="1.500"/>
+<rect class="pad sq" x="46.650" y="91.130" width="1.800" height="1.800" rx="0.15"/>
+<circle class="pad" cx="47.55" cy="94.57" r="0.900"/>
+</g>
+<g class="fp" data-ref="R9">
+<line class="silk" x1="17.26" y1="100.96" x2="10.72" y2="100.96"/>
+<line class="silk" x1="10.72" y1="100.96" x2="10.72" y2="101.29"/>
+<line class="silk" x1="17.26" y1="101.29" x2="17.26" y2="100.96"/>
+<line class="silk" x1="17.26" y1="103.37" x2="17.26" y2="103.7"/>
+<line class="silk" x1="17.26" y1="103.7" x2="10.72" y2="103.7"/>
+<line class="silk" x1="10.72" y1="103.7" x2="10.72" y2="103.37"/>
+<line class="fab" x1="17.8" y1="102.33" x2="17.14" y2="102.33"/>
+<line class="fab" x1="10.18" y1="102.33" x2="10.84" y2="102.33"/>
+<rect class="fab" x="10.84" y="101.08" width="6.300" height="2.500"/>
+<circle class="pad" cx="17.8" cy="102.33" r="0.800"/>
+<circle class="pad" cx="10.18" cy="102.33" r="0.800"/>
+</g>
+<g class="fp" data-ref="J6">
+<line class="silk" x1="9.91" y1="12.54" x2="2.09" y2="12.54"/>
+<line class="silk" x1="8.31" y1="12.54" x2="8.31" y2="13.46"/>
+<line class="silk" x1="2.09" y1="12.54" x2="2.09" y2="22.66"/>
+<line class="silk" x1="9.91" y1="13.46" x2="9.91" y2="12.54"/>
+<line class="silk" x1="8.31" y1="13.46" x2="9.91" y2="13.46"/>
+<line class="silk" x1="8.31" y1="13.74" x2="8.31" y2="13.46"/>
+<line class="silk" x1="8.31" y1="13.74" x2="9.525" y2="13.74"/>
+<line class="silk" x1="4.35" y1="13.8" x2="2.09" y2="13.8"/>
+<line class="silk" x1="4.35" y1="14.3" x2="2.09" y2="14.3"/>
+<line class="silk" x1="6.45" y1="15.1" x2="6.45" y2="20.1"/>
+<line class="silk" x1="2.09" y1="15.1" x2="6.45" y2="15.1"/>
+<line class="silk" x1="6.45" y1="20.1" x2="2.09" y2="20.1"/>
+<line class="silk" x1="9.91" y1="21.74" x2="8.31" y2="21.74"/>
+<line class="silk" x1="8.31" y1="21.74" x2="8.31" y2="21.46"/>
+<line class="silk" x1="9.91" y1="22.66" x2="9.91" y2="21.74"/>
+<line class="silk" x1="8.31" y1="22.66" x2="8.31" y2="21.74"/>
+<line class="silk" x1="2.09" y1="22.66" x2="9.91" y2="22.66"/>
+<line class="fab" x1="9.8" y1="12.65" x2="2.2" y2="12.65"/>
+<line class="fab" x1="2.2" y1="12.65" x2="2.2" y2="22.55"/>
+<line class="fab" x1="9.8" y1="13.35" x2="9.8" y2="12.65"/>
+<line class="fab" x1="8.2" y1="13.35" x2="9.8" y2="13.35"/>
+<line class="fab" x1="7.075" y1="14.1" x2="7.075" y2="15.1"/>
+<line class="fab" x1="7.575" y1="14.6" x2="7.075" y2="14.1"/>
+<line class="fab" x1="7.075" y1="15.1" x2="7.575" y2="14.6"/>
+<line class="fab" x1="9.8" y1="21.85" x2="8.2" y2="21.85"/>
+<line class="fab" x1="8.2" y1="21.85" x2="8.2" y2="13.35"/>
+<line class="fab" x1="9.8" y1="22.55" x2="9.8" y2="21.85"/>
+<line class="fab" x1="2.2" y1="22.55" x2="9.8" y2="22.55"/>
+<rect class="silk" x="4.35" y="13.3" width="1.600" height="1.000"/>
+<rect class="silk" x="4.35" y="20.9" width="1.600" height="1.000"/>
+<rect class="pad sq" x="7.575" y="14.000" width="1.750" height="1.200" rx="0.4"/>
+<rect class="pad" x="7.575" y="16.000" width="1.750" height="1.200" rx="0.600"/>
+<rect class="pad" x="7.575" y="18.000" width="1.750" height="1.200" rx="0.600"/>
+<rect class="pad" x="7.575" y="20.000" width="1.750" height="1.200" rx="0.600"/>
+</g>
+<g class="fp" data-ref="R14">
+<line class="silk" x1="17.26" y1="85.96" x2="10.72" y2="85.96"/>
+<line class="silk" x1="10.72" y1="85.96" x2="10.72" y2="86.29"/>
+<line class="silk" x1="17.26" y1="86.29" x2="17.26" y2="85.96"/>
+<line class="silk" x1="17.26" y1="88.37" x2="17.26" y2="88.7"/>
+<line class="silk" x1="17.26" y1="88.7" x2="10.72" y2="88.7"/>
+<line class="silk" x1="10.72" y1="88.7" x2="10.72" y2="88.37"/>
+<line class="fab" x1="17.8" y1="87.33" x2="17.14" y2="87.33"/>
+<line class="fab" x1="10.18" y1="87.33" x2="10.84" y2="87.33"/>
+<rect class="fab" x="10.84" y="86.08" width="6.300" height="2.500"/>
+<circle class="pad" cx="17.8" cy="87.33" r="0.800"/>
+<circle class="pad" cx="10.18" cy="87.33" r="0.800"/>
+</g>
+<g class="fp" data-ref="CN4">
+<line class="silk" x1="9.91" y1="24.24" x2="2.09" y2="24.24"/>
+<line class="silk" x1="8.31" y1="24.24" x2="8.31" y2="25.16"/>
+<line class="silk" x1="2.09" y1="24.24" x2="2.09" y2="30.36"/>
+<line class="silk" x1="9.91" y1="25.16" x2="9.91" y2="24.24"/>
+<line class="silk" x1="8.31" y1="25.16" x2="9.91" y2="25.16"/>
+<line class="silk" x1="8.31" y1="25.44" x2="8.31" y2="25.16"/>
+<line class="silk" x1="8.31" y1="25.44" x2="9.525" y2="25.44"/>
+<line class="silk" x1="4.35" y1="25.5" x2="2.09" y2="25.5"/>
+<line class="silk" x1="4.35" y1="26.0" x2="2.09" y2="26.0"/>
+<line class="silk" x1="6.45" y1="26.8" x2="6.45" y2="27.8"/>
+<line class="silk" x1="2.09" y1="26.8" x2="6.45" y2="26.8"/>
+<line class="silk" x1="6.45" y1="27.8" x2="2.09" y2="27.8"/>
+<line class="silk" x1="9.91" y1="29.44" x2="8.31" y2="29.44"/>
+<line class="silk" x1="8.31" y1="29.44" x2="8.31" y2="29.16"/>
+<line class="silk" x1="9.91" y1="30.36" x2="9.91" y2="29.44"/>
+<line class="silk" x1="8.31" y1="30.36" x2="8.31" y2="29.44"/>
+<line class="silk" x1="2.09" y1="30.36" x2="9.91" y2="30.36"/>
+<line class="fab" x1="9.8" y1="24.35" x2="2.2" y2="24.35"/>
+<line class="fab" x1="2.2" y1="24.35" x2="2.2" y2="30.25"/>
+<line class="fab" x1="9.8" y1="25.05" x2="9.8" y2="24.35"/>
+<line class="fab" x1="8.2" y1="25.05" x2="9.8" y2="25.05"/>
+<line class="fab" x1="7.075" y1="25.8" x2="7.075" y2="26.8"/>
+<line class="fab" x1="7.575" y1="26.3" x2="7.075" y2="25.8"/>
+<line class="fab" x1="7.075" y1="26.8" x2="7.575" y2="26.3"/>
+<line class="fab" x1="9.8" y1="29.55" x2="8.2" y2="29.55"/>
+<line class="fab" x1="8.2" y1="29.55" x2="8.2" y2="25.05"/>
+<line class="fab" x1="9.8" y1="30.25" x2="9.8" y2="29.55"/>
+<line class="fab" x1="2.2" y1="30.25" x2="9.8" y2="30.25"/>
+<rect class="silk" x="4.35" y="25.0" width="1.600" height="1.000"/>
+<rect class="silk" x="4.35" y="28.6" width="1.600" height="1.000"/>
+<rect class="pad sq" x="7.575" y="25.700" width="1.750" height="1.200" rx="0.4"/>
+<rect class="pad" x="7.575" y="27.700" width="1.750" height="1.200" rx="0.600"/>
+</g>
+<g class="fp" data-ref="R16">
+<line class="silk" x1="17.26" y1="79.96" x2="10.72" y2="79.96"/>
+<line class="silk" x1="10.72" y1="79.96" x2="10.72" y2="80.29"/>
+<line class="silk" x1="17.26" y1="80.29" x2="17.26" y2="79.96"/>
+<line class="silk" x1="17.26" y1="82.37" x2="17.26" y2="82.7"/>
+<line class="silk" x1="17.26" y1="82.7" x2="10.72" y2="82.7"/>
+<line class="silk" x1="10.72" y1="82.7" x2="10.72" y2="82.37"/>
+<line class="fab" x1="17.8" y1="81.33" x2="17.14" y2="81.33"/>
+<line class="fab" x1="10.18" y1="81.33" x2="10.84" y2="81.33"/>
+<rect class="fab" x="10.84" y="80.08" width="6.300" height="2.500"/>
+<circle class="pad" cx="17.8" cy="81.33" r="0.800"/>
+<circle class="pad" cx="10.18" cy="81.33" r="0.800"/>
+</g>
+<g class="fp" data-ref="LED6">
+<line class="silk" x1="48.786" y1="86.74" x2="48.63" y2="86.74"/>
+<line class="silk" x1="46.47" y1="86.74" x2="46.314" y2="86.74"/>
+<line class="fab" x1="48.716" y1="86.8" x2="46.384" y2="86.8"/>
+<circle class="fab" cx="47.55" cy="89.8" r="1.500"/>
+<rect class="pad sq" x="46.650" y="86.130" width="1.800" height="1.800" rx="0.15"/>
+<circle class="pad" cx="47.55" cy="89.57" r="0.900"/>
+</g>
+<g class="fp" data-ref="R4">
+<line class="silk" x1="59.61" y1="96.93" x2="59.61" y2="97.26"/>
+<line class="silk" x1="53.07" y1="96.93" x2="59.61" y2="96.93"/>
+<line class="silk" x1="53.07" y1="97.26" x2="53.07" y2="96.93"/>
+<line class="silk" x1="53.07" y1="99.34" x2="53.07" y2="99.67"/>
+<line class="silk" x1="59.61" y1="99.67" x2="59.61" y2="99.34"/>
+<line class="silk" x1="53.07" y1="99.67" x2="59.61" y2="99.67"/>
+<line class="fab" x1="60.15" y1="98.3" x2="59.49" y2="98.3"/>
+<line class="fab" x1="52.53" y1="98.3" x2="53.19" y2="98.3"/>
+<rect class="fab" x="53.19" y="97.05" width="6.300" height="2.500"/>
+<circle class="pad" cx="52.53" cy="98.3" r="0.800"/>
+<circle class="pad" cx="60.15" cy="98.3" r="0.800"/>
+</g>
+<g class="fp" data-ref="R8">
+<line class="silk" x1="43.41" y1="96.93" x2="43.41" y2="97.26"/>
+<line class="silk" x1="36.87" y1="96.93" x2="43.41" y2="96.93"/>
+<line class="silk" x1="36.87" y1="97.26" x2="36.87" y2="96.93"/>
+<line class="silk" x1="36.87" y1="99.34" x2="36.87" y2="99.67"/>
+<line class="silk" x1="43.41" y1="99.67" x2="43.41" y2="99.34"/>
+<line class="silk" x1="36.87" y1="99.67" x2="43.41" y2="99.67"/>
+<line class="fab" x1="43.95" y1="98.3" x2="43.29" y2="98.3"/>
+<line class="fab" x1="36.33" y1="98.3" x2="36.99" y2="98.3"/>
+<rect class="fab" x="36.99" y="97.05" width="6.300" height="2.500"/>
+<circle class="pad" cx="36.33" cy="98.3" r="0.800"/>
+<circle class="pad" cx="43.95" cy="98.3" r="0.800"/>
+</g>
+<g class="fp" data-ref="R6">
+<line class="silk" x1="43.41" y1="86.93" x2="43.41" y2="87.26"/>
+<line class="silk" x1="36.87" y1="86.93" x2="43.41" y2="86.93"/>
+<line class="silk" x1="36.87" y1="87.26" x2="36.87" y2="86.93"/>
+<line class="silk" x1="36.87" y1="89.34" x2="36.87" y2="89.67"/>
+<line class="silk" x1="43.41" y1="89.67" x2="43.41" y2="89.34"/>
+<line class="silk" x1="36.87" y1="89.67" x2="43.41" y2="89.67"/>
+<line class="fab" x1="43.95" y1="88.3" x2="43.29" y2="88.3"/>
+<line class="fab" x1="36.33" y1="88.3" x2="36.99" y2="88.3"/>
+<rect class="fab" x="36.99" y="87.05" width="6.300" height="2.500"/>
+<circle class="pad" cx="36.33" cy="88.3" r="0.800"/>
+<circle class="pad" cx="43.95" cy="88.3" r="0.800"/>
+</g>
+<g class="fp" data-ref="LED5">
+<line class="silk" x1="48.786" y1="81.74" x2="48.63" y2="81.74"/>
+<line class="silk" x1="46.47" y1="81.74" x2="46.314" y2="81.74"/>
+<line class="fab" x1="48.716" y1="81.8" x2="46.384" y2="81.8"/>
+<circle class="fab" cx="47.55" cy="84.8" r="1.500"/>
+<rect class="pad sq" x="46.650" y="81.130" width="1.800" height="1.800" rx="0.15"/>
+<circle class="pad" cx="47.55" cy="84.57" r="0.900"/>
+</g>
+<g class="fp" data-ref="R10">
+<line class="silk" x1="17.26" y1="97.96" x2="10.72" y2="97.96"/>
+<line class="silk" x1="10.72" y1="97.96" x2="10.72" y2="98.29"/>
+<line class="silk" x1="17.26" y1="98.29" x2="17.26" y2="97.96"/>
+<line class="silk" x1="17.26" y1="100.37" x2="17.26" y2="100.7"/>
+<line class="silk" x1="17.26" y1="100.7" x2="10.72" y2="100.7"/>
+<line class="silk" x1="10.72" y1="100.7" x2="10.72" y2="100.37"/>
+<line class="fab" x1="17.8" y1="99.33" x2="17.14" y2="99.33"/>
+<line class="fab" x1="10.18" y1="99.33" x2="10.84" y2="99.33"/>
+<rect class="fab" x="10.84" y="98.08" width="6.300" height="2.500"/>
+<circle class="pad" cx="17.8" cy="99.33" r="0.800"/>
+<circle class="pad" cx="10.18" cy="99.33" r="0.800"/>
+</g>
+<g class="fp" data-ref="CN1">
+<line class="silk" x1="23.61" y1="0.79" x2="13.49" y2="0.79"/>
+<line class="silk" x1="21.05" y1="0.79" x2="21.05" y2="5.15"/>
+<line class="silk" x1="13.49" y1="0.79" x2="13.49" y2="8.61"/>
+<line class="silk" x1="22.35" y1="3.05" x2="22.35" y2="0.79"/>
+<line class="silk" x1="21.85" y1="3.05" x2="21.85" y2="0.79"/>
+<line class="silk" x1="21.05" y1="5.15" x2="16.05" y2="5.15"/>
+<line class="silk" x1="16.05" y1="5.15" x2="16.05" y2="0.79"/>
+<line class="silk" x1="23.61" y1="7.01" x2="22.69" y2="7.01"/>
+<line class="silk" x1="22.69" y1="7.01" x2="22.69" y2="8.61"/>
+<line class="silk" x1="22.41" y1="7.01" x2="22.69" y2="7.01"/>
+<line class="silk" x1="22.41" y1="7.01" x2="22.41" y2="8.225"/>
+<line class="silk" x1="14.41" y1="7.01" x2="14.69" y2="7.01"/>
+<line class="silk" x1="13.49" y1="7.01" x2="14.41" y2="7.01"/>
+<line class="silk" x1="23.61" y1="8.61" x2="23.61" y2="0.79"/>
+<line class="silk" x1="22.69" y1="8.61" x2="23.61" y2="8.61"/>
+<line class="silk" x1="14.41" y1="8.61" x2="14.41" y2="7.01"/>
+<line class="silk" x1="13.49" y1="8.61" x2="14.41" y2="8.61"/>
+<line class="fab" x1="23.5" y1="0.9" x2="13.6" y2="0.9"/>
+<line class="fab" x1="13.6" y1="0.9" x2="13.6" y2="8.5"/>
+<line class="fab" x1="22.05" y1="5.775" x2="21.05" y2="5.775"/>
+<line class="fab" x1="21.05" y1="5.775" x2="21.55" y2="6.275"/>
+<line class="fab" x1="21.55" y1="6.275" x2="22.05" y2="5.775"/>
+<line class="fab" x1="22.8" y1="6.9" x2="22.8" y2="8.5"/>
+<line class="fab" x1="14.3" y1="6.9" x2="22.8" y2="6.9"/>
+<line class="fab" x1="23.5" y1="8.5" x2="23.5" y2="0.9"/>
+<line class="fab" x1="22.8" y1="8.5" x2="23.5" y2="8.5"/>
+<line class="fab" x1="14.3" y1="8.5" x2="14.3" y2="6.9"/>
+<line class="fab" x1="13.6" y1="8.5" x2="14.3" y2="8.5"/>
+<rect class="silk" x="21.85" y="3.05" width="1.000" height="1.600"/>
+<rect class="silk" x="14.25" y="3.05" width="1.000" height="1.600"/>
+<rect class="pad sq" x="20.950" y="6.275" width="1.200" height="1.750" rx="0.4"/>
+<rect class="pad" x="18.950" y="6.275" width="1.200" height="1.750" rx="0.600"/>
+<rect class="pad" x="16.950" y="6.275" width="1.200" height="1.750" rx="0.600"/>
+<rect class="pad" x="14.950" y="6.275" width="1.200" height="1.750" rx="0.600"/>
+</g>
+<g class="fp" data-ref="C1">
+<line class="silk" x1="22.775" y1="14.003" x2="22.775" y2="15.003"/>
+<line class="silk" x1="23.275" y1="14.503" x2="22.275" y2="14.503"/>
+<line class="silk" x1="24.98" y1="19.482" x2="14.82" y2="19.482"/>
+<line class="silk" x1="24.98" y1="19.522" x2="14.82" y2="19.522"/>
+<line class="silk" x1="24.979" y1="19.562" x2="14.821" y2="19.562"/>
+<line class="silk" x1="24.979" y1="19.602" x2="14.821" y2="19.602"/>
+<line class="silk" x1="24.977" y1="19.642" x2="14.823" y2="19.642"/>
+<line class="silk" x1="24.976" y1="19.682" x2="14.824" y2="19.682"/>
+<line class="silk" x1="24.974" y1="19.722" x2="14.826" y2="19.722"/>
+<line class="silk" x1="24.972" y1="19.762" x2="14.828" y2="19.762"/>
+<line class="silk" x1="24.97" y1="19.802" x2="14.83" y2="19.802"/>
+<line class="silk" x1="24.967" y1="19.842" x2="14.833" y2="19.842"/>
+<line class="silk" x1="24.964" y1="19.882" x2="14.836" y2="19.882"/>
+<line class="silk" x1="24.961" y1="19.922" x2="14.839" y2="19.922"/>
+<line class="silk" x1="24.957" y1="19.962" x2="14.843" y2="19.962"/>
+<line class="silk" x1="24.954" y1="20.002" x2="14.846" y2="20.002"/>
+<line class="silk" x1="24.949" y1="20.042" x2="14.851" y2="20.042"/>
+<line class="silk" x1="24.945" y1="20.082" x2="14.855" y2="20.082"/>
+<line class="silk" x1="24.94" y1="20.122" x2="14.86" y2="20.122"/>
+<line class="silk" x1="24.935" y1="20.162" x2="14.865" y2="20.162"/>
+<line class="silk" x1="24.929" y1="20.202" x2="14.871" y2="20.202"/>
+<line class="silk" x1="24.923" y1="20.242" x2="14.877" y2="20.242"/>
+<line class="silk" x1="24.917" y1="20.282" x2="14.883" y2="20.282"/>
+<line class="silk" x1="24.911" y1="20.322" x2="14.889" y2="20.322"/>
+<line class="silk" x1="24.904" y1="20.362" x2="14.896" y2="20.362"/>
+<line class="silk" x1="24.897" y1="20.402" x2="14.903" y2="20.402"/>
+<line class="silk" x1="24.889" y1="20.442" x2="14.911" y2="20.442"/>
+<line class="silk" x1="24.881" y1="20.482" x2="14.919" y2="20.482"/>
+<line class="silk" x1="24.873" y1="20.522" x2="14.927" y2="20.522"/>
+<line class="silk" x1="24.865" y1="20.562" x2="14.935" y2="20.562"/>
+<line class="silk" x1="24.856" y1="20.602" x2="14.944" y2="20.602"/>
+<line class="silk" x1="24.847" y1="20.642" x2="14.953" y2="20.642"/>
+<line class="silk" x1="24.837" y1="20.682" x2="14.963" y2="20.682"/>
+<line class="silk" x1="24.828" y1="20.722" x2="14.972" y2="20.722"/>
+<line class="silk" x1="24.817" y1="20.762" x2="21.14" y2="20.762"/>
+<line class="silk" x1="18.66" y1="20.762" x2="14.983" y2="20.762"/>
+<line class="silk" x1="24.807" y1="20.802" x2="21.14" y2="20.802"/>
+<line class="silk" x1="18.66" y1="20.802" x2="14.993" y2="20.802"/>
+<line class="silk" x1="24.796" y1="20.842" x2="21.14" y2="20.842"/>
+<line class="silk" x1="18.66" y1="20.842" x2="15.004" y2="20.842"/>
+<line class="silk" x1="24.785" y1="20.882" x2="21.14" y2="20.882"/>
+<line class="silk" x1="18.66" y1="20.882" x2="15.015" y2="20.882"/>
+<line class="silk" x1="24.773" y1="20.922" x2="21.14" y2="20.922"/>
+<line class="silk" x1="18.66" y1="20.922" x2="15.027" y2="20.922"/>
+<line class="silk" x1="24.761" y1="20.962" x2="21.14" y2="20.962"/>
+<line class="silk" x1="18.66" y1="20.962" x2="15.039" y2="20.962"/>
+<line class="silk" x1="24.749" y1="21.002" x2="21.14" y2="21.002"/>
+<line class="silk" x1="18.66" y1="21.002" x2="15.051" y2="21.002"/>
+<line class="silk" x1="24.737" y1="21.042" x2="21.14" y2="21.042"/>
+<line class="silk" x1="18.66" y1="21.042" x2="15.063" y2="21.042"/>
+<line class="silk" x1="24.724" y1="21.082" x2="21.14" y2="21.082"/>
+<line class="silk" x1="18.66" y1="21.082" x2="15.076" y2="21.082"/>
+<line class="silk" x1="24.71" y1="21.122" x2="21.14" y2="21.122"/>
+<line class="silk" x1="18.66" y1="21.122" x2="15.09" y2="21.122"/>
+<line class="silk" x1="24.697" y1="21.162" x2="21.14" y2="21.162"/>
+<line class="silk" x1="18.66" y1="21.162" x2="15.103" y2="21.162"/>
+<line class="silk" x1="24.682" y1="21.202" x2="21.14" y2="21.202"/>
+<line class="silk" x1="18.66" y1="21.202" x2="15.118" y2="21.202"/>
+<line class="silk" x1="24.668" y1="21.242" x2="21.14" y2="21.242"/>
+<line class="silk" x1="18.66" y1="21.242" x2="15.132" y2="21.242"/>
+<line class="silk" x1="24.653" y1="21.282" x2="21.14" y2="21.282"/>
+<line class="silk" x1="18.66" y1="21.282" x2="15.147" y2="21.282"/>
+<line class="silk" x1="24.638" y1="21.322" x2="21.14" y2="21.322"/>
+<line class="silk" x1="18.66" y1="21.322" x2="15.162" y2="21.322"/>
+<line class="silk" x1="24.622" y1="21.362" x2="21.14" y2="21.362"/>
+<line class="silk" x1="18.66" y1="21.362" x2="15.178" y2="21.362"/>
+<line class="silk" x1="24.606" y1="21.402" x2="21.14" y2="21.402"/>
+<line class="silk" x1="18.66" y1="21.402" x2="15.194" y2="21.402"/>
+<line class="silk" x1="24.59" y1="21.442" x2="21.14" y2="21.442"/>
+<line class="silk" x1="18.66" y1="21.442" x2="15.21" y2="21.442"/>
+<line class="silk" x1="24.573" y1="21.482" x2="21.14" y2="21.482"/>
+<line class="silk" x1="18.66" y1="21.482" x2="15.227" y2="21.482"/>
+<line class="silk" x1="24.556" y1="21.522" x2="21.14" y2="21.522"/>
+<line class="silk" x1="18.66" y1="21.522" x2="15.244" y2="21.522"/>
+<line class="silk" x1="24.538" y1="21.562" x2="21.14" y2="21.562"/>
+<line class="silk" x1="18.66" y1="21.562" x2="15.262" y2="21.562"/>
+<line class="silk" x1="24.52" y1="21.602" x2="21.14" y2="21.602"/>
+<line class="silk" x1="18.66" y1="21.602" x2="15.28" y2="21.602"/>
+<line class="silk" x1="24.502" y1="21.642" x2="21.14" y2="21.642"/>
+<line class="silk" x1="18.66" y1="21.642" x2="15.298" y2="21.642"/>
+<line class="silk" x1="24.483" y1="21.682" x2="21.14" y2="21.682"/>
+<line class="silk" x1="18.66" y1="21.682" x2="15.317" y2="21.682"/>
+<line class="silk" x1="24.464" y1="21.722" x2="21.14" y2="21.722"/>
+<line class="silk" x1="18.66" y1="21.722" x2="15.336" y2="21.722"/>
+<line class="silk" x1="24.444" y1="21.762" x2="21.14" y2="21.762"/>
+<line class="silk" x1="18.66" y1="21.762" x2="15.356" y2="21.762"/>
+<line class="silk" x1="24.424" y1="21.802" x2="21.14" y2="21.802"/>
+<line class="silk" x1="18.66" y1="21.802" x2="15.376" y2="21.802"/>
+<line class="silk" x1="24.404" y1="21.842" x2="21.14" y2="21.842"/>
+<line class="silk" x1="18.66" y1="21.842" x2="15.396" y2="21.842"/>
+<line class="silk" x1="24.383" y1="21.882" x2="21.14" y2="21.882"/>
+<line class="silk" x1="18.66" y1="21.882" x2="15.417" y2="21.882"/>
+<line class="silk" x1="24.361" y1="21.922" x2="21.14" y2="21.922"/>
+<line class="silk" x1="18.66" y1="21.922" x2="15.439" y2="21.922"/>
+<line class="silk" x1="24.339" y1="21.962" x2="21.14" y2="21.962"/>
+<line class="silk" x1="18.66" y1="21.962" x2="15.461" y2="21.962"/>
+<line class="silk" x1="24.317" y1="22.002" x2="21.14" y2="22.002"/>
+<line class="silk" x1="18.66" y1="22.002" x2="15.483" y2="22.002"/>
+<line class="silk" x1="24.294" y1="22.042" x2="21.14" y2="22.042"/>
+<line class="silk" x1="18.66" y1="22.042" x2="15.506" y2="22.042"/>
+<line class="silk" x1="24.271" y1="22.082" x2="21.14" y2="22.082"/>
+<line class="silk" x1="18.66" y1="22.082" x2="15.529" y2="22.082"/>
+<line class="silk" x1="24.247" y1="22.122" x2="21.14" y2="22.122"/>
+<line class="silk" x1="18.66" y1="22.122" x2="15.553" y2="22.122"/>
+<line class="silk" x1="24.223" y1="22.162" x2="21.14" y2="22.162"/>
+<line class="silk" x1="18.66" y1="22.162" x2="15.577" y2="22.162"/>
+<line class="silk" x1="24.198" y1="22.202" x2="21.14" y2="22.202"/>
+<line class="silk" x1="18.66" y1="22.202" x2="15.602" y2="22.202"/>
+<line class="silk" x1="24.172" y1="22.242" x2="21.14" y2="22.242"/>
+<line class="silk" x1="18.66" y1="22.242" x2="15.628" y2="22.242"/>
+<line class="silk" x1="24.147" y1="22.282" x2="21.14" y2="22.282"/>
+<line class="silk" x1="18.66" y1="22.282" x2="15.653" y2="22.282"/>
+<line class="silk" x1="24.12" y1="22.322" x2="21.14" y2="22.322"/>
+<line class="silk" x1="18.66" y1="22.322" x2="15.68" y2="22.322"/>
+<line class="silk" x1="24.093" y1="22.362" x2="21.14" y2="22.362"/>
+<line class="silk" x1="18.66" y1="22.362" x2="15.707" y2="22.362"/>
+<line class="silk" x1="24.066" y1="22.402" x2="21.14" y2="22.402"/>
+<line class="silk" x1="18.66" y1="22.402" x2="15.734" y2="22.402"/>
+<line class="silk" x1="24.038" y1="22.442" x2="21.14" y2="22.442"/>
+<line class="silk" x1="18.66" y1="22.442" x2="15.762" y2="22.442"/>
+<line class="silk" x1="24.009" y1="22.482" x2="21.14" y2="22.482"/>
+<line class="silk" x1="18.66" y1="22.482" x2="15.791" y2="22.482"/>
+<line class="silk" x1="23.98" y1="22.522" x2="21.14" y2="22.522"/>
+<line class="silk" x1="18.66" y1="22.522" x2="15.82" y2="22.522"/>
+<line class="silk" x1="23.95" y1="22.562" x2="21.14" y2="22.562"/>
+<line class="silk" x1="18.66" y1="22.562" x2="15.85" y2="22.562"/>
+<line class="silk" x1="23.92" y1="22.602" x2="21.14" y2="22.602"/>
+<line class="silk" x1="18.66" y1="22.602" x2="15.88" y2="22.602"/>
+<line class="silk" x1="23.888" y1="22.642" x2="21.14" y2="22.642"/>
+<line class="silk" x1="18.66" y1="22.642" x2="15.912" y2="22.642"/>
+<line class="silk" x1="23.857" y1="22.682" x2="21.14" y2="22.682"/>
+<line class="silk" x1="18.66" y1="22.682" x2="15.943" y2="22.682"/>
+<line class="silk" x1="23.824" y1="22.722" x2="21.14" y2="22.722"/>
+<line class="silk" x1="18.66" y1="22.722" x2="15.976" y2="22.722"/>
+<line class="silk" x1="23.791" y1="22.762" x2="21.14" y2="22.762"/>
+<line class="silk" x1="18.66" y1="22.762" x2="16.009" y2="22.762"/>
+<line class="silk" x1="23.758" y1="22.802" x2="21.14" y2="22.802"/>
+<line class="silk" x1="18.66" y1="22.802" x2="16.042" y2="22.802"/>
+<line class="silk" x1="23.723" y1="22.842" x2="21.14" y2="22.842"/>
+<line class="silk" x1="18.66" y1="22.842" x2="16.077" y2="22.842"/>
+<line class="silk" x1="23.688" y1="22.882" x2="21.14" y2="22.882"/>
+<line class="silk" x1="18.66" y1="22.882" x2="16.112" y2="22.882"/>
+<line class="silk" x1="23.652" y1="22.922" x2="21.14" y2="22.922"/>
+<line class="silk" x1="18.66" y1="22.922" x2="16.148" y2="22.922"/>
+<line class="silk" x1="23.616" y1="22.962" x2="21.14" y2="22.962"/>
+<line class="silk" x1="18.66" y1="22.962" x2="16.184" y2="22.962"/>
+<line class="silk" x1="23.578" y1="23.002" x2="21.14" y2="23.002"/>
+<line class="silk" x1="18.66" y1="23.002" x2="16.222" y2="23.002"/>
+<line class="silk" x1="23.54" y1="23.042" x2="21.14" y2="23.042"/>
+<line class="silk" x1="18.66" y1="23.042" x2="16.26" y2="23.042"/>
+<line class="silk" x1="23.501" y1="23.082" x2="21.14" y2="23.082"/>
+<line class="silk" x1="18.66" y1="23.082" x2="16.299" y2="23.082"/>
+<line class="silk" x1="23.461" y1="23.122" x2="21.14" y2="23.122"/>
+<line class="silk" x1="18.66" y1="23.122" x2="16.339" y2="23.122"/>
+<line class="silk" x1="23.42" y1="23.162" x2="21.14" y2="23.162"/>
+<line class="silk" x1="18.66" y1="23.162" x2="16.38" y2="23.162"/>
+<line class="silk" x1="23.378" y1="23.202" x2="21.14" y2="23.202"/>
+<line class="silk" x1="18.66" y1="23.202" x2="16.422" y2="23.202"/>
+<line class="silk" x1="23.335" y1="23.242" x2="16.465" y2="23.242"/>
+<line class="silk" x1="23.291" y1="23.282" x2="16.509" y2="23.282"/>
+<line class="silk" x1="23.247" y1="23.322" x2="16.553" y2="23.322"/>
+<line class="silk" x1="23.201" y1="23.362" x2="16.599" y2="23.362"/>
+<line class="silk" x1="23.154" y1="23.402" x2="16.646" y2="23.402"/>
+<line class="silk" x1="23.105" y1="23.442" x2="16.695" y2="23.442"/>
+<line class="silk" x1="23.056" y1="23.482" x2="16.744" y2="23.482"/>
+<line class="silk" x1="23.005" y1="23.522" x2="16.795" y2="23.522"/>
+<line class="silk" x1="22.953" y1="23.562" x2="16.847" y2="23.562"/>
+<line class="silk" x1="22.9" y1="23.602" x2="16.9" y2="23.602"/>
+<line class="silk" x1="22.845" y1="23.642" x2="16.955" y2="23.642"/>
+<line class="silk" x1="22.788" y1="23.682" x2="17.012" y2="23.682"/>
+<line class="silk" x1="22.73" y1="23.722" x2="17.07" y2="23.722"/>
+<line class="silk" x1="22.67" y1="23.762" x2="17.13" y2="23.762"/>
+<line class="silk" x1="22.608" y1="23.802" x2="17.192" y2="23.802"/>
+<line class="silk" x1="22.544" y1="23.842" x2="17.256" y2="23.842"/>
+<line class="silk" x1="22.478" y1="23.882" x2="17.322" y2="23.882"/>
+<line class="silk" x1="22.41" y1="23.922" x2="17.39" y2="23.922"/>
+<line class="silk" x1="22.339" y1="23.962" x2="17.461" y2="23.962"/>
+<line class="silk" x1="22.265" y1="24.002" x2="17.535" y2="24.002"/>
+<line class="silk" x1="22.188" y1="24.042" x2="17.612" y2="24.042"/>
+<line class="silk" x1="22.108" y1="24.082" x2="17.692" y2="24.082"/>
+<line class="silk" x1="22.024" y1="24.122" x2="17.776" y2="24.122"/>
+<line class="silk" x1="21.937" y1="24.162" x2="17.863" y2="24.162"/>
+<line class="silk" x1="21.844" y1="24.202" x2="17.956" y2="24.202"/>
+<line class="silk" x1="21.746" y1="24.242" x2="18.054" y2="24.242"/>
+<line class="silk" x1="21.642" y1="24.282" x2="18.158" y2="24.282"/>
+<line class="silk" x1="21.53" y1="24.322" x2="18.27" y2="24.322"/>
+<line class="silk" x1="21.409" y1="24.362" x2="18.391" y2="24.362"/>
+<line class="silk" x1="21.277" y1="24.402" x2="18.523" y2="24.402"/>
+<line class="silk" x1="21.13" y1="24.442" x2="18.67" y2="24.442"/>
+<line class="silk" x1="20.962" y1="24.482" x2="18.838" y2="24.482"/>
+<line class="silk" x1="20.762" y1="24.522" x2="19.038" y2="24.522"/>
+<line class="silk" x1="20.499" y1="24.562" x2="19.301" y2="24.562"/>
+<line class="fab" x1="22.088" y1="15.193" x2="22.088" y2="16.193"/>
+<line class="fab" x1="22.588" y1="15.693" x2="21.588" y2="15.693"/>
+<circle class="silk" cx="19.9" cy="24.602" r="5.120"/>
+<circle class="fab" cx="19.9" cy="24.482" r="5.000"/>
+<rect class="pad sq" x="18.900" y="15.982" width="2.000" height="2.000" rx="0.4"/>
+<circle class="pad" cx="19.9" cy="21.982" r="1.000"/>
+</g>
+<g class="fp" data-ref="U1">
+<rect class="silk" x="48.45" y="0.93" width="9.000" height="4.500"/>
+<rect class="silk" x="38.85" y="0.93" width="28.200" height="70.000"/>
+<rect class="mod" x="38.98" y="1.03" width="27.940" height="69.800"/>
+<rect class="pad sq" x="64.800" y="61.750" width="1.700" height="1.700" rx="0.15"/>
+<circle class="pad" cx="65.65" cy="60.06" r="0.850"/>
+<circle class="pad" cx="65.65" cy="57.52" r="0.850"/>
+<circle class="pad" cx="65.65" cy="54.98" r="0.850"/>
+<circle class="pad" cx="65.65" cy="52.44" r="0.850"/>
+<circle class="pad" cx="65.65" cy="49.9" r="0.850"/>
+<circle class="pad" cx="65.65" cy="47.36" r="0.850"/>
+<circle class="pad" cx="65.65" cy="44.82" r="0.850"/>
+<circle class="pad" cx="65.65" cy="42.28" r="0.850"/>
+<circle class="pad" cx="65.65" cy="39.74" r="0.850"/>
+<circle class="pad" cx="65.65" cy="37.2" r="0.850"/>
+<circle class="pad" cx="65.65" cy="34.66" r="0.850"/>
+<circle class="pad" cx="65.65" cy="32.12" r="0.850"/>
+<circle class="pad" cx="65.65" cy="29.58" r="0.850"/>
+<circle class="pad" cx="65.65" cy="27.04" r="0.850"/>
+<circle class="pad" cx="65.65" cy="24.5" r="0.850"/>
+<circle class="pad" cx="65.65" cy="21.96" r="0.850"/>
+<circle class="pad" cx="65.65" cy="19.42" r="0.850"/>
+<circle class="pad" cx="65.65" cy="16.88" r="0.850"/>
+<circle class="pad" cx="65.65" cy="14.34" r="0.850"/>
+<circle class="pad" cx="65.65" cy="11.8" r="0.850"/>
+<circle class="pad" cx="65.65" cy="9.26" r="0.850"/>
+<circle class="pad" cx="40.25" cy="62.6" r="0.850"/>
+<circle class="pad" cx="40.25" cy="60.06" r="0.850"/>
+<circle class="pad" cx="40.25" cy="57.52" r="0.850"/>
+<circle class="pad" cx="40.25" cy="54.98" r="0.850"/>
+<circle class="pad" cx="40.25" cy="52.44" r="0.850"/>
+<circle class="pad" cx="40.25" cy="49.9" r="0.850"/>
+<circle class="pad" cx="40.25" cy="47.36" r="0.850"/>
+<circle class="pad" cx="40.25" cy="44.82" r="0.850"/>
+<circle class="pad" cx="40.25" cy="42.28" r="0.850"/>
+<circle class="pad" cx="40.25" cy="39.74" r="0.850"/>
+<circle class="pad" cx="40.25" cy="37.2" r="0.850"/>
+<circle class="pad" cx="40.25" cy="34.66" r="0.850"/>
+<circle class="pad" cx="40.25" cy="32.12" r="0.850"/>
+<circle class="pad" cx="40.25" cy="29.58" r="0.850"/>
+<circle class="pad" cx="40.25" cy="27.04" r="0.850"/>
+<circle class="pad" cx="40.25" cy="24.5" r="0.850"/>
+<circle class="pad" cx="40.25" cy="21.96" r="0.850"/>
+<circle class="pad" cx="40.25" cy="19.42" r="0.850"/>
+<circle class="pad" cx="40.25" cy="16.88" r="0.850"/>
+<circle class="pad" cx="40.25" cy="14.34" r="0.850"/>
+<circle class="pad" cx="40.25" cy="11.8" r="0.850"/>
+<circle class="pad" cx="40.25" cy="9.26" r="0.850"/>
+</g>
+<g class="fp" data-ref="R13">
+<line class="silk" x1="17.26" y1="88.96" x2="10.72" y2="88.96"/>
+<line class="silk" x1="10.72" y1="88.96" x2="10.72" y2="89.29"/>
+<line class="silk" x1="17.26" y1="89.29" x2="17.26" y2="88.96"/>
+<line class="silk" x1="17.26" y1="91.37" x2="17.26" y2="91.7"/>
+<line class="silk" x1="17.26" y1="91.7" x2="10.72" y2="91.7"/>
+<line class="silk" x1="10.72" y1="91.7" x2="10.72" y2="91.37"/>
+<line class="fab" x1="17.8" y1="90.33" x2="17.14" y2="90.33"/>
+<line class="fab" x1="10.18" y1="90.33" x2="10.84" y2="90.33"/>
+<rect class="fab" x="10.84" y="89.08" width="6.300" height="2.500"/>
+<circle class="pad" cx="17.8" cy="90.33" r="0.800"/>
+<circle class="pad" cx="10.18" cy="90.33" r="0.800"/>
+</g>
+<text class="ref" data-ref="D1" x="31.05" y="19.70">D1</text>
+<text class="ref" data-ref="LED3" x="66.35" y="92.53">LED3</text>
+<text class="ref" data-ref="R3" x="56.34" y="93.80">R3</text>
+<text class="ref" data-ref="CN2" x="30.00" y="7.65">CN2</text>
+<text class="ref big" data-ref="J2" x="50.00" y="31.30">J2</text>
+<text class="ref" data-ref="R5" x="40.14" y="83.80">R5</text>
+<text class="ref" data-ref="R15" x="13.99" y="84.83">R15</text>
+<text class="ref" data-ref="LED1" x="66.35" y="82.53">LED1</text>
+<text class="ref big" data-ref="J1" x="4.73" y="80.64">J1</text>
+<text class="ref" data-ref="J5" x="8.45" y="6.40">J5</text>
+<text class="ref" data-ref="LED2" x="66.35" y="87.53">LED2</text>
+<text class="ref" data-ref="R1" x="56.34" y="83.80">R1</text>
+<text class="ref" data-ref="R7" x="40.14" y="93.80">R7</text>
+<text class="ref" data-ref="R11" x="13.99" y="96.83">R11</text>
+<text class="ref big" data-ref="U2" x="25.54" y="106.13">U2</text>
+<text class="ref" data-ref="R12" x="13.99" y="93.83">R12</text>
+<text class="ref" data-ref="LED8" x="50.15" y="97.53">LED8</text>
+<text class="ref big" data-ref="J9" x="53.39" y="16.60">J9</text>
+<text class="ref" data-ref="R2" x="56.34" y="88.80">R2</text>
+<text class="ref" data-ref="LED4" x="66.35" y="97.53">LED4</text>
+<text class="ref big" data-ref="J11" x="19.90" y="56.06">J11</text>
+<text class="ref" data-ref="LED7" x="50.15" y="92.53">LED7</text>
+<text class="ref" data-ref="R9" x="13.99" y="102.83">R9</text>
+<text class="ref" data-ref="J6" x="8.45" y="18.10">J6</text>
+<text class="ref" data-ref="R14" x="13.99" y="87.83">R14</text>
+<text class="ref" data-ref="CN4" x="8.45" y="27.80">CN4</text>
+<text class="ref" data-ref="R16" x="13.99" y="81.83">R16</text>
+<text class="ref" data-ref="LED6" x="50.15" y="87.53">LED6</text>
+<text class="ref" data-ref="R4" x="56.34" y="98.80">R4</text>
+<text class="ref" data-ref="R8" x="40.14" y="98.80">R8</text>
+<text class="ref" data-ref="R6" x="40.14" y="88.80">R6</text>
+<text class="ref" data-ref="LED5" x="50.15" y="82.53">LED5</text>
+<text class="ref" data-ref="R10" x="13.99" y="99.83">R10</text>
+<text class="ref" data-ref="CN1" x="18.55" y="7.65">CN1</text>
+<text class="ref big" data-ref="C1" x="13.90" y="20.48">C1</text>
+<text class="ref big" data-ref="U1" x="52.95" y="59.60">U1</text>
+<text class="ref" data-ref="R13" x="13.99" y="90.83">R13</text>
+</svg></template>
+<script>
+(function(){
+  var tpl=document.getElementById('pcbtpl');
+  document.querySelectorAll('.plan[data-hl]').forEach(function(box){
+    var svg=tpl.content.firstElementChild.cloneNode(true);
+    var hl=box.getAttribute('data-hl').split(',');
+    hl.forEach(function(r){
+      svg.querySelectorAll('[data-ref="'+r+'"]').forEach(function(el){el.classList.add('on');});
+    });
+    box.appendChild(svg);
+  });
+  var boxes=[].slice.call(document.querySelectorAll('.step .check input'));
+  var prog=document.getElementById('prog');
+  function upd(){
+    var n=boxes.filter(function(b){return b.checked}).length;
+    prog.textContent='Fortschritt: '+n+' von '+boxes.length+' Schritten erledigt';
+    boxes.forEach(function(b){b.closest('.step').classList.toggle('done',b.checked)});
+  }
+  var saved={};
+  try{saved=JSON.parse(localStorage.getItem('bau-mss3')||'{}')}catch(e){}
+  boxes.forEach(function(b){
+    if(saved[b.id])b.checked=true;
+    b.addEventListener('change',function(){
+      saved[b.id]=b.checked;
+      try{localStorage.setItem('bau-mss3',JSON.stringify(saved))}catch(e){}
+      upd();
+    });
+  });
+  upd();
+})();
+</script>
+</body>
+</html>
