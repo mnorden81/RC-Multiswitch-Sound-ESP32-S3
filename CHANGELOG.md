@@ -2,6 +2,9 @@
 
 Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben. v1.14 ist auf der Platine getestet (01.12.2026) und als Release freigegeben.
 
+## v1.15
+- Fix: Lua-Feld „Version“ zeigte fest „v1.11“. Jetzt kommt die Anzeige aus derselben Versionsnummer wie Web-UI und CRSF „Parameter Version Number“; der Build bricht ab, wenn beide nicht zusammenpassen.
+
 ## v1.14
 - Fix: Lua-Ordner „Sound-Zuordnung“: Die Auswahl „Datei“ übernimmt die gewählte Datei jetzt sichtbar. Bisher stand die aktuelle Datei vorne in der Liste; nach der Auswahl hat das Modul neu sortiert, das ELRS-Lua behält aber seine alte Liste und zeigte darum wieder den alten Namen (die Zuordnung wirkte „nicht übernommen“, ein zweiter Versuch konnte eine falsche Datei treffen). Jetzt bleibt die Liste immer alphabetisch und jede Datei auf ihrer Position. Fehlt die aktuelle Datei oder passt sie nicht mehr in die Liste (max. 20 Dateien / 200 Zeichen), steht sie ganz hinten. Gleich in allen Soundmodulen.
 

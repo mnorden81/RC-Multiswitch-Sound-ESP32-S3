@@ -1,5 +1,5 @@
 /*
-    RC-Multiswitch-Sound  v1.14  (ESP32-S3-DevKitC-1 N16R8, Platine v0.9)
+    RC-Multiswitch-Sound  v1.15  (ESP32-S3-DevKitC-1 N16R8, Platine v0.9)
     PiperPilot
 
  /////Projektbeschreibung////
@@ -88,7 +88,15 @@
 #include "sound.h"                          // Soundteil (Sound-Basis v7.21)
 #include "usb_drive.h"                      // v1.04: SD-Karte als USB-Laufwerk
 
-constexpr uint16_t Version = 114; // 1.14 - CRSF Parameter Version Number
+// v1.15: Version nur noch hier pflegen. FW_VERSION erscheint im Lua-Feld
+// "Version", Version (Zahl) als CRSF "Parameter Version Number" und in der
+// Web-UI. Der static_assert verhindert, dass beide auseinanderlaufen
+// (bis v1.14 stand im Lua fest "v1.11").
+#define FW_VERSION "1.15"
+constexpr uint16_t Version = 115; // 1.15 - CRSF Parameter Version Number
+static_assert(FW_VERSION[0] - '0' == Version / 100 && FW_VERSION[1] == '.' &&
+              FW_VERSION[2] - '0' == (Version / 10) % 10 && FW_VERSION[3] - '0' == Version % 10,
+              "FW_VERSION und Version passen nicht zusammen");
 uint16_t fwVersion() { return Version; }   // fuer sound_web.cpp
 
 // ======== SBUS-Schwellen (benannte Konstanten) ==================
@@ -974,7 +982,7 @@ static void buildLuaMenu() {
     LuaMenu& m = luaMenu;
     m.clear();
     m.folder(0, 0, "");
-    m.info(1, 0, "Version", "v1.11 " BOARD_NAME);
+    m.info(1, 0, "Version", "v" FW_VERSION " " BOARD_NAME);
     m.folder(2, 0, "Global")->view = luaShowGlobalFolder;
     m.u8(3, 2, "Switch Addr", 0, 20, "", luaGetAddr, luaSetAddr);
     m.u8(4, 2, "SBUS EK Kanal", 0, 15, "", luaGetCrsfCh, luaSetCrsfCh)->view = luaHideSbusOnly;
