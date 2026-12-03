@@ -2,6 +2,13 @@
 
 Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben. v1.14 ist auf der Platine getestet (01.12.2026) und als Release freigegeben.
 
+## v1.16
+- **Neu: WAV-Prüfung beim Hochladen.** Die Weboberfläche liest den Dateianfang schon im Browser und lehnt Dateien ab, die das Modul nicht abspielen kann: MP3 mit .wav-Endung, keine WAV-Datei, komprimiert (z. B. ADPCM), 24/32 Bit, mehr als 2 Kanäle, über 48 kHz, zu groß für den freien Speicher. Die Meldung nennt den Grund und verweist auf den Sound-Aufbereiter. Hinweise (Datei wird trotzdem gespeichert) bei Stereo, über 22,05 kHz, 8 Bit oder abgeschnittener Datei. Das Modul prüft beim Empfang noch einmal (`wav_check.h`); eine vorhandene Datei gleichen Namens wird erst gelöscht, wenn der neue WAV-Kopf in Ordnung ist. Idee aus der Ziege-One-Firmware V0.42.
+- **Neu: Löschschutz.** Im Tab „Speicher“ zeigt eine Datei, die noch auf einem Platz liegt, „Belegt“ statt „Löschen“. Ein Klick nennt die Plätze („Wird noch verwendet von: …“); gelöscht wird nur über „Plätze leeren und löschen“. Auch `/api/sounddelete` lehnt eine belegte Datei ohne `force=1` ab (Fehler `in_use`).
+- Zeigt ein Platz auf eine fehlende Datei, steht oben unter „Zuordnung“ ein roter Hinweis, die Auswahl ist rot umrandet.
+- Gleich in allen Soundmodulen. Keine neuen Lua-Felder.
+- Noch nicht auf Hardware getestet.
+
 ## v1.15
 - Fix: Lua-Feld „Version“ zeigte fest „v1.11“. Jetzt kommt die Anzeige aus derselben Versionsnummer wie Web-UI und CRSF „Parameter Version Number“; der Build bricht ab, wenn beide nicht zusammenpassen.
 
