@@ -25,6 +25,7 @@
 #include <Preferences.h>
 #include "sound.h"
 #include "sound_map.h"   // v1.07: Sound-Zuordnung
+#include "wav_check.h"   // v1.16: WAV-Kopf beim Hochladen pruefen
 #include <new>
 #include "XT_I2S_Audio.h"
 #include "src/RC_Common/CRSF_ESP32/crsf_esp32.h"
@@ -374,6 +375,47 @@ static bool     uploadFailed      = false;
 static String   uploadErrCode;
 static uint32_t uploadBytes       = 0;
 static uint32_t uploadMotorMask   = 0;
+// v1.16: WAV-Kopf pruefen, BEVOR die alte Datei geloescht wird. Die ersten
+// WAV_CHECK_HDR Bytes werden gepuffert; erst wenn sie geprueft sind, wird
+// die alte Datei entfernt und die neue geoeffnet. Faellt die Pruefung durch,
+// bleibt die alte Datei unveraendert.
+static uint8_t  uploadHdr[WAV_CHECK_HDR];
+static size_t   uploadHdrLen      = 0;
+static bool     uploadHdrDone     = false;
+static bool     uploadTargetOpen  = false;   // alte Datei entfernt, neue angelegt
+
+static bool uploadCheckAndOpen(const String& name, uint32_t total) {
+    uploadHdrDone = true;
+    const char* err = wavCheckHeader(uploadHdr, uploadHdrLen, total);
+    if (err) {
+        uploadFailed = true; uploadErrCode = err;
+        Serial.printf("[Upload] /%s abgelehnt: %s\n", name.c_str(), err);
+        return false;
+    }
+    SD.remove("/" + name);
+    if (SD.exists("/" + name)) {
+        // Datei schreibgeschuetzt (FAT-Attribut, oft von Windows); am PC: attrib -r X:\*.wav
+        uploadFailed = true; uploadErrCode = "sd_locked";
+        logSdUploadFail(name.c_str(), "sd_locked (Datei schreibgeschuetzt?)", uploadMotorMask, 0);
+        return false;
+    }
+    uploadTargetOpen = true;
+    uploadFile = SD.open("/" + name, FILE_WRITE);
+    if (!uploadFile) {
+        uploadFailed = true; uploadErrCode = "sd_write";
+        logSdUploadFail(name.c_str(), "sd_write (SD.open fehlgeschlagen)", uploadMotorMask, 0);
+        return false;
+    }
+    Serial.printf("[SD-Upload] Start: /%s\n", name.c_str());
+    size_t w = uploadFile.write(uploadHdr, uploadHdrLen);
+    uploadBytes += w;
+    if (w != uploadHdrLen) {
+        uploadFailed = true; uploadErrCode = "sd_write";
+        logSdUploadFail(name.c_str(), "sd_write (Teilschreibvorgang)", uploadMotorMask, uploadBytes);
+        return false;
+    }
+    return true;
+}
 
 // Upload-Callback (START -> mehrfach WRITE -> END/ABORTED). Die Datei geht
 // haeppchenweise direkt auf die SD-Karte; der SD-Mutex bleibt fuer die
@@ -403,44 +445,42 @@ static void handleSoundUploadData() {
         uploadMutexHeld = true;
         uploadMotorMask   = motorMask;
 
-        SD.remove("/" + name);
-        if (SD.exists("/" + name)) {
-            // Datei schreibgeschuetzt (FAT-Attribut, oft von Windows); am PC: attrib -r X:\*.wav
-            uploadFailed = true; uploadErrCode = "sd_locked";
-            logSdUploadFail(name.c_str(), "sd_locked (Datei schreibgeschuetzt?)", motorMask, 0);
-            sdMutexGive(); uploadMutexHeld = false;
-            uploadMotorMask = 0;
-            soundMapReloadUsers(name.c_str());
-            restoreSoundHandles(motorMask);
-            return;
-        }
-        uploadFile = SD.open("/" + name, FILE_WRITE);
-        if (!uploadFile) {
-            uploadFailed = true; uploadErrCode = "sd_write";
-            logSdUploadFail(name.c_str(), "sd_write (SD.open fehlgeschlagen)", motorMask, 0);
-            sdMutexGive(); uploadMutexHeld = false;
-            uploadMotorMask = 0;
-            restoreSoundHandles(motorMask);
-            return;
-        }
-        Serial.printf("[SD-Upload] Start: /%s\n", name.c_str());
+        // v1.16: alte Datei erst entfernen, wenn der WAV-Kopf geprueft ist
+        // (uploadCheckAndOpen() beim ersten Schreiben)
+        uploadHdrLen = 0; uploadHdrDone = false; uploadTargetOpen = false;
 
     } else if (upload.status == UPLOAD_FILE_WRITE) {
-        if (uploadFailed || !uploadFile) return;
-        size_t written = uploadFile.write(upload.buf, upload.currentSize);
+        if (uploadFailed) return;
+        const uint8_t* buf = upload.buf;
+        size_t n = upload.currentSize;
+        if (!uploadHdrDone) {
+            // v1.16: Dateianfang sammeln, bis WAV_CHECK_HDR Bytes da sind
+            size_t take = WAV_CHECK_HDR - uploadHdrLen;
+            if (take > n) take = n;
+            memcpy(uploadHdr + uploadHdrLen, buf, take);
+            uploadHdrLen += take; buf += take; n -= take;
+            if (uploadHdrLen < WAV_CHECK_HDR) return;   // noch zu wenig
+            if (!uploadCheckAndOpen(sv->arg("name"), 0)) return;
+        }
+        if (!uploadFile || n == 0) return;
+        size_t written = uploadFile.write(buf, n);
         uploadBytes += written;
-        if (written != upload.currentSize) {
+        if (written != n) {
             uploadFailed = true; uploadErrCode = "sd_write";   // z. B. Karte voll
             logSdUploadFail(sv->arg("name").c_str(), "sd_write (Teilschreibvorgang)", uploadMotorMask, uploadBytes);
         }
 
     } else if (upload.status == UPLOAD_FILE_END || upload.status == UPLOAD_FILE_ABORTED) {
-        if (uploadFile) uploadFile.close();
         if (upload.status == UPLOAD_FILE_ABORTED) { uploadFailed = true; uploadErrCode = "aborted"; }
-        if (uploadFailed) {
+        // v1.16: kleine Datei (unter WAV_CHECK_HDR Bytes) - jetzt pruefen
+        if (!uploadFailed && !uploadHdrDone) uploadCheckAndOpen(sv->arg("name"), (uint32_t)uploadHdrLen);
+        if (uploadFile) uploadFile.close();
+        // v1.16: nur entfernen, wenn die neue Datei schon angelegt war - bei
+        // einem abgelehnten WAV-Kopf bleibt die alte Datei unveraendert.
+        if (uploadFailed && uploadTargetOpen) {
             String name = sv->arg("name");
             if (isValidSoundUploadName(name)) SD.remove("/" + name);
-        } else {
+        } else if (!uploadFailed) {
             Serial.printf("[SD-Upload] Fertig: %u Bytes\n", (unsigned)uploadBytes);
         }
         uint32_t motorMask   = uploadMotorMask;
@@ -529,6 +569,21 @@ static void handleSoundMap() {
 static void handleSoundDelete() {
     String name = sv->arg("name");
     if (!soundNameOk(name.c_str(), false)) { sv->send(400, "application/json", "{\"ok\":false,\"error\":\"bad_name\"}"); return; }
+    // v1.16: Loeschschutz. Liegt die Datei noch auf einem Platz, wird sie nur
+    // mit force=1 geloescht (Web: "Plaetze leeren und loeschen").
+    if (sv->arg("force") != "1") {
+        String used;
+        for (int i = 0; i < SND_FILE_SLOTS; i++)
+            if (scfg.Sound_File[i][0] && strcasecmp(scfg.Sound_File[i], name.c_str()) == 0) {
+                if (used.length()) used += ", ";
+                used += soundMapSlotLabel(i);
+            }
+        if (used.length()) {
+            sv->send(409, "application/json",
+                     "{\"ok\":false,\"error\":\"in_use\",\"used\":\"" + webJsonEscape(used.c_str()) + "\"}");
+            return;
+        }
+    }
     soundMapCloseUsers(name.c_str());   // v1.07: alle Plaetze mit dieser Datei
     uint32_t motorMask = releaseIdleSoundHandles(nullptr);
     if (!sdMutexTake(3000)) {
