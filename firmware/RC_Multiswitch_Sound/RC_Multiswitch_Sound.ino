@@ -61,7 +61,7 @@
 /*
   Bolder Flight Systems SBUS  8.1.4   (für RC_System 0-3)
   TinyGPSPlus 1.0.3                   (v4.04: Rolle GPS auf UART B/C)
-  RC_Common 1.5.2 im Sketch-Ordner src/RC_Common/, enthaelt
+  RC_Common 1.5.3 im Sketch-Ordner src/RC_Common/, enthaelt
     CRSF_ESP32 1.2.1, Basis https://github.com/Ziege-One/CRSF_ESP32
 */
 
