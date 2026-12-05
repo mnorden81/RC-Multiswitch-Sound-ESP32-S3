@@ -113,12 +113,12 @@ a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offs
 <div class="wrap">
 <header class="top">
   <div>
-    <div class="eyebrow">PiperPilot · Bauanleitung · Entwurf zur Prüfung</div>
+    <div class="eyebrow">PiperPilot · Bauanleitung · auf Hardware getestet</div>
     <h1>Multiswitch-Sound S3</h1>
     <p class="lead">8-Kanal-Schaltmodul und Soundmodul auf einer Platine. Diese Anleitung führt Schritt für Schritt von den einzelnen Bauteilen bis zum fertig getesteten Modul: Bestücken, Verdrahten, Inbetriebnahme und Einbau ins Gehäuse.</p>
     <div class="meta">
       <span class="chip">Platine v0.10 (Stand 52c448c)</span>
-      <span class="chip">Firmware v1.14</span>
+      <span class="chip">Firmware v1.14, getestet</span>
       <span class="chip">ESP32-S3 N16R8</span>
       <span class="chip">Bauzeit ca. 2–3 h</span>
     </div>
@@ -136,7 +136,7 @@ a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offs
   <a href="#fehlersuche">7 Fehlersuche</a>
 </nav>
 
-<div class="note warn"><b>Vorab zwei Dinge, die noch geprüft werden:</b> Der Verstärker HW-327 hat einen Eingang IN+/IN− (differenziell). Der Platinen-Footprint J11 wurde aus einem Foto abgeleitet und wird gerade nachgemessen. Bis das geklärt ist, gilt: <b>einen neuen Verstärker immer zuerst lose testen und erst dann einlöten</b> (Schritt 5). Außerdem ist der Aufdruck „CN2: 5V-12V“ falsch: Der Verstärker braucht mindestens 8 V, richtig ist ein 3S-Akku mit 9–12,6 V.</div>
+<div class="note warn"><b>Hinweis zum Aufdruck:</b> Auf der Platine steht „CN2: 5V-12V“. Das ist falsch: Der Verstärker braucht mindestens 8 V, richtig ist ein 3S-Akku mit 9–12,6 V. Und: einen neuen Verstärker immer zuerst lose testen, dann einlöten (Schritt 5).</div>
 
 <!-- ============ 1 BAUTEILE ============ -->
 <section id="bauteile">
@@ -302,11 +302,11 @@ a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offs
       <div class="num">SCHRITT 5</div><h3>Verstärker HW-327: erst lose testen, dann einlöten</h3>
       <ul>
         <li><b>Lose-Test vor dem Einlöten:</b> 12 V an POWER, einen Lautsprecher an OUT und ein Handy-Kopfhörersignal an IN. Kommt Ton, ist das Modul in Ordnung.</li>
-        <li>Am Modul mit dem Multimeter nachsehen, welches IN-Pad Masse ist (Durchgang zu POWER −). Das muss zum GND-Pad von J11 passen.</li>
+        <li><b>Anschluss wie im Schaltplan, mono:</b> Das Audiosignal kommt nur vom Pin L des PCM5102A und geht an IN des Verstärkers, G (Masse) geht an GND. R bleibt frei. Das erledigen die Leiterbahnen, du musst nichts verdrahten.</li>
         <li>Modul auf die Stifte setzen und mit vier M3-Schrauben und Hülsen befestigen. Die Schrauben halten später auch die Platine im Gehäuse.</li>
         <li>Die MUTE-Pads bleiben offen.</li>
       </ul>
-      <div class="note warn"><b>Wird noch geprüft:</b> Der HW-327 hat IN+ und IN−. Ob die Platine diese richtig auf L und GND legt, wird gerade am echten Modul nachgemessen. Dieser Schritt wird danach ergänzt.</div>
+      <div class="note ok">Auf der fertigen Platine getestet: Mit L an IN und G an GND kommt der Ton am Lautsprecher (01.12.2026).</div>
       <label class="check"><input type="checkbox" id="c5"> erledigt</label>
     </div><div class="side"><div class="plan" data-hl="J11"><p class="cap">Bestückungsplan</p></div>
       <figure><img src="bilder/platine-audio-bestueckt.jpg" alt="Platine mit eingelötetem Verstärker, DAC und SD-Modul" loading="lazy"><figcaption>Audio-Teil fertig: HW-327 links, PCM5102A und microSD im Bereich des ESP.</figcaption></figure></div></li>
