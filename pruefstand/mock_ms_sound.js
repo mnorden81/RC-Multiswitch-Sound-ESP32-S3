@@ -11,7 +11,8 @@ PST.register('mock_ms_sound', function (variant, ctx) {
   C.version = ctx.variant.version;
   var apActive = true;
   var snd = PST.soundCore({ C: C, store: 'SD-Karte', total: 7948206080, version: C.version,
-    sport: function () { return St.portb_role === 2; } });
+    sport: function () { return St.portb_role === 2; },
+    sportSel: function () { var c = swCfg(); return c.portb_role === 2 || (!!c.has_portc && c.portc_role === 2); } });
   function deep(dst, src) {
     Object.keys(src || {}).forEach(function (k) {
       if (src[k] && typeof src[k] === 'object' && !Array.isArray(src[k]) && dst[k] && typeof dst[k] === 'object' && !Array.isArray(dst[k])) deep(dst[k], src[k]);
@@ -54,6 +55,7 @@ PST.register('mock_ms_sound', function (variant, ctx) {
       if (d.modul_adr != null) St.modul_adr = +d.modul_adr;
       if (d.poll_id0 != null) C.sport.poll_id0 = String(d.poll_id0).toUpperCase();
       if (d.poll_id1 != null) C.sport.poll_id1 = String(d.poll_id1).toUpperCase();
+      if (d.sport_src != null) C.sport.sport_src = +d.sport_src;
       return PST.json({ ok: true });
     },
     '/api/sound': function (q, b) {

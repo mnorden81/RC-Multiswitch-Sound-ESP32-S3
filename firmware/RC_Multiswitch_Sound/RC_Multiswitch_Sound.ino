@@ -92,8 +92,8 @@
 // "Version", Version (Zahl) als CRSF "Parameter Version Number" und in der
 // Web-UI. Der static_assert verhindert, dass beide auseinanderlaufen
 // (bis v1.14 stand im Lua fest "v1.11").
-#define FW_VERSION "1.16"
-constexpr uint16_t Version = 116; // 1.16 - CRSF Parameter Version Number
+#define FW_VERSION "1.17"
+constexpr uint16_t Version = 117; // 1.17 - CRSF Parameter Version Number
 static_assert(FW_VERSION[0] - '0' == Version / 100 && FW_VERSION[1] == '.' &&
               FW_VERSION[2] - '0' == (Version / 10) % 10 && FW_VERSION[3] - '0' == Version % 10,
               "FW_VERSION und Version passen nicht zusammen");
@@ -755,7 +755,8 @@ static constexpr uint8_t OUTS_FI          = 5;    // v1.11: Ordner "Ausgaenge"
 static constexpr uint8_t MOTOR_FI         = 25;
 static constexpr uint8_t SET_FI           = 38;   // Ordner "Einstellungen"
 static constexpr uint8_t FUNK_FI          = 64;
-static constexpr uint8_t CRSF_PARAM_COUNT = 71;
+static constexpr uint8_t LIPO_FI          = 72;   // v1.17: LiPo Sensor 1/2, Quelle (Ordner UART B/C)
+static constexpr uint8_t CRSF_PARAM_COUNT = 74;
 static LuaItem luaItems[CRSF_PARAM_COUNT + 1];
 static LuaMenu luaMenu(luaItems, CRSF_PARAM_COUNT + 1);
 
@@ -977,6 +978,18 @@ static void luaViewBaud(uint8_t i, LuaView& v, char*) {
     if (g_port_role[i] == 0) v.hidden = true;
 }
 static void    luaSetBaud(uint8_t i, uint8_t v) { g_port_baud[i] = uartBaudFromIndex(v); nvsSave(); }
+// v1.17: S.Port-Sensoren (RC_Common 1.6.0), Werte im Soundteil (scfg), wirken sofort
+static uint8_t luaGetSportId(uint8_t i)            { uint8_t x = sportPollToIndex(scfg.sport_poll_id[i]); return x < SPORT_ID_COUNT ? x : 1; }
+static void    luaSetSportId(uint8_t i, uint8_t v) { scfg.sport_poll_id[i] = sportPollFromIndex(v); soundMarkDirty(); }
+static uint8_t luaGetSportSrc(uint8_t)             { return scfg.sport_src; }
+static void    luaSetSportSrc(uint8_t, uint8_t v)  { scfg.sport_src = sportSourceClamp(v); soundMarkDirty(); }
+static void luaViewSport(uint8_t, LuaView& v, char*) {
+    bool on = g_port_role[0] == UROLE_SPORT;
+#if defined(UART_C_SERIAL)
+    if (g_port_role[1] == UROLE_SPORT) on = true;
+#endif
+    if (!on) v.hidden = true;
+}
 
 static void buildLuaMenu() {
     LuaMenu& m = luaMenu;
@@ -1038,7 +1051,6 @@ static void buildLuaMenu() {
     m.select(SND_LUA_FIRST_ID + SND_LUA_FIELDS, 2, "LED Farbfolge", "RGB;GRB (DevKitC-1)", luaGetLedRgb, luaSetLedRgb);   // 63
     // v1.10: Funk (ESP-NOW), wie RC-Multiswitch v5.04
     static_assert(SND_LUA_FIRST_ID + SND_LUA_FIELDS + 1 == FUNK_FI, "Lua-Feldnummern nicht lueckenlos");
-    static_assert(FUNK_FI + 7 == CRSF_PARAM_COUNT, "Lua-Feldnummern nicht lueckenlos");
     static_assert(OUTS_FI + 11 == 16 && MOTOR_FI == 25 && SET_FI == MOTOR_FI + 13 && SET_FI + 13 == SND_LUA_FIRST_ID,
                   "Lua-Feldnummern nicht lueckenlos");
     const uint8_t F = FUNK_FI;
@@ -1050,6 +1062,11 @@ static void buildLuaMenu() {
     m.select(F + 5, F, "Kanaele alle (Neustart)", FUNK_RATE_OPTIONS, luaGetFunk, luaSetFunk, 3)->view = luaViewFunkRate;
     m.select(F + 6, F, "Rueckkanal (Neustart)", "Aus;An", luaGetFunk, luaSetFunk, 4)->view = luaViewFunkBack;
     m.info(F + 7, F, "Verbindung", "")->view = luaViewFunkInfo;
+    // v1.17: LiPo-Sensoren im Ordner UART B/C
+    static_assert(FUNK_FI + 7 + 1 == LIPO_FI && LIPO_FI + 2 == CRSF_PARAM_COUNT, "Lua-Feldnummern nicht lueckenlos");
+    m.select(LIPO_FI,     20, "LiPo Sensor 1", sportPollOptions(), luaGetSportId, luaSetSportId, 0)->view = luaViewSport;
+    m.select(LIPO_FI + 1, 20, "LiPo Sensor 2", sportPollOptions(), luaGetSportId, luaSetSportId, 1)->view = luaViewSport;
+    m.select(LIPO_FI + 2, 20, "LiPo Quelle", sportSourceOptions(), luaGetSportSrc, luaSetSportSrc)->view = luaViewSport;
 }
 
 // ======== Webinterface ==========================================
@@ -1264,6 +1281,7 @@ void setup() {
     g_ports[1] = {"UART C", &UART_C_SERIAL, UART_C_RX, UART_C_TX, g_port_role[1], g_port_baud[1]};
 #endif
     sportLipoUsePollIds(scfg.sport_poll_id);   // v1.00: Poll-IDs aus dem Soundteil (LiPo-Tab)
+    sportLipoUseSourceIndex(&scfg.sport_src);   // v1.17: Zellen-Quelle
     uartPortsBegin(g_ports, UART_PORT_COUNT, crsf, rcIsCrsf(RC_System_boot));
     buildLuaMenu();
     Serial.printf("RC_Common %s, Lua-Menue %u Felder\n", RC_COMMON_VERSION, (unsigned)luaMenu.size());

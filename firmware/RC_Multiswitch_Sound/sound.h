@@ -55,6 +55,7 @@ struct SoundConfig {
     int modul_adress;            // Sound-Adresse: Einkanal-Sounds (EK) bei CRSF
 
     uint8_t sport_poll_id[2];    // S.Port Physical Poll-ID Sensor 1+2
+    uint8_t sport_src;           // v1.17: Index Zellen-Quelle (0 = Quelle 1+2), NVS "spsrc"
 
     // NEU (Entwurf 28.10.2026): eigener Name je Sound, Index 0 = Motor
     char Sound_Name[SND_NUM_SLOTS][SND_NAME_LEN];
