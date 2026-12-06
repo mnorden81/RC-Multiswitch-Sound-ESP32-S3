@@ -121,6 +121,7 @@ static void handleConfigPost() {
     String s;
     if (webJsonString(body, "poll_id0", s)) { scfg.sport_poll_id[0]=(uint8_t)strtol(s.c_str(),nullptr,16); changed=true; }
     if (webJsonString(body, "poll_id1", s)) { scfg.sport_poll_id[1]=(uint8_t)strtol(s.c_str(),nullptr,16); changed=true; }
+    if (webJsonInt(body, "sport_src", v))   { scfg.sport_src = sportSourceClamp(v); changed=true; }   // v1.17
     if (changed) soundMarkDirty();
     sendOk();
 }
@@ -181,7 +182,7 @@ static String buildSoundJson() {
     char p0[4], p1[4];
     snprintf(p0, sizeof(p0), "%02X", scfg.sport_poll_id[0]);
     snprintf(p1, sizeof(p1), "%02X", scfg.sport_poll_id[1]);
-    j += "\"sport\":{\"poll_id0\":\"" + String(p0) + "\",\"poll_id1\":\"" + String(p1) + "\"},";
+    j += "\"sport\":{\"poll_id0\":\"" + String(p0) + "\",\"poll_id1\":\"" + String(p1) + "\",\"sport_src\":" + String(scfg.sport_src) + "},";
 
     j += "\"wifi\":{";
     j += "\"pass\":\""   + webJsonEscape(g_wifi_pass)   + "\",";

@@ -13,6 +13,7 @@
 #include "XT_I2S_Audio.h"
 #include "board_config.h"
 #include "sound_map.h"
+#include "src/RC_Common/uart_roles.h"   // v1.17: sportSourceClamp()
 #include <new>
 
 // ── Gemeinsame Werte aus dem Schaltteil (RC_Multiswitch_Sound.ino) ──────
@@ -56,6 +57,7 @@ void soundResetConfig() {
     scfg.modul_adress         = 0;
     scfg.sport_poll_id[0]     = 0xA1;   // Physical ID 0x02 (Werkseinstellung Sensor 1)
     scfg.sport_poll_id[1]     = 0x22;   // Physical ID 0x03 (Sensor 2 umprogrammiert)
+    scfg.sport_src            = 0;      // v1.17: Quelle 1+2
     soundMarkDirty();
 }
 
@@ -92,6 +94,7 @@ void soundLoadConfig() {
     scfg.modul_adress         = p.getInt("sadr", 0);
     scfg.sport_poll_id[0]     = (uint8_t)p.getInt("spid0", 0xA1);
     scfg.sport_poll_id[1]     = (uint8_t)p.getInt("spid1", 0x22);
+    scfg.sport_src            = sportSourceClamp(p.getInt("spsrc", 0));   // v1.17
     p.end();
     for (int i = 0; i < SND_NUM_SLOTS; i++) {
         scfg.Sound_Name[i][SND_NAME_LEN - 1] = '\0';
@@ -126,6 +129,7 @@ void soundSaveNow() {
     p.putInt("sadr", scfg.modul_adress);
     p.putInt("spid0",(int)scfg.sport_poll_id[0]);
     p.putInt("spid1",(int)scfg.sport_poll_id[1]);
+    p.putInt("spsrc",(int)scfg.sport_src);   // v1.17
     p.end();
     sndDirty = false;
     Serial.println("Sound: Einstellungen in NVS gespeichert.");
