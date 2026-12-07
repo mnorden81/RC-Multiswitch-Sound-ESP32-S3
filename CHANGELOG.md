@@ -1,6 +1,6 @@
 # Versionsgeschichte RC-Multiswitch-Sound-ESP32-S3
 
-Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben. v1.14 ist auf der Platine getestet (01.12.2026) und als Release freigegeben.
+Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben. v1.14 ist auf der Platine getestet (01.12.2026). Seit v1.17 entsteht das Release für den Web-Flasher automatisch, sobald eine neue Version oben in dieser Datei auf main landet (wie bei den anderen Modulen).
 
 ## v1.17 (RC_Common 1.6.0)
 - LiPo-Sensoren (FrSky FLVSS/MLVSS an einem Port mit Rolle S.Port) einstellbar: „LiPo Sensor 1“ und „LiPo Sensor 2“ wählen die Physical ID (ID 1–28, Werkseinstellung ID 2 = A1 und ID 3 = 22), „LiPo Quelle“ die Nummer der Zellspannungen im Sender (1+2 bis 15+16, Werkseinstellung 1+2). Haben mehrere Module LiPo-Sensoren, bekommt jedes Modul eine eigene Quelle, sonst überschreiben sich die Werte im Sender. Gleich in allen Modulen (RC_Common 1.6.0).
