@@ -166,7 +166,7 @@ Hochgeladene WAV-Dateien behalten ihren Namen. Umlaute werden ersetzt (ä → ae
 
 ## Stand
 - Hardware: Schaltplan v0.8, PCB in Arbeit. ERC-Stand v0.3 (hardware/ERC.rpt): 1 Fehler (IO8 unbeschaltet, seit v0.4 mit No-Connect-Flag, plus Rest-Leitungsstueck entfernt) und 55 Warnungen (Bibliotheksversionen "power"/"Device"/"local", harmlos). Nach v0.8 ERC neu ausfuehren.
-- Firmware: v1.14, baut in GitHub Actions, auf Hardware getestet (01.12.2026). Freigegeben als Release v1.14 (PiperPilot-Web-Flasher). Änderungen siehe [CHANGELOG.md](CHANGELOG.md).
+- Firmware: baut in GitHub Actions, v1.14 auf Hardware getestet (01.12.2026). Jede neue Version oben in der CHANGELOG.md wird beim Merge auf main automatisch als Release für den PiperPilot-Web-Flasher freigegeben. Änderungen siehe [CHANGELOG.md](CHANGELOG.md).
 
 ## Offene Punkte
 - R1-R16 vom Anwender je LED bzw. Verbraucher auslegen (3S, ca. 11-12 V); Helligkeit schwankt mit dem Ladezustand.
