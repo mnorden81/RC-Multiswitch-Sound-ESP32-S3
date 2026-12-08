@@ -233,17 +233,20 @@ PST.soundCore = function (o) {
     '/sport': function () { return PST.json(S.sportJson()); }
   };
   // ── Lua (Motor, Sounds, Sound-Zuordnung) ──
+  // o.mkanGroups: Anzahl MKan-Gruppen (Standard 2 = MKan 1-16, Quelle 80-95;
+  // RC-Multiswitch-Sound ab v1.18: 3 = MKan 1-24, Quelle 80-103)
+  var MKAN_N = 8 * (o.mkanGroups || 2), MKAN_LAST = 80 + MKAN_N - 1;
   function src(i) { return soundCfg(i).source; }
   function setSrc(i, v) { soundCfg(i).source = v; }
-  function typ(c) { if (c === 999) return 8; if (c === 200) return 7; if (c >= 80 && c <= 95) return 6; if (c >= 70 && c <= 77) return 5;
+  function typ(c) { if (c === 999) return 8; if (c === 200) return 7; if (c >= 80 && c <= MKAN_LAST) return 6; if (c >= 70 && c <= 77) return 5;
     if (c >= 60 && c <= 65) return 4; if (c >= 50 && c <= 55) return 3; if (c >= 40 && c <= 45) return 2; if (c >= 20 && c <= 35) return 1; if (c >= 0 && c <= 15) return 0; return 8; }
-  function nr(c) { var B = [[80, 95], [70, 77], [60, 65], [50, 55], [40, 45], [20, 35], [0, 15]];
+  function nr(c) { var B = [[80, MKAN_LAST], [70, 77], [60, 65], [50, 55], [40, 45], [20, 35], [0, 15]];
     for (var i = 0; i < B.length; i++) if (c >= B[i][0] && c <= B[i][1]) return c - B[i][0] + 1; return 1; }
-  function setEin(t, n) { var i = n > 0 ? n - 1 : 0, base = [0, 20, 40, 50, 60, 70, 80], lim = [15, 15, 5, 5, 5, 7, 15];
+  function setEin(t, n) { var i = n > 0 ? n - 1 : 0, base = [0, 20, 40, 50, 60, 70, 80], lim = [15, 15, 5, 5, 5, 7, MKAN_N - 1];
     if (t <= 6) return base[t] + Math.min(i, lim[t]); return t === 7 ? 200 : 999; }
   function selVal(c) { var t = typ(c); if (pins()) return t; if (t >= 2 && t <= 4) return 5; return t === 5 ? 2 : t === 6 ? 3 : t === 7 ? 4 : t >= 8 ? 5 : t; }
   function selWrite(v, old) { var t = pins() ? v : ([0, 1, 5, 6, 7, 8][v] != null ? [0, 1, 5, 6, 7, 8][v] : 8); return setEin(t, nr(old)); }
-  function maxNr(t) { return t === 0 || t === 1 ? 16 : t >= 2 && t <= 4 ? 6 : t === 5 ? 8 : t === 6 ? 16 : 1; }
+  function maxNr(t) { return t === 0 || t === 1 ? 16 : t >= 2 && t <= 4 ? 6 : t === 5 ? 8 : t === 6 ? MKAN_N : 1; }
   function lock(v) { if (v.value < 1 || v.value > 16) v.value = 1; v.min = v.max = v.value; v.hidden = true; }
   function srcText(cfg) { var N = ['L', 'H', 'PWM-L', 'PWM-H', 'Pin', 'EK', 'MKan', 'Dauer', 'Aus'], t = typ(cfg);
     if (!pins() && t >= 2 && t <= 4) t = 8; return t <= 6 ? N[t] + ' ' + nr(cfg) : N[t]; }

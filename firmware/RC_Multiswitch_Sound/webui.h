@@ -34,9 +34,9 @@ extern int           mode2[8];                  // NEU V3.10: Konfig 2 pro Ausga
 extern int           Ausgang_Kanal3[8];         // NEU V3.10: Konfig 3 pro Ausgang
 extern int           pwm_wert3[8];              // NEU V3.10: Konfig 3 pro Ausgang
 extern int           mode3[8];                  // NEU V3.10: Konfig 3 pro Ausgang
-extern int           EK_Gruppen_Adresse[2];      // NEU V3.00: MKan
-extern int           SBUS_Gruppen_Channel[2];    // NEU V3.00: MKan
-extern int           SBUS_Gruppen_Mode[2];       // NEU V3.00: MKan
+extern int           EK_Gruppen_Adresse[MULTISW_NUM_GROUPS];      // MKan (v1.18: 3 Gruppen)
+extern int           SBUS_Gruppen_Channel[MULTISW_NUM_GROUPS];    // MKan
+extern int           SBUS_Gruppen_Mode[MULTISW_NUM_GROUPS];       // MKan
 extern char          Ausgang_Name[8][17];
 extern uint16_t      channel_output[16];
 extern uint16_t      einkanal_Data;
@@ -245,6 +245,9 @@ static void handleConfig() {
         j += "\"sbus_gch1\":"   + String(SBUS_Gruppen_Channel[1]) + ",";  // NEU V3.00
         j += "\"sbus_gmode0\":" + String(SBUS_Gruppen_Mode[0])    + ",";  // NEU V3.00
         j += "\"sbus_gmode1\":" + String(SBUS_Gruppen_Mode[1])    + ",";  // NEU V3.00
+        j += "\"ek_gadr2\":"    + String(EK_Gruppen_Adresse[2])   + ",";  // v1.18: Gruppe 3
+        j += "\"sbus_gch2\":"   + String(SBUS_Gruppen_Channel[2]) + ",";  // v1.18
+        j += "\"sbus_gmode2\":" + String(SBUS_Gruppen_Mode[2])    + ",";  // v1.18
       j += "\"dnam\":\""        + webJsonEscape(g_device_name)  + "\",";
       j += "\"ssid\":\""        + webJsonEscape(g_wifi_ssid)    + "\",";
       j += "\"pass\":\""        + webJsonEscape(g_wifi_pass)    + "\",";
@@ -334,6 +337,19 @@ static void handleConfig() {
     if (webJsonInt(body, "sbus_gmode1", v)) {
       bool valid = (v == 0 || (v >= 10 && v <= 13));
       if (valid && v != SBUS_Gruppen_Mode[1]) { SBUS_Gruppen_Mode[1] = v; changed = true; }
+    }
+    // v1.18: MKan-Gruppe 3
+    if (webJsonInt(body, "ek_gadr2", v)) {
+      v = (v == 255) ? 255 : constrain(v, 0, 20);
+      if (v != EK_Gruppen_Adresse[2]) { EK_Gruppen_Adresse[2] = v; changed = true; }
+    }
+    if (webJsonInt(body, "sbus_gch2", v)) {
+      v = (v == 999) ? 999 : constrain(v, 0, 15);
+      if (v != SBUS_Gruppen_Channel[2]) { SBUS_Gruppen_Channel[2] = v; changed = true; }
+    }
+    if (webJsonInt(body, "sbus_gmode2", v)) {
+      bool valid = (v == 0 || (v >= 10 && v <= 13));
+      if (valid && v != SBUS_Gruppen_Mode[2]) { SBUS_Gruppen_Mode[2] = v; changed = true; }
     }
 
     // NEU v2.00: WLAN-Auto-Failsafe
@@ -449,7 +465,7 @@ static void handleOutput() {
     bool changed = false;
     int val = 0;
     if (webJsonInt(body, "kanal", val)) {
-      if (val >= 0 && val <= 95 && val != Ausgang_Kanal[ch]) {  // NEU V3.00: MKan bis 95
+      if (val >= 0 && val <= MKAN_SRC_LAST && val != Ausgang_Kanal[ch]) {  // MKan bis 103 (v1.18)
         Ausgang_Kanal[ch] = val;
         changed = true;
       }
@@ -477,7 +493,7 @@ static void handleOutput() {
 
     // NEU V3.10: Konfig 2 pro Ausgang (optional - 255 = "nicht verwendet")
     if (webJsonInt(body, "kanal2", val)) {
-      if ((val == 255 || (val >= 0 && val <= 95)) && val != Ausgang_Kanal2[ch]) {
+      if ((val == 255 || (val >= 0 && val <= MKAN_SRC_LAST)) && val != Ausgang_Kanal2[ch]) {
         Ausgang_Kanal2[ch] = val;
         changed = true;
       }
@@ -499,7 +515,7 @@ static void handleOutput() {
 
     // NEU V3.10: Konfig 3 pro Ausgang (optional - 255 = "nicht verwendet")
     if (webJsonInt(body, "kanal3", val)) {
-      if ((val == 255 || (val >= 0 && val <= 95)) && val != Ausgang_Kanal3[ch]) {
+      if ((val == 255 || (val >= 0 && val <= MKAN_SRC_LAST)) && val != Ausgang_Kanal3[ch]) {
         Ausgang_Kanal3[ch] = val;
         changed = true;
       }

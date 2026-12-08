@@ -2,6 +2,13 @@
 
 Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben. v1.14 ist auf der Platine getestet (01.12.2026). Seit v1.17 entsteht das Release für den Web-Flasher automatisch, sobald eine neue Version oben in dieser Datei auf main landet (wie bei den anderen Modulen).
 
+## v1.18
+- **Neu: MKan-Gruppe 3.** Zu den Gruppen 1 und 2 kommt eine dritte, gleich aufgebaute Gruppe: eigene CRSF-Gruppenadresse (255 = aus), bei SBUS eigener Kanal und Modus (Normal, WM0–WM3). Damit gibt es 24 statt 16 MKan-Schaltbits (Gruppe 3 = MKan 17–24).
+- Ausgänge: neue Quelle „MKan3“ (Bit 1–8) im Lua und in der Web-UI. Sounds und Motor: Quelle „MKan“ geht jetzt bis Nr. 24.
+- Lua, Ordner „Einstellungen“: „Gruppenadr. 3“, „SBUS Gruppe3 Kanal“, „SBUS Gruppe3 Modus“ (Felder 75–77, die bisherigen Feldnummern bleiben gleich). Web-UI: Gruppe 3 bei den MKan-Gruppen.
+- Gespeichert im NVS (`gadr2`, `gch2`, `gmod2`), auch im Export/Import. Ältere Sicherungen lassen sich weiter laden, Gruppe 3 ist dann aus.
+- Noch nicht auf Hardware getestet.
+
 ## v1.17 (RC_Common 1.6.0)
 - LiPo-Sensoren (FrSky FLVSS/MLVSS an einem Port mit Rolle S.Port) einstellbar: „LiPo Sensor 1“ und „LiPo Sensor 2“ wählen die Physical ID (ID 1–28, Werkseinstellung ID 2 = A1 und ID 3 = 22), „LiPo Quelle“ die Nummer der Zellspannungen im Sender (1+2 bis 15+16, Werkseinstellung 1+2). Haben mehrere Module LiPo-Sensoren, bekommt jedes Modul eine eigene Quelle, sonst überschreiben sich die Werte im Sender. Gleich in allen Modulen (RC_Common 1.6.0).
 - Lua: Ordner „UART B/C“, Felder 72–74, nur sichtbar, wenn UART B oder C S.Port ist. Web-UI Reiter „LiPo“: die IDs sind jetzt eine Auswahl statt Hex-Eingabe, dazu „LiPo Quelle“. Wirkt sofort. NVS `spsrc` (Soundteil) neu, auch im Export/Import.

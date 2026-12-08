@@ -47,9 +47,9 @@ extern CRSF     crsf;
 extern uint16_t channel_output[16];
 extern bool     BUS_OK;
 extern int      RC_System;
-extern int      EK_Gruppen_Adresse[2];
-extern int      SBUS_Gruppen_Channel[2];
-extern int      SBUS_Gruppen_Mode[2];
+extern int      EK_Gruppen_Adresse[MULTISW_NUM_GROUPS];
+extern int      SBUS_Gruppen_Channel[MULTISW_NUM_GROUPS];
+extern int      SBUS_Gruppen_Mode[MULTISW_NUM_GROUPS];
 extern uint8_t  g_port_role[2];
 extern uint32_t g_port_baud[2];
 extern UartPort g_ports[2];
@@ -177,6 +177,9 @@ static String buildSoundJson() {
     j += "\"sbusgrp_mode0\":" + String(SBUS_Gruppen_Mode[0])    + ",";
     j += "\"sbusgrp_ch1\":"   + String(SBUS_Gruppen_Channel[1]) + ",";
     j += "\"sbusgrp_mode1\":" + String(SBUS_Gruppen_Mode[1])    + ",";
+    j += "\"mkan_adr2\":"     + String(EK_Gruppen_Adresse[2])   + ",";   // v1.18
+    j += "\"sbusgrp_ch2\":"   + String(SBUS_Gruppen_Channel[2]) + ",";
+    j += "\"sbusgrp_mode2\":" + String(SBUS_Gruppen_Mode[2])    + ",";
     j += "\"pwm_min\":1000,\"pwm_max\":2000},";
 
     char p0[4], p1[4];
