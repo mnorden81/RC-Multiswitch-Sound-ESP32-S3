@@ -48,6 +48,7 @@ PST.register('mock_ms_sound', function (variant, ctx) {
       C.wifi.auto_enable = c.wifi_auto ? 1 : 0; C.wifi.auto_timeout = c.wifi_auto_timeout; C.wifi.always_on = c.wifi_always_on ? 1 : 0;
       return PST.json(C);
     },
+    '/api/otaprep': function () { return PST.json({ ok: true }); },   // v1.19: Sound-Pause vor Firmware-Update
     'POST /api/sconfig': function (q, b) {
       // nur die Felder, die handleConfigPost() kennt
       var d = PST.parseBody(b);

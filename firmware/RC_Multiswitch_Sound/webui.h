@@ -14,6 +14,7 @@
 #include <stdlib.h>
 #include <WiFi.h>
 #include <WebServer.h>
+#include <esp_system.h>   // v1.19: esp_reset_reason()
 
 // ============================================================
 //  Forward-Deklarationen
@@ -130,6 +131,23 @@ static const char* rcName(int sys) {
 // ============================================================
 //  API: /api/status
 // ============================================================
+// v1.19: letzter Neustart-Grund fuer die Debug-Seite
+static const char* resetReasonText() {
+    switch (esp_reset_reason()) {
+        case ESP_RST_POWERON:  return "Einschalten";
+        case ESP_RST_SW:       return "Neustart durch Firmware (z. B. nach Update)";
+        case ESP_RST_PANIC:    return "Absturz (Fehler in der Firmware)";
+        case ESP_RST_INT_WDT:
+        case ESP_RST_TASK_WDT:
+        case ESP_RST_WDT:      return "Watchdog (Firmware haengte)";
+        case ESP_RST_BROWNOUT: return "Spannungseinbruch (Brownout)";
+        case ESP_RST_DEEPSLEEP:return "Aufwachen aus Tiefschlaf";
+        case ESP_RST_EXT:      return "Reset-Pin";
+        case ESP_RST_USB:      return "USB";
+        default:               return "unbekannt";
+    }
+}
+
 static void handleStatus() {
     String j = "{";
     // Firmware-Version dynamisch aus Version-Konstante (z.B. 140 -> "v1.40")
@@ -223,6 +241,9 @@ static void handleStatus() {
     }
     j += "},";
     j += "\"wifi_ap_active\":" + String(webui_isApActive() ? "true" : "false") + ",";
+    j += "\"uptime_s\":" + String(millis() / 1000) + ",";                              // v1.19
+    j += "\"reset_reason\":\"" + String(resetReasonText()) + "\",";                   // v1.19
+    j += "\"heap_min\":" + String(ESP.getMinFreeHeap()) + ",";                          // v1.19
     j += "\"funk\":" + funk.summaryJson();   // v1.10: Funk (null ohne Funk)
 
     j += "}";
@@ -586,6 +607,17 @@ static void handleSave() {
 // Schalter fuer Ausgaenge ist das nur ein Laufzeit-Zustand, kein Teil der
 // gespeicherten Konfiguration. Fuer dauerhaftes Verhalten siehe wifi_auto/
 // wifi_auto_timeout in /api/config.
+// v1.19: vor dem Firmware-Update per WLAN Sound anhalten ({"on":true}),
+// nach einem Fehlschlag wieder freigeben ({"on":false}).
+static void handleOtaPrep() {
+    if (webServer.method() != HTTP_POST || !webServer.hasArg("plain")) { send404(); return; }
+    bool on = false;
+    if (!webJsonBool(webServer.arg("plain"), "on", on)) { send404(); return; }
+    soundOtaPause(on);
+    Serial.printf("[OTA] Sound-Pause %s\n", on ? "an" : "aus");
+    sendOk();
+}
+
 static void handleWifi() {
     if (webServer.method() != HTTP_POST) { send404(); return; }
     if (!webServer.hasArg("plain")) { send404(); return; }
@@ -660,6 +692,7 @@ void webui_init() {
     webServer.on("/api/restart", HTTP_POST, handleRestart);
     webServer.on("/api/save",    HTTP_POST, handleSave);
     webServer.on("/api/wifi",    HTTP_POST, handleWifi);
+    webServer.on("/api/otaprep", HTTP_POST, handleOtaPrep);   // v1.19
     // v4.05: /api/otaupdate, /rc_common.js, /api/uartroles aus RC_Common
     webCommonRegister(webServer, storageSave);
     // v4.06: Einstellungs-Backups im Flash (/api/backup/*, RC_Common)

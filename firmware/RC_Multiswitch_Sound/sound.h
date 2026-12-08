@@ -90,6 +90,10 @@ void soundLoop();
 void soundStorageRelease();    // Sounds stoppen, Dateien schliessen, SD sperren
 void soundStorageReload();     // SD neu einbinden, Sperre aufheben, Motor-Dateien laden
 
+// v1.19: Sound-Pause waehrend Firmware-Update per WLAN (/api/otaprep)
+void soundOtaPause(bool on);
+bool soundOtaPaused();
+
 // Einkanal-Sounds (Quelle "EK", 70-77)
 void soundOnSwitchBits(uint8_t addr, uint8_t bits);  // CRSF, WM-Protokoll
 void soundOnSbus(uint16_t ch);                       // SBUS, Kanal scfg.Einkanal_Channel

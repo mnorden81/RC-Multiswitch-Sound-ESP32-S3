@@ -73,7 +73,8 @@ PST.register('mock_multiswitch', function (variant, ctx) {
         devinfo_sent: 3, wm_cmds: 12, wm_hit: true, wm_own: c.modul_adress, wm_last: [0xC8, 0xEA, 0xA0, 0x01, c.modul_adress, 0, 0, 0],
         fwd_down: 0, fwd_up: 0, fwd_dropped: 0, down_crc: 0, dup_addr: false },
       ports: { b: hasB ? (c.portb_role ? 'aktiv' : 'aus') : 'nicht vorhanden', c: hasC ? (c.portc_role ? 'aktiv' : 'aus') : 'nicht vorhanden', has_c: hasC, c_dup: false },
-      wifi_ap_active: apActive, funk: common.funkSummary() };
+      wifi_ap_active: apActive, funk: common.funkSummary(),
+      uptime_s: Math.floor(performance.now() / 1000), reset_reason: 'Einschalten', heap_min: 87000 };
     if (c.portb_role === 2 || c.portc_role === 2) {
       j.ports.sport = [{ online: true, cells: 3, total: 11.82, min: 3.93 }]; j.ports.sport_polls = 1200; j.ports.sport_bytes = 9600; j.ports.sport_frames = 400; j.ports.sport_crc = 0;
     }
