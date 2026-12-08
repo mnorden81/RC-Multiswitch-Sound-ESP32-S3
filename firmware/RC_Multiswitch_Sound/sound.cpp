@@ -227,7 +227,8 @@ void soundSetupEarly() {
 // Vor dem Freigeben an den PC: alle Sounds stoppen, alle Dateien schliessen
 // und das Dateisystem sperren (sdUsbLock). Danach liest/schreibt nur noch der
 // PC die Karte, sektorweise ueber SD.readRAW()/writeRAW().
-void soundStorageRelease() {
+// v1.19: Stoppen + Dateien schliessen auch fuer die Firmware-Update-Pause
+static void soundStopAndClose() {
     I2SAudio.StopAllSounds();
     for (uint8_t i = 1; i < SND_NUM_SLOTS; i++) {
         XT_Wav_Class* s = Sounds[i];
@@ -241,8 +242,29 @@ void soundStorageRelease() {
     Sound_play[0] = false; Sound_on_web[0] = false; testSoundActive[0] = false;
     engine_State = ENG_OFF; engine_break = false;
     throttle = 0; last_throttle = 0;
+}
+void soundStorageRelease() {
+    soundStopAndClose();
     sdUsbLock(true);
 }
+
+// v1.19: Pause waehrend eines Firmware-Updates per WLAN. Die Web-UI ruft
+// /api/otaprep vor dem Upload auf: alle Sounds aus, keine SD-Lesezugriffe,
+// weniger Last (Strom, CPU) waehrend WLAN-Empfang und Flash-Schreiben.
+// Nach einem erfolgreichen Update startet das Modul ohnehin neu; sonst
+// beendet die Web-UI die Pause, spaetestens nach 3 Minuten endet sie selbst.
+static bool     otaPaused   = false;
+static uint32_t otaPausedMs = 0;
+void soundOtaPause(bool on) {
+    if (on) {
+        if (!otaPaused && !sdUsbLocked()) soundStopAndClose();
+        otaPaused = true; otaPausedMs = millis();
+    } else if (otaPaused) {
+        otaPaused = false;
+        if (!sdUsbLocked()) LoadFiles();
+    }
+}
+bool soundOtaPaused() { return otaPaused; }
 
 // Nach dem Auswerfen/Abziehen: Karte neu einbinden (der PC kann Dateien
 // geaendert haben, der alte FAT-Zwischenspeicher des ESP32 ist dann falsch),
@@ -639,6 +661,10 @@ static void evalSources() {
 
 void soundLoop() {
     if (sdUsbLocked()) return;   // v1.04: SD-Karte ist als USB-Laufwerk am PC
+    if (otaPaused) {             // v1.19: Firmware-Update laeuft
+        if (millis() - otaPausedMs < 180000UL) return;
+        soundOtaPause(false);
+    }
     currentTime = millis();
     evalSources();
     if(currentTime<5000) return;   // 5 s Startverzoegerung wie Sound-Basis

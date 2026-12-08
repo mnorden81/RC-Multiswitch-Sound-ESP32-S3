@@ -2,6 +2,14 @@
 
 Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben. v1.14 ist auf der Platine getestet (01.12.2026). Seit v1.17 entsteht das Release für den Web-Flasher automatisch, sobald eine neue Version oben in dieser Datei auf main landet (wie bei den anderen Modulen).
 
+## v1.19
+- **Firmware-Update per WLAN sicherer.** Während des Uploads ist die Web-Seite gesperrt („Firmware-Update läuft, bitte warten“) und schickt keine anderen Anfragen mehr (Statusabfragen, Klicks). Der Webserver des Moduls kann während des Uploads nichts anderes beantworten; parallele Anfragen ließen das Update abbrechen.
+- Vor dem Upload hält das Modul alle Sounds an und schließt die Dateien (`/api/otaprep`), damit WLAN-Empfang und Flash-Schreiben allein laufen. Bei einem Fehlschlag gibt die Seite den Sound wieder frei, spätestens nach 3 Minuten tut es das Modul selbst.
+- Das Komplett-Image (`…merged.bin`, größer als der Update-Bereich) wird schon im Browser abgelehnt, mit Hinweis auf die richtige Datei (`esp32s3-app.bin`).
+- Debug-Seite: Laufzeit, letzter Neustart-Grund (z. B. „Spannungseinbruch (Brownout)“) und kleinster freier Speicher.
+- Hinweis: Das wirkt erst bei Updates, die von v1.19 aus gestartet werden. Den Schritt auf v1.19 am besten per USB (Web-Flasher) oder per WLAN ohne Klicken während des Uploads.
+- Noch nicht auf Hardware getestet.
+
 ## v1.18
 - **Neu: MKan-Gruppe 3.** Zu den Gruppen 1 und 2 kommt eine dritte, gleich aufgebaute Gruppe: eigene CRSF-Gruppenadresse (255 = aus), bei SBUS eigener Kanal und Modus (Normal, WM0–WM3). Damit gibt es 24 statt 16 MKan-Schaltbits (Gruppe 3 = MKan 17–24).
 - Ausgänge: neue Quelle „MKan3“ (Bit 1–8) im Lua und in der Web-UI. Sounds und Motor: Quelle „MKan“ geht jetzt bis Nr. 24.
