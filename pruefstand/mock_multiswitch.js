@@ -12,6 +12,7 @@ PST.register('mock_multiswitch', function (variant, ctx) {
     return {
       rc_system: 4, crsf_channel: 999, einkanal_mode: 0, modul_adress: 0,
       ek_gadr0: 255, ek_gadr1: 255, sbus_gch0: 999, sbus_gch1: 999, sbus_gmode0: 0, sbus_gmode1: 0,
+      ek_gadr2: 255, sbus_gch2: 999, sbus_gmode2: 0,   // MKan-Gruppe 3 (RC-Multiswitch-Sound ab v1.18)
       dnam: 'MultiSwitch', ssid: 'MultiSwitch', pass: '123456789', ip: '192.168.4.1',
       wifi_auto: true, wifi_auto_timeout: 60, wifi_always_on: true,
       portb_role: 1, portc_role: 1, portb_baud: 420000, portc_baud: 420000,
@@ -46,6 +47,7 @@ PST.register('mock_multiswitch', function (variant, ctx) {
   function config() {
     var j = {};
     ['rc_system', 'crsf_channel', 'einkanal_mode', 'modul_adress', 'ek_gadr0', 'ek_gadr1', 'sbus_gch0', 'sbus_gch1', 'sbus_gmode0', 'sbus_gmode1',
+      'ek_gadr2', 'sbus_gch2', 'sbus_gmode2',
       'dnam', 'ssid', 'pass', 'ip', 'wifi_auto', 'wifi_auto_timeout', 'wifi_always_on'].forEach(function (k) { j[k] = c[k]; });
     j.port_roles = 'Aus;CRSF;S.Port;GPS;Raw';
     j.portb_role = c.portb_role; j.portc_role = c.portc_role; j.portb_baud = c.portb_baud; j.portc_baud = c.portc_baud;
@@ -86,7 +88,7 @@ PST.register('mock_multiswitch', function (variant, ctx) {
     Object.keys(s).forEach(function (k) { if (!(k in o)) o[k] = s[k]; });
     return o;
   }
-  var NUMKEYS = ['rc_system', 'crsf_channel', 'einkanal_mode', 'modul_adress', 'ek_gadr0', 'ek_gadr1', 'sbus_gch0', 'sbus_gch1', 'sbus_gmode0', 'sbus_gmode1',
+  var NUMKEYS = ['rc_system', 'crsf_channel', 'einkanal_mode', 'modul_adress', 'ek_gadr0', 'ek_gadr1', 'sbus_gch0', 'sbus_gch1', 'sbus_gmode0', 'sbus_gmode1', 'ek_gadr2', 'sbus_gch2', 'sbus_gmode2',
     'wifi_auto_timeout', 'portb_role', 'portc_role', 'portb_baud', 'portc_baud', 'board', 'funk_id', 'funk_ch', 'funk_pwr', 'funk_rate',
     'sport_poll0', 'sport_poll1', 'sport_src'];
   function handle(m, path, q, b) {
@@ -118,9 +120,9 @@ PST.register('mock_multiswitch', function (variant, ctx) {
     return null;
   }
   // ── Lua, gleiche Funktionsnamen wie in RC_Multiswitch.ino ──
-  function q(x) { var k = c.out[x].kanal; return k < 20 ? 0 : k < 40 ? 1 : k < 60 ? 2 : k < 88 ? 3 : 4; }
-  function nr(x) { var k = c.out[x].kanal; return k < 20 ? k + 1 : k < 40 ? k - 19 : k < 60 ? k - 39 : k < 88 ? k - 79 : k - 87; }
-  function setQN(x, qq, n) { var i = Math.max(0, n - 1); c.out[x].kanal = [Math.min(i, 7), 20 + Math.min(i, 15), 40 + Math.min(i, 15), 80 + Math.min(i, 7), 88 + Math.min(i, 7)][qq]; }
+  function q(x) { var k = c.out[x].kanal; return k < 20 ? 0 : k < 40 ? 1 : k < 60 ? 2 : k < 88 ? 3 : k < 96 ? 4 : 5; }
+  function nr(x) { var k = c.out[x].kanal; return k < 20 ? k + 1 : k < 40 ? k - 19 : k < 60 ? k - 39 : k < 88 ? k - 79 : k < 96 ? k - 87 : k - 95; }
+  function setQN(x, qq, n) { var i = Math.max(0, n - 1); c.out[x].kanal = [Math.min(i, 7), 20 + Math.min(i, 15), 40 + Math.min(i, 15), 80 + Math.min(i, 7), 88 + Math.min(i, 7), 96 + Math.min(i, 7)][qq]; }
   function blink(x) { return (c.out[x].mode >> 8) & 0xFF ? 1 : 0; }
   var funkCfg = { get id() { return c.funk_id; }, set id(v) { c.funk_id = v; }, get ch() { return c.funk_ch; }, set ch(v) { c.funk_ch = v; },
     get pwr() { return c.funk_pwr; }, set pwr(v) { c.funk_pwr = v; }, get rate() { return c.funk_rate; }, set rate(v) { c.funk_rate = v; },
@@ -180,7 +182,7 @@ PST.register('mock_multiswitch', function (variant, ctx) {
       luaHideSbusOnly: function (it, v) { if (boot.rc >= 4) v.hidden = true; },
       luaShowOutName: function (it, v) { v.text = c.out[outSel].name; v.max = 0; v.value = 0; },
       luaViewSelNr: function (it, v) { var qq = q(outSel); var rc = qq === 1 || qq === 2; v.name = rc ? 'RC-Kanal Nr' : 'Bit Nr'; v.max = rc ? 16 : 8; },
-      luaShowOutFolder: function (it, v) { var Q = ['Bit', 'Kanal_L', 'Kanal_H', 'MKan1 Bit', 'MKan2 Bit']; v.name = c.out[it.arg].name + ' (' + Q[q(it.arg)] + ' ' + nr(it.arg) + ')'; },
+      luaShowOutFolder: function (it, v) { var Q = ['Bit', 'Kanal_L', 'Kanal_H', 'MKan1 Bit', 'MKan2 Bit', 'MKan3 Bit']; v.name = c.out[it.arg].name + ' (' + Q[q(it.arg)] + ' ' + nr(it.arg) + ')'; },
       luaViewNr: function (it, v) { var qq = q(it.arg); var rc = qq === 1 || qq === 2; v.name = rc ? 'RC-Kanal Nr' : 'Bit Nr'; v.max = rc ? 16 : 8; },
       luaViewBlinkTime: function (it, v) { if (!blink(it.arg)) v.hidden = true; },
       luaViewPwm: function (it, v) { var p = c.out[it.arg].pwm; if (p >= 200 && p <= 207) { v.min = v.max = v.value; v.hidden = true; } },

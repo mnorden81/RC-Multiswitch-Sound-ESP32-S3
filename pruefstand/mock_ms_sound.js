@@ -10,7 +10,7 @@ PST.register('mock_ms_sound', function (variant, ctx) {
   var C = M.get('/api/sconfig'), St = C.settings;
   C.version = ctx.variant.version;
   var apActive = true;
-  var snd = PST.soundCore({ C: C, store: 'SD-Karte', total: 7948206080, version: C.version,
+  var snd = PST.soundCore({ C: C, mkanGroups: 3, store: 'SD-Karte', total: 7948206080, version: C.version,
     sport: function () { return St.portb_role === 2; },
     sportSel: function () { var c = swCfg(); return c.portb_role === 2 || (!!c.has_portc && c.portc_role === 2); } });
   function deep(dst, src) {
@@ -43,6 +43,7 @@ PST.register('mock_ms_sound', function (variant, ctx) {
       St.rc_system = c.rc_system; St.portb_role = c.portb_role; St.portb_baud = c.portb_baud;
       St.mkan_adr0 = c.ek_gadr0; St.mkan_adr1 = c.ek_gadr1;
       St.sbusgrp_ch0 = c.sbus_gch0; St.sbusgrp_ch1 = c.sbus_gch1; St.sbusgrp_mode0 = c.sbus_gmode0; St.sbusgrp_mode1 = c.sbus_gmode1;
+      St.mkan_adr2 = c.ek_gadr2; St.sbusgrp_ch2 = c.sbus_gch2; St.sbusgrp_mode2 = c.sbus_gmode2;   // v1.18: Gruppe 3
       C.wifi.ssid = c.ssid; C.wifi.pass = c.pass; C.wifi.ip = c.ip; C.wifi.device = c.dnam;
       C.wifi.auto_enable = c.wifi_auto ? 1 : 0; C.wifi.auto_timeout = c.wifi_auto_timeout; C.wifi.always_on = c.wifi_always_on ? 1 : 0;
       return PST.json(C);

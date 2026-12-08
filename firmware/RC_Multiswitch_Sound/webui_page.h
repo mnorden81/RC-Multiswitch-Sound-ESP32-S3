@@ -557,7 +557,7 @@ select.miss{border-color:var(--red)}
       <span style="font-size:12px;display:block;margin-top:6px" id="funk-hint"></span>
     </div>
 
-    <!-- MKan-Gruppen (NEU V3.00): 2 zusaetzliche, unabhaengige Kanalquellen -->
+    <!-- MKan-Gruppen (NEU V3.00, v1.18: 3 Gruppen): zusaetzliche, unabhaengige Kanalquellen -->
     <div class="card">
       <div class="card-title">MKan-Gruppen (V3)</div>
 
@@ -575,6 +575,18 @@ select.miss{border-color:var(--red)}
       </div>
       <div class="row" id="row-mkan-adr1" style="display:none"><label>MKan Gruppe 2 Adresse</label>
         <select id="sel-mkan-adr1" onchange="onMkanChange(1)">
+          <option value="255">Aus</option>
+          <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+          <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+          <option value="6">6</option><option value="7">7</option><option value="8">8</option>
+          <option value="9">9</option><option value="10">10</option><option value="11">11</option>
+          <option value="12">12</option><option value="13">13</option><option value="14">14</option>
+          <option value="15">15</option><option value="16">16</option><option value="17">17</option>
+          <option value="18">18</option><option value="19">19</option><option value="20">20</option>
+        </select>
+      </div>
+      <div class="row" id="row-mkan-adr2" style="display:none"><label>MKan Gruppe 3 Adresse</label>
+        <select id="sel-mkan-adr2" onchange="onMkanChange(2)">
           <option value="255">Aus</option>
           <option value="0">0</option><option value="1">1</option><option value="2">2</option>
           <option value="3">3</option><option value="4">4</option><option value="5">5</option>
@@ -630,7 +642,29 @@ select.miss{border-color:var(--red)}
           <option value="12">SBUS WM Adr 2</option><option value="13">SBUS WM Adr 3</option>
         </select>
       </div>
-      <span style="color:var(--sub);font-size:12px;display:block;margin-top:6px">Zusaetzlich zur Einzelkanal-Adresse oben: bis zu 16 weitere, unabhaengige Trigger-Bits fuer die Ausgangs-Kanalquelle "MKan1"/"MKan2".</span>
+      <div class="row" id="row-mkan-ch2" style="display:none"><label>MKan Gruppe 3 SBUS-Kanal</label>
+        <select id="sel-mkan-ch2" onchange="onMkanChange(2)">
+          <optgroup label="SBUS Kanal">
+            <option value="0">SBUS Kanal 01</option><option value="1">SBUS Kanal 02</option>
+            <option value="2">SBUS Kanal 03</option><option value="3">SBUS Kanal 04</option>
+            <option value="4">SBUS Kanal 05</option><option value="5">SBUS Kanal 06</option>
+            <option value="6">SBUS Kanal 07</option><option value="7">SBUS Kanal 08</option>
+            <option value="8">SBUS Kanal 09</option><option value="9">SBUS Kanal 10</option>
+            <option value="10">SBUS Kanal 11</option><option value="11">SBUS Kanal 12</option>
+            <option value="12">SBUS Kanal 13</option><option value="13">SBUS Kanal 14</option>
+            <option value="14">SBUS Kanal 15</option><option value="15">SBUS Kanal 16</option>
+          </optgroup>
+          <optgroup label="Optionen"><option value="999">Deaktiviert</option></optgroup>
+        </select>
+      </div>
+      <div class="row" id="row-mkan-mode2" style="display:none"><label>MKan Gruppe 3 Modus</label>
+        <select id="sel-mkan-mode2" onchange="onMkanChange(2)">
+          <option value="0">Normal</option>
+          <option value="10">SBUS WM Adr 0</option><option value="11">SBUS WM Adr 1</option>
+          <option value="12">SBUS WM Adr 2</option><option value="13">SBUS WM Adr 3</option>
+        </select>
+      </div>
+      <span style="color:var(--sub);font-size:12px;display:block;margin-top:6px">Zusaetzlich zur Einzelkanal-Adresse oben: bis zu 24 weitere, unabhaengige Trigger-Bits fuer die Ausgangs-Kanalquelle "MKan1"/"MKan2"/"MKan3" und die Sound-Quelle "MKan".</span>
     </div>
 
     <!-- UART B/C (NEU v4.04): Rolle je Zusatz-UART, wie beim Soundmodul -->
@@ -814,9 +848,13 @@ select.miss{border-color:var(--red)}
       <span class="lbl">Gruppe 1 (MKan 01-08)</span>
       <select id="mkan-adr0"></select>
     </div>
-    <div class="row">
+    <div class="row" style="margin-bottom:10px">
       <span class="lbl">Gruppe 2 (MKan 09-16)</span>
       <select id="mkan-adr1"></select>
+    </div>
+    <div class="row">
+      <span class="lbl">Gruppe 3 (MKan 17-24)</span>
+      <select id="mkan-adr2"></select>
     </div>
   </div>
   <div class="card hidden" id="c-sbusgrp">
@@ -839,9 +877,23 @@ select.miss{border-color:var(--red)}
       <span class="lbl">Gruppe 2 Kanal (MKan 09-16)</span>
       <select id="sbusgrp-ch1"></select>
     </div>
-    <div class="row">
+    <div class="row" style="margin-bottom:10px">
       <span class="lbl">Gruppe 2 Modus</span>
       <select id="sbusgrp-mode1">
+        <option value="0">Normal</option>
+        <option value="10">SBUS WM Adr 0</option>
+        <option value="11">SBUS WM Adr 1</option>
+        <option value="12">SBUS WM Adr 2</option>
+        <option value="13">SBUS WM Adr 3</option>
+      </select>
+    </div>
+    <div class="row" style="margin-bottom:6px">
+      <span class="lbl">Gruppe 3 Kanal (MKan 17-24)</span>
+      <select id="sbusgrp-ch2"></select>
+    </div>
+    <div class="row">
+      <span class="lbl">Gruppe 3 Modus</span>
+      <select id="sbusgrp-mode2">
         <option value="0">Normal</option>
         <option value="10">SBUS WM Adr 0</option>
         <option value="11">SBUS WM Adr 1</option>
@@ -1228,7 +1280,8 @@ function kanalOptionsHtml(slot,val){
               {l:'Kanal_L (<800)',v:Array.from({length:16},(_,n)=>20+n)},
               {l:'Kanal_H (>1200)',v:Array.from({length:16},(_,n)=>40+n)},
               {l:'MKan1',v:Array.from({length:8},(_,n)=>80+n)},   // NEU V3.00
-              {l:'MKan2',v:Array.from({length:8},(_,n)=>88+n)}];  // NEU V3.00
+              {l:'MKan2',v:Array.from({length:8},(_,n)=>88+n)},   // NEU V3.00
+              {l:'MKan3',v:Array.from({length:8},(_,n)=>96+n)}];  // v1.18
   let h=`<select id="sel-kanal${slot}" style="width:100%" onchange="saveOutKanal(${slot})">`;
   if(slot>1){
     h+=`<optgroup label="Optionen"><option value="255"${val===255?' selected':''}>Nicht verwendet</option></optgroup>`;
@@ -1499,6 +1552,9 @@ async function fetchConfig(){
   $('sel-mkan-mode0').value=d.sbus_gmode0;
   $('sel-mkan-ch1').value=d.sbus_gch1;
   $('sel-mkan-mode1').value=d.sbus_gmode1;
+  $('sel-mkan-adr2').value=d.ek_gadr2;     // v1.18: Gruppe 3
+  $('sel-mkan-ch2').value=d.sbus_gch2;
+  $('sel-mkan-mode2').value=d.sbus_gmode2;
   $('inp-dnam').value=d.dnam;
   $('inp-ssid').value=d.ssid;
   $('inp-pass').value=d.pass;
@@ -1537,6 +1593,9 @@ function updateRcRows(rc, ek){
   $('row-mkan-mode0').style.display=isCrsf?'none':'';
   $('row-mkan-ch1').style.display=isCrsf?'none':'';
   $('row-mkan-mode1').style.display=isCrsf?'none':'';
+  $('row-mkan-adr2').style.display=isCrsf?'':'none';
+  $('row-mkan-ch2').style.display=isCrsf?'none':'';
+  $('row-mkan-mode2').style.display=isCrsf?'none':'';
 }
 
 // RC-System Wechsel: sofort speichern, bei SBUS<->CRSF Wechsel: Neustart
@@ -1617,7 +1676,7 @@ async function onAdrChange(){
   await api('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({modul_adress:parseInt($('sel-adr').value)})});
 }
-// NEU V3.00: MKan-Gruppe g (0 oder 1) - Adresse (CRSF) bzw. Kanal+Modus (SBUS)
+// NEU V3.00: MKan-Gruppe g (0, 1 oder 2) - Adresse (CRSF) bzw. Kanal+Modus (SBUS)
 async function onMkanChange(g){
   const isCrsf=(parseInt($('sel-rc').value)>=4);
   const body={};
@@ -1768,6 +1827,7 @@ async function importConfigData(data){
       ek_gadr0:s.ek_gadr0, ek_gadr1:s.ek_gadr1,           // v1.00: MKan-Gruppen
       sbus_gch0:s.sbus_gch0, sbus_gch1:s.sbus_gch1,
       sbus_gmode0:s.sbus_gmode0, sbus_gmode1:s.sbus_gmode1,
+      ek_gadr2:s.ek_gadr2, sbus_gch2:s.sbus_gch2, sbus_gmode2:s.sbus_gmode2,   // v1.18
       led_pin:s.led_pin,                                  // v1.00: Kombimodul
       funk_id:s.funk_id, funk_ch:s.funk_ch, funk_pwr:s.funk_pwr, funk_rate:s.funk_rate, funk_back:s.funk_back   // v1.10
     })});
@@ -1973,9 +2033,9 @@ var G_PWM_LOW ={l:'PWM Pin Low',   o:function(){var a=[];for(var i=0;i<6;i++)a.p
 var G_PWM_HIGH={l:'PWM Pin High',  o:function(){var a=[];for(var i=0;i<6;i++)a.push([50+i,'PWM Pin High '+(i+1)]);return a;}()};
 var G_PIN     ={l:'Eingang Pin',   o:function(){var a=[];for(var i=0;i<6;i++)a.push([60+i,'Eingang Pin '+(i+1)]);return a;}()};
 var G_EK      ={l:'Einkanal',      o:function(){var a=[];for(var i=0;i<8;i++)a.push([70+i,'Einkanal '+(i<9?'0':'')+(i+1)]);return a;}()};
-// "MKan" 80-95 (2 CRSF-Gruppenadressen x 8 Einzelschalter, siehe
+// "MKan" 80-103 (v1.18: 3 Gruppenadressen x 8 Einzelschalter, siehe
 // ESP32-RC-Sound.ino) - eine der Quellgruppen fuer Sound 1-24.
-var G_MKAN    ={l:'Mehrfachkanal (MKan)', o:function(){var a=[];for(var i=0;i<16;i++)a.push([80+i,'MKan '+(i<9?'0':'')+(i+1)]);return a;}()};
+var G_MKAN    ={l:'Mehrfachkanal (MKan)', o:function(){var a=[];for(var i=0;i<24;i++)a.push([80+i,'MKan '+(i<9?'0':'')+(i+1)]);return a;}()};
 var G_OPT     ={l:'Optionen',      o:[[200,'Dauerbetrieb an'],[999,'Deaktiviert']]};
 var G_OPT_D   ={l:'Optionen',      o:[[999,'Deaktiviert']]};
 var G_PWM_SPD ={l:'PWM Pin',       o:function(){var a=[];for(var i=0;i<6;i++)a.push([20+i,'PWM Pin '+(i+1)]);return a;}()};
@@ -2039,7 +2099,7 @@ function fillModAdr(){
   var sel=document.getElementById('mod-adr'); sel.innerHTML='';
   for(var i=0;i<=20;i++){var o=document.createElement('option');o.value=i;o.textContent=i;sel.appendChild(o);}
 }
-// Die 2 MKan-Gruppenadressen (config.EK_Gruppen_Adresse[0..1]) - wie
+// Die 3 MKan-Gruppenadressen (config.EK_Gruppen_Adresse[0..2]) - wie
 // mod-adr eine WM/CRSF-Adresse 0-20, zusaetzlich "Deaktiviert" (255), damit
 // eine ungenutzte Gruppe bewusst abgeschaltet werden kann.
 function fillGroupAdr(id){
@@ -2150,6 +2210,7 @@ function loadConfig(){
     sv('mkan-adr0',s.mkan_adr0); sv('mkan-adr1',s.mkan_adr1);
     sv('sbusgrp-ch0',s.sbusgrp_ch0); sv('sbusgrp-mode0',s.sbusgrp_mode0);
     sv('sbusgrp-ch1',s.sbusgrp_ch1); sv('sbusgrp-mode1',s.sbusgrp_mode1);
+    sv('mkan-adr2',s.mkan_adr2); sv('sbusgrp-ch2',s.sbusgrp_ch2); sv('sbusgrp-mode2',s.sbusgrp_mode2);
     sv('pwm-min',s.pwm_min); sv('pwm-max',s.pwm_max);
     sv('hw-cfg',s.hw_config_pending);
     var rh=document.getElementById('hw-restart-hint');
@@ -2597,6 +2658,7 @@ function saveSettings(){
     mkan_adr0:gi('mkan-adr0'), mkan_adr1:gi('mkan-adr1'),
     sbusgrp_ch0:gi('sbusgrp-ch0'), sbusgrp_mode0:gi('sbusgrp-mode0'),
     sbusgrp_ch1:gi('sbusgrp-ch1'), sbusgrp_mode1:gi('sbusgrp-mode1'),
+    mkan_adr2:gi('mkan-adr2'), sbusgrp_ch2:gi('sbusgrp-ch2'), sbusgrp_mode2:gi('sbusgrp-mode2'),
     portb_role:gi('portb-mode'), portb_baud:gi('portb-baud'), portc_gps:gi('portc-gps')
   };
   // PWM nur bei V1/V2 senden (bei V3/V4 nicht vorhanden)
@@ -2690,6 +2752,7 @@ function snd_importConfigData(data,done){
     mkan_adr0:s.mkan_adr0, mkan_adr1:s.mkan_adr1,
     sbusgrp_ch0:s.sbusgrp_ch0, sbusgrp_mode0:s.sbusgrp_mode0,
     sbusgrp_ch1:s.sbusgrp_ch1, sbusgrp_mode1:s.sbusgrp_mode1,
+    mkan_adr2:s.mkan_adr2, sbusgrp_ch2:s.sbusgrp_ch2, sbusgrp_mode2:s.sbusgrp_mode2,
     hw_config_pending:s.hw_config_pending, pwm_min:s.pwm_min, pwm_max:s.pwm_max,
     // portb_mode: Sicherungen bis v7.20 (alte Nummern, Geraet rechnet um)
     portb_role:s.portb_role, portb_mode:(s.portb_role===undefined?s.portb_mode:undefined),
@@ -2875,8 +2938,8 @@ function saveLipo(){
 fillSel('m-src', srcGroups(0, false));
 fillSel('m-spd', spdGroups(0));
 fillSel('s-src', srcGroups(0));
-fillEkCh('ek-ch'); fillModAdr(); fillGroupAdr('mkan-adr0'); fillGroupAdr('mkan-adr1');
-fillEkCh('sbusgrp-ch0'); fillEkCh('sbusgrp-ch1'); buildSndTabs();
+fillEkCh('ek-ch'); fillModAdr(); fillGroupAdr('mkan-adr0'); fillGroupAdr('mkan-adr1'); fillGroupAdr('mkan-adr2');
+fillEkCh('sbusgrp-ch0'); fillEkCh('sbusgrp-ch1'); fillEkCh('sbusgrp-ch2'); buildSndTabs();
 loadConfig();
 loadSoundFileStatus(); // Datei-Status initial laden (Tab "Motor" ist beim Start aktiv)
 </script>

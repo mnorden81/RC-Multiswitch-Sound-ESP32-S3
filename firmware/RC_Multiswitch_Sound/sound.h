@@ -18,6 +18,12 @@
 #include <WebServer.h>
 #include "src/RC_Common/lua_menu.h"
 
+// v1.18: Anzahl MKan-Gruppen (Schaltteil, gilt auch fuer die Sound-Quelle
+// "MKan"): 3 Gruppen = MKan 1-24, Quelle 80-103.
+static constexpr int MULTISW_NUM_GROUPS = 3;
+static constexpr int MKAN_SRC_FIRST     = 80;
+static constexpr int MKAN_SRC_LAST      = MKAN_SRC_FIRST + 8 * MULTISW_NUM_GROUPS - 1;  // 103
+
 // Motor (0) + 24 Zusatzsounds = 25 Slots, wie in der Sound-Basis
 static constexpr int SND_NUM_SLOTS = 25;
 static constexpr int SND_NAME_LEN  = 17;   // 16 Zeichen + Null

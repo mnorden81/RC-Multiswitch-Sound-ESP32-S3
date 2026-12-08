@@ -55,6 +55,9 @@
     63      "LED Farbfolge" (im Ordner Global)
     64-71   Ordner "Funk": 65 Betrieb, 66 Kennung, 67 Kanal,
             68 Leistung, 69 Kanaele alle, 70 Rueckkanal, 71 Verbindung
+    72-74   LiPo Sensor 1/2, LiPo Quelle (im Ordner UART B/C)
+    75-77   v1.18: MKan-Gruppe 3 (im Ordner Einstellungen): 75 Gruppenadr. 3,
+            76/77 SBUS Gruppe3 Kanal/Modus
 */
 
 // ======== Bibliotheken ==========================================
@@ -92,8 +95,8 @@
 // "Version", Version (Zahl) als CRSF "Parameter Version Number" und in der
 // Web-UI. Der static_assert verhindert, dass beide auseinanderlaufen
 // (bis v1.14 stand im Lua fest "v1.11").
-#define FW_VERSION "1.17"
-constexpr uint16_t Version = 117; // 1.17 - CRSF Parameter Version Number
+#define FW_VERSION "1.18"
+constexpr uint16_t Version = 118; // 1.18 - CRSF Parameter Version Number
 static_assert(FW_VERSION[0] - '0' == Version / 100 && FW_VERSION[1] == '.' &&
               FW_VERSION[2] - '0' == (Version / 10) % 10 && FW_VERSION[3] - '0' == Version % 10,
               "FW_VERSION und Version passen nicht zusammen");
@@ -225,16 +228,25 @@ uint16_t einkanal_SpeicherWM = 0;
 // frei waehlbare Gruppenadressen (EK_Gruppen_Adresse[], 255=aus), bei
 // SBUS ueber fest zugewiesene SBUS-Kanaele (SBUS_Gruppen_Channel[],
 // 999=aus) + eigenem Modus (SBUS_Gruppen_Mode[], gleiche Konvention wie
-// einkanal_mode: 0=Normal, 10-13=WM Adr 0-3). Beide Quellen fuellen
-// gemeinsam einkanal_Flat16 (16 Bit = 2x8 Bit), ausgewertet in Output()
-// ueber Ausgang_Kanal 80-95.
-static constexpr int MULTISW_NUM_GROUPS = 2;
-uint8_t  einkanal_Gruppe[MULTISW_NUM_GROUPS]         = {0, 0};
-uint16_t einkanal_Flat16                             = 0;
-uint8_t  einkanal_SpeicherWM_Grp[MULTISW_NUM_GROUPS] = {0, 0};
-int      EK_Gruppen_Adresse[MULTISW_NUM_GROUPS]      = {255, 255};
-int      SBUS_Gruppen_Channel[MULTISW_NUM_GROUPS]    = {999, 999};
-int      SBUS_Gruppen_Mode[MULTISW_NUM_GROUPS]       = {0, 0};
+// einkanal_mode: 0=Normal, 10-13=WM Adr 0-3). Alle Quellen fuellen
+// gemeinsam einkanal_Flat24 (24 Bit = 3x8 Bit), ausgewertet in Output()
+// ueber Ausgang_Kanal 80-103 (MKan1 80-87, MKan2 88-95, MKan3 96-103).
+// v1.18: dritte Gruppe (MKan 17-24), vorher 2 Gruppen (16 Bit).
+// MULTISW_NUM_GROUPS steht in sound.h, weil webui.h/sound_web.cpp/sound.cpp
+// es auch brauchen.
+uint8_t  einkanal_Gruppe[MULTISW_NUM_GROUPS]         = {0, 0, 0};
+uint32_t einkanal_Flat24                             = 0;
+uint8_t  einkanal_SpeicherWM_Grp[MULTISW_NUM_GROUPS] = {0, 0, 0};
+int      EK_Gruppen_Adresse[MULTISW_NUM_GROUPS]      = {255, 255, 255};
+int      SBUS_Gruppen_Channel[MULTISW_NUM_GROUPS]    = {999, 999, 999};
+int      SBUS_Gruppen_Mode[MULTISW_NUM_GROUPS]       = {0, 0, 0};
+
+// v1.18: Gruppen 1-3 zu einem 24-Bit-Wert zusammenfassen
+static void updateFlat24() {
+    einkanal_Flat24 = (uint32_t)einkanal_Gruppe[0]
+                    | ((uint32_t)einkanal_Gruppe[1] << 8)
+                    | ((uint32_t)einkanal_Gruppe[2] << 16);
+}
 uint16_t Data                = 0;
 
 // ======== WiFi ==================================================
@@ -523,10 +535,10 @@ static uint8_t compressSwitches(uint16_t state) {
 }
 
 // MKan (NEU V3.00): prueft eine eingehende Multiswitch-Adresse zusaetzlich
-// gegen die 2 frei konfigurierbaren Gruppenadressen (unabhaengig von
+// gegen die 3 frei konfigurierbaren Gruppenadressen (unabhaengig von
 // modul_adress/einkanal_Data oben). Trifft eine davon zu, landet der
-// 8-Bit-Wert in einkanal_Gruppe[g] und wird zu einkanal_Flat16 kombiniert -
-// Grundlage fuer Ausgang_Kanal 80-95 in Output(). 1:1 uebernommen aus
+// 8-Bit-Wert in einkanal_Gruppe[g] und wird zu einkanal_Flat24 kombiniert -
+// Grundlage fuer Ausgang_Kanal 80-103 in Output(). 1:1 uebernommen aus
 // updateGroupFromAddress() im ESP32-RC-Sound-Projekt (firmware-v7).
 static void updateGroupFromAddress(uint8_t addr, uint8_t bits) {
     for (uint8_t g = 0; g < MULTISW_NUM_GROUPS; g++) {
@@ -534,10 +546,7 @@ static void updateGroupFromAddress(uint8_t addr, uint8_t bits) {
             einkanal_Gruppe[g] = bits;
         }
     }
-    // Bewusst per Hand aufgezaehlt (2 Gruppen) statt generisch geloopt -
-    // siehe Kommentar bei MULTISW_NUM_GROUPS.
-    einkanal_Flat16 = (uint16_t)einkanal_Gruppe[0]
-                     | ((uint16_t)einkanal_Gruppe[1] << 8);
+    updateFlat24();
 }
 
 static void einkanalFunctionCRSF() {
@@ -641,7 +650,7 @@ static void einkanalFunctionSBUS(uint16_t channel) {
 //           zusammengelegt, um die bestehende, funktionierende Einzelkanal-
 //           Auswertung nicht anzufassen.
 // Ergebnis landet in einkanal_Gruppe[g] und wird wie bei
-// updateGroupFromAddress() zu einkanal_Flat16 kombiniert.
+// updateGroupFromAddress() zu einkanal_Flat24 kombiniert.
 static void einkanalFunctionSBUSGroup(uint8_t g, uint16_t channel) {
     if (SBUS_Gruppen_Mode[g] == 0) {
         einkanal_Gruppe[g] = (uint8_t)(channel / 8);
@@ -661,8 +670,7 @@ static void einkanalFunctionSBUSGroup(uint8_t g, uint16_t channel) {
             bitWrite(einkanal_SpeicherWM_Grp[g], sw, state);
         einkanal_Gruppe[g] = einkanal_SpeicherWM_Grp[g];
     }
-    einkanal_Flat16 = (uint16_t)einkanal_Gruppe[0]
-                     | ((uint16_t)einkanal_Gruppe[1] << 8);
+    updateFlat24();
 }
 
 // ======== CRSF LUA Parameter-System =====================================
@@ -709,18 +717,17 @@ static void einkanalFunctionSBUSGroup(uint8_t g, uint16_t channel) {
 static inline uint8_t  crsfAddrFromWM()  { return 0xC0 + (uint8_t)constrain(modul_adress, 0, 15); }
 static inline uint16_t crsfSlotDelayMs() { return (uint16_t)((uint8_t)constrain(modul_adress, 0, 15) * 2) * CRSF_SLOT_MS; }
 
-// Ausgang_Kanal[x] -> Quelle (0=Einzelkanal,1=Kanal_L,2=Kanal_H,3=MKan1,4=MKan2)
-// + Kanalnummer (1-basiert). MKan1/MKan2 (NEU V3.00) nutzen Ausgang_Kanal
-// 80-87/88-95 (siehe Output()); die Gruppenadressen/-kanaele dafuer werden
-// aktuell NUR ueber die Web-UI konfiguriert (EK_Gruppen_Adresse[]/
-// SBUS_Gruppen_Channel[]/SBUS_Gruppen_Mode[]), nicht ueber dieses Lua-Menue.
+// Ausgang_Kanal[x] -> Quelle (0=Einzelkanal,1=Kanal_L,2=Kanal_H,3=MKan1,
+// 4=MKan2,5=MKan3) + Kanalnummer (1-basiert). MKan1/2/3 nutzen
+// Ausgang_Kanal 80-87/88-95/96-103 (siehe Output(), MKan3 neu in v1.18).
 static uint8_t getKanalQuelle(int x) {
     int k = Ausgang_Kanal[x];
     if (k < 20) return 0;
     if (k < 40) return 1;
     if (k < 60) return 2;
     if (k < 88) return 3;
-    return 4;
+    if (k < 96) return 4;
+    return 5;
 }
 static uint8_t getKanalNr(int x) {
     int k = Ausgang_Kanal[x];
@@ -728,7 +735,8 @@ static uint8_t getKanalNr(int x) {
     if (k < 40) return k - 20 + 1; // Kanal_L: Kanal 1-16
     if (k < 60) return k - 40 + 1; // Kanal_H: Kanal 1-16
     if (k < 88) return k - 80 + 1; // MKan1: Bit 1-8
-    return k - 88 + 1;              // MKan2: Bit 1-8
+    if (k < 96) return k - 88 + 1; // MKan2: Bit 1-8
+    return k - 96 + 1;              // MKan3: Bit 1-8
 }
 static void setKanalQuelleNr(int x, uint8_t quelle, uint8_t nr) {
     uint8_t idx = (nr > 0) ? nr - 1 : 0; // 0-basiert
@@ -736,7 +744,8 @@ static void setKanalQuelleNr(int x, uint8_t quelle, uint8_t nr) {
     else if (quelle == 1) Ausgang_Kanal[x] = 20 + min(idx, (uint8_t)15); // Kanal_L
     else if (quelle == 2) Ausgang_Kanal[x] = 40 + min(idx, (uint8_t)15); // Kanal_H
     else if (quelle == 3) Ausgang_Kanal[x] = 80 + min(idx, (uint8_t)7);  // MKan1: 80-87
-    else Ausgang_Kanal[x] = 88 + min(idx, (uint8_t)7);                  // MKan2: 88-95
+    else if (quelle == 4) Ausgang_Kanal[x] = 88 + min(idx, (uint8_t)7);  // MKan2: 88-95
+    else Ausgang_Kanal[x] = 96 + min(idx, (uint8_t)7);                  // MKan3: 96-103
 }
 
 // PWM-Modus: 0=Festwert, 1=MWprop
@@ -756,7 +765,8 @@ static constexpr uint8_t MOTOR_FI         = 25;
 static constexpr uint8_t SET_FI           = 38;   // Ordner "Einstellungen"
 static constexpr uint8_t FUNK_FI          = 64;
 static constexpr uint8_t LIPO_FI          = 72;   // v1.17: LiPo Sensor 1/2, Quelle (Ordner UART B/C)
-static constexpr uint8_t CRSF_PARAM_COUNT = 74;
+static constexpr uint8_t MKAN3_FI         = 75;   // v1.18: MKan-Gruppe 3 (Ordner Einstellungen)
+static constexpr uint8_t CRSF_PARAM_COUNT = 77;
 static LuaItem luaItems[CRSF_PARAM_COUNT + 1];
 static LuaMenu luaMenu(luaItems, CRSF_PARAM_COUNT + 1);
 
@@ -1004,7 +1014,7 @@ static void buildLuaMenu() {
     m.folder(A, 0, "Ausgaenge");
     m.select(A + 1, A, "Ausgang Nr", "1;2;3;4;5;6;7;8", luaGetOutNr, luaSetOutNr);
     m.select(A + 2, A, "Name", "-", luaGetZero, nullptr)->view = luaShowOutName;
-    m.select(A + 3, A, "Ausgang-Quelle", "Einzelkanal;Kanal_L;Kanal_H;MKan1;MKan2", luaGetSelQuelle, luaSetSelQuelle);
+    m.select(A + 3, A, "Ausgang-Quelle", "Einzelkanal;Kanal_L;Kanal_H;MKan1;MKan2;MKan3", luaGetSelQuelle, luaSetSelQuelle);
     m.u8(A + 4, A, "Bit Nr", 1, 8, "", luaGetSelNr, luaSetSelNr)->view = luaViewSelNr;
     m.select(A + 5, A, "Blink", "Dauerlicht;Blinken", luaGetSelBlink, luaSetSelBlink);
     m.u8(A + 6, A, "Blink AN *10ms", 1, 250, "", luaGetSelBlinkOn, luaSetSelBlinkOn)->view = luaViewSelBlinkTime;
@@ -1063,10 +1073,16 @@ static void buildLuaMenu() {
     m.select(F + 6, F, "Rueckkanal (Neustart)", "Aus;An", luaGetFunk, luaSetFunk, 4)->view = luaViewFunkBack;
     m.info(F + 7, F, "Verbindung", "")->view = luaViewFunkInfo;
     // v1.17: LiPo-Sensoren im Ordner UART B/C
-    static_assert(FUNK_FI + 7 + 1 == LIPO_FI && LIPO_FI + 2 == CRSF_PARAM_COUNT, "Lua-Feldnummern nicht lueckenlos");
+    static_assert(FUNK_FI + 7 + 1 == LIPO_FI && LIPO_FI + 3 == MKAN3_FI && MKAN3_FI + 2 == CRSF_PARAM_COUNT,
+                  "Lua-Feldnummern nicht lueckenlos");
     m.select(LIPO_FI,     20, "LiPo Sensor 1", sportPollOptions(), luaGetSportId, luaSetSportId, 0)->view = luaViewSport;
     m.select(LIPO_FI + 1, 20, "LiPo Sensor 2", sportPollOptions(), luaGetSportId, luaSetSportId, 1)->view = luaViewSport;
     m.select(LIPO_FI + 2, 20, "LiPo Quelle", sportSourceOptions(), luaGetSportSrc, luaSetSportSrc)->view = luaViewSport;
+    // v1.18: MKan-Gruppe 3, eigene IDs hinten (lueckenlos), angezeigt im
+    // Ordner "Einstellungen" bei den Gruppen 1/2
+    m.u8(MKAN3_FI, SET_FI, "Gruppenadr. 3 (255=aus)", 0, 255, "", luaGetGroupAdr, luaSetGroupAdr, 2);
+    m.u8(MKAN3_FI + 1, SET_FI, "SBUS Gruppe3 Kanal (255=aus)", 0, 255, "", luaGetSbusGrpCh, luaSetSbusGrpCh, 2)->view = luaHideSbusOnly;
+    m.select(MKAN3_FI + 2, SET_FI, "SBUS Gruppe3 Modus", WM_MODES, luaGetSbusGrpMode, luaSetSbusGrpMode, 2)->view = luaHideSbusOnly;
 }
 
 // ======== Webinterface ==========================================
@@ -1156,7 +1172,7 @@ static bool evalSlotActive(int k, int pv, uint16_t d) {
     if (k < 20)                 return bitRead(d, k);
     if (k >= 20 && k < 40)      return (channel_output[k-20] < SBUS_LOW_THRESHOLD);
     if (k >= 40 && k < 60)      return (channel_output[k-40] > SBUS_HIGH_THRESHOLD);
-    if (k >= 80 && k <= 95)     return bitRead(einkanal_Flat16, k - 80);  // MKan (V3.00)
+    if (k >= 80 && k <= 103)    return bitRead(einkanal_Flat24, k - 80);  // MKan1-3 (v1.18: bis 103)
     return false;
 }
 

@@ -20,7 +20,7 @@
 extern uint16_t channel_output[16];
 extern bool     BUS_OK;
 extern int      RC_System;        // 0=FrSky,1=FlySky,2=ELRS SBUS,3=Hott,4=CRSF
-extern uint16_t einkanal_Flat16;  // MKan-Gruppen 1/2 (gemeinsam), Quelle 80-95
+extern uint32_t einkanal_Flat24;  // v1.18: MKan-Gruppen 1-3 (gemeinsam), Quelle 80-103
 
 SoundConfig   scfg;
 static bool          sndDirty   = false;
@@ -263,25 +263,25 @@ void soundSetupLate() {
 
 // ======== Typ-Mapping Quelle Motor/Sound EIN =========================
 // Typ: 0=BUS-L(0-15) 1=BUS-H(20-35) 2=PWM-L(40-45) 3=PWM-H(50-55)
-//      4=Pin(60-65) 5=Einkanal(70-77) 6=MKan(80-95) 7=Dauerbetrieb(200)
+//      4=Pin(60-65) 5=Einkanal(70-77) 6=MKan(80-103) 7=Dauerbetrieb(200)
 //      8=Deaktiviert(999)
 // Diese Platine hat wie Hardware V3 der Sound-Basis keine PWM-/Pin-
 // Eingaenge: Typ 2-4 sind gueltige Werte (alte Sicherungen), schalten aber nie.
 static uint8_t einTyp(int c) {
     if(c==999)return 8; if(c==200)return 7;
-    if(c>=80&&c<=95)return 6; if(c>=70&&c<=77)return 5;
+    if(c>=MKAN_SRC_FIRST&&c<=MKAN_SRC_LAST)return 6; if(c>=70&&c<=77)return 5;
     if(c>=60&&c<=65)return 4; if(c>=50&&c<=55)return 3;
     if(c>=40&&c<=45)return 2; if(c>=20&&c<=35)return 1;
     if(c>=0&&c<=15)return 0; return 8;
 }
 bool isValidEinSource(int c) {
     return c==999 || c==200 ||
-           (c>=80&&c<=95) || (c>=70&&c<=77) || (c>=60&&c<=65) ||
+           (c>=MKAN_SRC_FIRST&&c<=MKAN_SRC_LAST) || (c>=70&&c<=77) || (c>=60&&c<=65) ||
            (c>=50&&c<=55) || (c>=40&&c<=45) || (c>=20&&c<=35) ||
            (c>=0&&c<=15);
 }
 static uint8_t einNr(int c) {
-    if(c>=80&&c<=95)return c-80+1; if(c>=70&&c<=77)return c-70+1;
+    if(c>=MKAN_SRC_FIRST&&c<=MKAN_SRC_LAST)return c-MKAN_SRC_FIRST+1; if(c>=70&&c<=77)return c-70+1;
     if(c>=60&&c<=65)return c-60+1; if(c>=50&&c<=55)return c-50+1;
     if(c>=40&&c<=45)return c-40+1; if(c>=20&&c<=35)return c-20+1;
     if(c>=0&&c<=15)return c+1; return 1;
@@ -291,11 +291,11 @@ static int setEin(uint8_t t, uint8_t nr) {
     if(t==0)return min(i,(uint8_t)15);
     if(t==1)return 20+min(i,(uint8_t)15);
     if(t==5)return 70+min(i,(uint8_t)7);
-    if(t==6)return 80+min(i,(uint8_t)15);
+    if(t==6)return MKAN_SRC_FIRST+min(i,(uint8_t)(8*MULTISW_NUM_GROUPS-1));
     if(t==7)return 200; return 999;
 }
 static uint8_t einMaxNr(uint8_t t) {
-    if(t==0||t==1)return 16; if(t==5)return 8; if(t==6)return 16; return 1;
+    if(t==0||t==1)return 16; if(t==5)return 8; if(t==6)return 8*MULTISW_NUM_GROUPS; return 1;
 }
 
 // ── Typ-Mapping Quelle Speed: 0=BUS Kanal(0-15) 2=Deaktiviert(999) ─────
@@ -408,7 +408,7 @@ void soundLuaMotor(LuaMenu& m, uint8_t f) {
     m.select(f + 1,  f, "Motor Mode", "Eine Richtung;Zwei Richtungen", luaGetThrottleMode, luaSetThrottleMode);
     m.select(f + 2,  f, "Motor EIN Modus", "Normal;Toggle", luaGetToggle, luaSetToggle);
     m.select(f + 3,  f, "Quelle Motor", EIN_SEL, luaGetSource, luaSetSource, 0);
-    m.u8(f + 4,      f, "Kanal Nr EIN", 1, 16, "", luaGetChannel, luaSetChannel, 0)->view = luaShowChannel;
+    m.u8(f + 4,      f, "Kanal Nr EIN", 1, 24, "", luaGetChannel, luaSetChannel, 0)->view = luaShowChannel;
     m.select(f + 5,  f, "Quelle Speed", "BUS Kanal;Deaktiviert", luaGetSpdSrc, luaSetSpdSrc);
     m.u8(f + 6,      f, "Kanal Nr Speed", 1, 16, "", luaGetSpdChannel, luaSetSpdChannel)->view = luaShowSpdChannel;
     m.u8(f + 7,      f, "Volumen Motor", 0, 200, "", luaGetVolume, luaSetVolume, 0);
@@ -465,7 +465,7 @@ void soundLuaSounds(LuaMenu& m) {
     m.select(S + 1, S, "Sound Nr", luaSndNrOpts, luaGetSndNr, luaSetSndNr);
     m.select(S + 2, S, "Name", "-", luaGetSndZero, nullptr)->view = luaShowSndName;
     m.select(S + 3, S, "Quelle", EIN_SEL, luaGetSelSource, luaSetSelSource);
-    m.u8(S + 4, S, "Kanal Nr", 1, 16, "", luaGetSelChannel, luaSetSelChannel)->view = luaShowSelChannel;
+    m.u8(S + 4, S, "Kanal Nr", 1, 24, "", luaGetSelChannel, luaSetSelChannel)->view = luaShowSelChannel;
     m.u8(S + 5, S, "Volumen", 0, 200, "", luaGetSelVolume, luaSetSelVolume);
     m.select(S + 6, S, "Wiedergabe Mode", "Normal;Loop;Tippbetrieb", luaGetSelPlayMode, luaSetSelPlayMode);
     m.select(S + 7, S, "Test Sound", "Aus;Ein", luaGetSelTest, luaSetSelTest);
@@ -616,8 +616,8 @@ static void evalSources() {
         if      (src>=0   && src<=15)  Sound_on[x] = BUS_OK && (channel_output[src] < 624);
         else if (src>=20  && src<=35)  Sound_on[x] = BUS_OK && (channel_output[src-20] > 1424);
         else if (src>=70  && src<=77)  Sound_on[x] = BUS_OK && bitRead(snd_einkanal_Data, src-70);
-        // MKan: 16 Einzelkanaele aus den 2 gemeinsamen Gruppen (Schaltteil)
-        else if (src>=80  && src<=95)  Sound_on[x] = BUS_OK && bitRead(einkanal_Flat16, src-80);
+        // MKan: 24 Einzelkanaele aus den 3 gemeinsamen Gruppen (Schaltteil, v1.18)
+        else if (src>=MKAN_SRC_FIRST && src<=MKAN_SRC_LAST) Sound_on[x] = BUS_OK && bitRead(einkanal_Flat24, src-MKAN_SRC_FIRST);
         else if (src==200)             Sound_on[x] = true;
         else                           Sound_on[x] = false;
     }
