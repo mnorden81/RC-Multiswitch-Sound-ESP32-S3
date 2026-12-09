@@ -594,11 +594,12 @@ PST.register('mock_ms_sound', function (variant, ctx) {
     d.wifi = { active: apActive, bus_ok: true };
     return d;
   }
-  // v1.20: Werkseinstellung fuer Schalt- und Soundteil, Sounds nur mit Haken
-  var C0 = PST.copy(C), files0 = snd.files().slice();
+  // v1.20: Werkseinstellung fuer Schalt- und Soundteil, Sounds nur mit Haken.
+  // Die Rueckhol-Kopie holt nur Einstellungen zurueck, keine geloeschten Dateien.
+  var C0 = PST.copy(C);
   var factory = PST.factory({ ap: 'MultiSwitch', sounds: true,
-    save: function () { return { sw: sw.factory.save(), c: PST.copy(C), files: snd.files().slice() }; },
-    load: function (x) { sw.factory.load(x.sw); PST.assign(C, x.c); St = C.settings; snd.setFiles(x.files); },
+    save: function () { return { sw: sw.factory.save(), c: PST.copy(C) }; },
+    load: function (x) { sw.factory.load(x.sw); PST.assign(C, x.c); St = C.settings; },
     reset: function () { sw.factory.reset(); var v = C.version; PST.assign(C, C0); C.version = v; St = C.settings; },
     wipeSounds: function () { snd.setFiles([]); } });
   var routes = PST.merge({}, snd.routes);
