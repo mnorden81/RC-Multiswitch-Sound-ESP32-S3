@@ -36,6 +36,13 @@ PST.register('mock_ms_sound', function (variant, ctx) {
     d.wifi = { active: apActive, bus_ok: true };
     return d;
   }
+  // v1.20: Werkseinstellung fuer Schalt- und Soundteil, Sounds nur mit Haken
+  var C0 = PST.copy(C), files0 = snd.files().slice();
+  var factory = PST.factory({ ap: 'MultiSwitch', sounds: true,
+    save: function () { return { sw: sw.factory.save(), c: PST.copy(C), files: snd.files().slice() }; },
+    load: function (x) { sw.factory.load(x.sw); PST.assign(C, x.c); St = C.settings; snd.setFiles(x.files); },
+    reset: function () { sw.factory.reset(); var v = C.version; PST.assign(C, C0); C.version = v; St = C.settings; },
+    wipeSounds: function () { snd.setFiles([]); } });
   var routes = PST.merge({}, snd.routes);
   PST.merge(routes, {
     'GET /api/sconfig': function () {
@@ -70,6 +77,7 @@ PST.register('mock_ms_sound', function (variant, ctx) {
     '/save': function () { return PST.json({ ok: true }); }
   });
   function handle(m, path, q, b) {
+    var fr = factory.handle(m, path, q); if (fr) return fr;
     var h = routes[m + ' ' + path] || routes[path];
     if (h) return h(q, b, m);
     var r = sw.handle(m, path, q, b);
@@ -81,7 +89,7 @@ PST.register('mock_ms_sound', function (variant, ctx) {
   // PST.soundCore, dazu der Ordner Einstellungen des Soundteils ──
   var RC_NAMES = ['FrSky', 'FlySky', 'ELRS SBUS', 'Hott', 'ELRS CRSF', 'CRSF + Funk', 'CRSF aus Funk'];
   function swSet(k, v) { var o = {}; o[k] = v; sw.handle('POST', '/api/config', {}, JSON.stringify(o)); }
-  var lua = PST.mergeLua({ get: {}, set: {}, views: {} }, { get: sw.get, set: sw.set, views: sw.views }, snd.lua, {
+  var lua = PST.mergeLua({ get: {}, set: {}, views: {} }, { get: sw.get, set: sw.set, views: sw.views }, snd.lua, factory.lua, {
     get: {
       luaGetTest: sw.get.luaGetTest,
       sndLuaGetAddr: function () { return St.modul_adr; },

@@ -79,6 +79,7 @@ Neu gegenueber den Basis-Firmwares (Entscheidungen 21.-28.10.2026):
 - Lua-Ordner „Sounds“ (ab v1.10, gleich in allen Soundmodulen): oben „Sound Nr“ (1–24) wählen, darunter Name, Quelle, Kanal Nr, Volumen, Wiedergabe Mode und Test Sound dieses Sounds. Damit sind alle 24 Sounds am Sender einstellbar.
 - Funk (ab v1.10, wie Multiswitch v5.04 und CRSF-Router): RC-System „CRSF + Funk senden (Zentrale)“ am Empfänger oder „CRSF aus Funk (Teilnehmer)“, dann bleibt UART A frei. Kennung und Funkkanal bei allen Modulen eines Fahrzeugs gleich einstellen (Reiter RC-System, Karte „Funk“, oder Lua-Ordner „Funk“). Reiter „Funk“ zeigt Verbindung, Verlust und RSSI. Der Access Point läuft dann auf dem Funkkanal.
 - Eigener Name je Sound und je Ausgang (16 Zeichen), Vorgabe "Sound N" bzw. "Ausgang N".
+- Werkseinstellung (ab v1.20, gleich in allen Modulen): Web-UI Karte „Werkseinstellungen“, Lua-Ordner „Werkseinstellung“ oder BOOT-Taste 10–15 s halten und loslassen. Löscht alle Einstellungen, LED-Pin, Backups und Sound-Dateien bleiben (Sounds nur mit Haken „Auch alle Sound-Dateien löschen“). Vorher entsteht eine Rückhol-Kopie, „Letzten Reset rückgängig“ holt sie zurück.
 
 ## Firmware flashen
 
@@ -143,7 +144,7 @@ GitHub baut die Firmware bei jeder Änderung automatisch (Workflow „Firmware b
 ### Weg 3: Update per WLAN (OTA)
 
 1. Die Datei `RC_Multiswitch_Sound.ino.bin` besorgen: aus GitHub (Weg 1, Schritte 1–4) oder in der Arduino IDE mit **Sketch → Kompilierte Binärdatei exportieren** (liegt dann im Sketch-Ordner unter `build/`). Nicht die `.merged.bin` nehmen.
-2. WLAN des Moduls einschalten: BOOT-Taste 2 s halten (oder Lua „WLAN jetzt“ bzw. automatisch ohne RC-Signal). Name **MultiSwitch**, Passwort `123456789` (falls nicht geändert).
+2. WLAN des Moduls einschalten: BOOT-Taste 2–5 s halten und loslassen (oder Lua „WLAN jetzt“ bzw. automatisch ohne RC-Signal). Name **MultiSwitch**, Passwort `123456789` (falls nicht geändert).
 3. Mit Handy oder PC in dieses WLAN gehen und im Browser http://192.168.1.1 öffnen.
 4. Reiter **WiFi**, Karte **Firmware-Update (OTA)**: die `.bin`-Datei auswählen und hochladen. Das Modul startet danach neu, die Einstellungen bleiben erhalten.
 

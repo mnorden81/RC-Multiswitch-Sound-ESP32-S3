@@ -580,14 +580,6 @@ static void handleRestart() {
 }
 
 // ============================================================
-//  API: /api/reset
-// ============================================================
-static void handleReset() {
-    nvsReset();
-    sendOk();
-}
-
-// ============================================================
 //  API: /api/save  (NEU v2.00)
 // ============================================================
 // Schreibt die Konfiguration sofort auf Flash, OHNE neu zu starten - anders
@@ -688,7 +680,6 @@ void webui_init() {
     webServer.on("/api/config",  HTTP_POST, handleConfig);
     webServer.on("/api/switch",  HTTP_POST, handleSwitch);
     webServer.on("/api/output",  HTTP_POST, handleOutput);
-    webServer.on("/api/reset",   HTTP_POST, handleReset);
     webServer.on("/api/restart", HTTP_POST, handleRestart);
     webServer.on("/api/save",    HTTP_POST, handleSave);
     webServer.on("/api/wifi",    HTTP_POST, handleWifi);
@@ -699,6 +690,8 @@ void webui_init() {
     cfgBackupRegister(webServer);
     // v1.10: /api/funk, /api/funk/reset (RC_Common funk_link)
     funk.registerWeb(webServer);
+    // v1.20: /api/factory, /api/factory/reset, /api/factory/undo (RC_Common)
+    rcFactoryRegister(webServer);
     // v1.00: Routen des Soundteils (sound_web.cpp)
     soundWebRegister(webServer);
     // WebServer.begin() bewusst unabhaengig vom AP-Status: der Server lauscht

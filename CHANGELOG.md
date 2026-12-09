@@ -2,6 +2,15 @@
 
 Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben. v1.14 ist auf der Platine getestet (01.12.2026). Seit v1.17 entsteht das Release für den Web-Flasher automatisch, sobald eine neue Version oben in dieser Datei auf main landet (wie bei den anderen Modulen).
 
+## v1.20 (RC_Common 1.7.0)
+- **Werkseinstellung neu, gleich in allen Modulen.** Löscht alle Einstellungen von Schalt- und Soundteil (Ausgänge, Adressen, Gruppen 1–3, Sound-Zuordnung, Sound-Namen, Lautstärken, Motor, UART B/C, WLAN, Gerätename, Funk-Kopplung) und startet neu. Der LED-Pin (IO48/IO38), die Backups und die Sound-Dateien auf der SD-Karte bleiben.
+- Haken „Auch alle Sound-Dateien löschen“ (Web) bzw. Lua „Sounds mitloeschen“: löscht zusätzlich alle `.wav` im Hauptverzeichnis der SD-Karte.
+- Vorher legt das Modul eine Rückhol-Kopie der Einstellungen an. „Letzten Reset rückgängig“ (Web) bzw. Lua „Reset rueckgaengig“ spielt sie zurück (gelöschte Sounds nicht).
+- Web-UI: Karte „Werkseinstellungen“ mit Rückfrage im Fenster. Der alte Aufruf `/api/reset` und der wirkungslose Knopf „Werkseinstellung“ bei den Sound-Voreinstellungen entfallen.
+- Lua: neuer Ordner „Werkseinstellung“ (Felder 78–81). „Zuruecksetzen“ erst auf „Sicher?“, dann innerhalb von 10 s auf „JA, jetzt“.
+- BOOT-Taste zählt jetzt beim Loslassen: 2–5 s = WLAN an/aus, 10–15 s = Werkseinstellung (Sounds bleiben), über 15 s = nichts. Die LED zeigt beim Halten blau, rot blinkend, rot.
+- Noch nicht auf Hardware getestet.
+
 ## v1.19
 - **Firmware-Update per WLAN sicherer.** Während des Uploads ist die Web-Seite gesperrt („Firmware-Update läuft, bitte warten“) und schickt keine anderen Anfragen mehr (Statusabfragen, Klicks). Der Webserver des Moduls kann während des Uploads nichts anderes beantworten; parallele Anfragen ließen das Update abbrechen.
 - Vor dem Upload hält das Modul alle Sounds an und schließt die Dateien (`/api/otaprep`), damit WLAN-Empfang und Flash-Schreiben allein laufen. Bei einem Fehlschlag gibt die Seite den Sound wieder frei, spätestens nach 3 Minuten tut es das Modul selbst.

@@ -80,6 +80,7 @@ void soundLoadConfig();
 void soundSaveNow();           // sofort (Neustart, /api/save)
 void soundSavePending();       // aus loop()
 void soundResetConfig();       // Werkseinstellung des Soundteils
+void soundWipeFiles();         // v1.20: alle WAV-Dateien auf der SD loeschen (Werkseinstellung mit Haken)
 
 // Ablauf (siehe setup()/loop() in RC_Multiswitch_Sound.ino)
 void soundSetupEarly();        // SD-Karte, Motor-Dateien (vor dem WLAN-Start)
