@@ -2,6 +2,12 @@
 
 Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben. v1.14 ist auf der Platine getestet (01.12.2026). Seit v1.17 entsteht das Release für den Web-Flasher automatisch, sobald eine neue Version oben in dieser Datei auf main landet (wie bei den anderen Modulen).
 
+## v1.21
+- **Absturz-Schleife beim Abspielen behoben (Vorbeugung).** Auf der Platine startete das Modul alle paar Sekunden neu (Watchdog, „Guru Meditation“), dadurch brach auch das WLAN ab. Im Absturzlog stand ein Stack-Überlauf im Sound-Mischer.
+- Die drei Sound-Tasks (Mischer, I2S-Ausgabe, SD-Leser) haben jetzt 8 KB statt 4 KB Stack. Der 512-Byte-Mischpuffer liegt fest im RAM statt auf dem Stack.
+- Hängt die I2S-Ausgabe, meldet das Modul den Fehler nur noch einmal (statt einer Zeile je Block) und pausiert kurz. Ist sie wieder frei, steht im Log, wie viele Blöcke betroffen waren.
+- Noch nicht auf Hardware getestet.
+
 ## v1.20 (RC_Common 1.7.0)
 - **Werkseinstellung neu, gleich in allen Modulen.** Löscht alle Einstellungen von Schalt- und Soundteil (Ausgänge, Adressen, Gruppen 1–3, Sound-Zuordnung, Sound-Namen, Lautstärken, Motor, UART B/C, WLAN, Gerätename, Funk-Kopplung) und startet neu. Der LED-Pin (IO48/IO38), die Backups und die Sound-Dateien auf der SD-Karte bleiben.
 - Haken „Auch alle Sound-Dateien löschen“ (Web) bzw. Lua „Sounds mitloeschen“: löscht zusätzlich alle `.wav` im Hauptverzeichnis der SD-Karte.
