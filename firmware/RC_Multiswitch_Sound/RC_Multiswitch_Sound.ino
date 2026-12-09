@@ -88,6 +88,7 @@
 #include "src/RC_Common/web_common.h"
 #include "src/RC_Common/config_backup.h"   // v4.06
 #include "src/RC_Common/funk_link.h"       // v1.10: Funk (ESP-NOW)
+#include "src/RC_Common/factory_reset.h"   // v1.20: Werkseinstellung
 #include "sound.h"                          // Soundteil (Sound-Basis v7.21)
 #include "usb_drive.h"                      // v1.04: SD-Karte als USB-Laufwerk
 
@@ -95,8 +96,8 @@
 // "Version", Version (Zahl) als CRSF "Parameter Version Number" und in der
 // Web-UI. Der static_assert verhindert, dass beide auseinanderlaufen
 // (bis v1.14 stand im Lua fest "v1.11").
-#define FW_VERSION "1.19"
-constexpr uint16_t Version = 119; // 1.19 - CRSF Parameter Version Number
+#define FW_VERSION "1.20"
+constexpr uint16_t Version = 120; // 1.20 - CRSF Parameter Version Number
 static_assert(FW_VERSION[0] - '0' == Version / 100 && FW_VERSION[1] == '.' &&
               FW_VERSION[2] - '0' == (Version / 10) % 10 && FW_VERSION[3] - '0' == Version % 10,
               "FW_VERSION und Version passen nicht zusammen");
@@ -442,7 +443,10 @@ static void nvsLoad() {
     }
 }
 
-static void nvsReset() {
+// Werte der Werkseinstellung. v1.20: der Reset selbst loescht den NVS
+// (factory_reset.h); nvsLoad()/soundLoadConfig() liefern dann die
+// Startwerte. Der Pruefstand liest die Werte hier (config.json api_init).
+void nvsReset() {
     RC_System = 0; CRSF_Channel = 4; einkanal_mode = 0; modul_adress = 0;
     g_led_pin = STATUS_LED_PIN_DEFAULT; g_led_rgb = false;
     g_funk = FunkConfig();                // v1.10
@@ -471,6 +475,12 @@ static void nvsReset() {
 
 // Schalt- und Soundteil sofort speichern (Neustart, /api/save, OTA)
 void storageSave() { nvsFlushPending(); soundSaveNow(); }
+
+// v1.20: Werkseinstellung (RC_Common factory_reset.h): Schalt- und Soundteil,
+// der LED-Pin (IO48/IO38) bleibt. Sounds auf der SD nur auf Wunsch.
+static const char* const FACTORY_NS[]   = {"msw", "snd"};
+static const char* const FACTORY_KEEP[] = {"ledpin"};
+static const RcFactoryConfig FACTORY_CFG = {FACTORY_NS, 2, FACTORY_KEEP, 1, "MultiSwitch", true, soundWipeFiles};
 
 // ======== Status-LED ============================================
 // v1.08: Farben und Muster aus RC_Common 1.4.0, gleiches Schema in allen
@@ -504,6 +514,16 @@ static void updateLed() {
     bool dup = g_ledConfigError || funk.dupAddr();
     in.configError = dup || funk.conflict();
     statusLed.update(statusLedMode(in, now), now, dup, webui_isApActive());
+}
+
+static FactoryButton bootBtn;   // v1.20, siehe bootButtonCheck()
+// v1.20: waehrend die BOOT-Taste gehalten wird, zeigt die LED die Phase
+// (blau = WLAN, rot blinkend = weiter halten, rot = jetzt loslassen = Reset)
+static void showLed() {
+    unsigned long now = millis();
+    uint8_t r, g, b;
+    if (factoryButtonLook(bootBtn.phase(now), now, true, r, g, b)) { statusLed.writeRgb(r, g, b); return; }
+    updateLed();
 }
 
 // ======== CRSF-Failsafe =========================================
@@ -766,7 +786,8 @@ static constexpr uint8_t SET_FI           = 38;   // Ordner "Einstellungen"
 static constexpr uint8_t FUNK_FI          = 64;
 static constexpr uint8_t LIPO_FI          = 72;   // v1.17: LiPo Sensor 1/2, Quelle (Ordner UART B/C)
 static constexpr uint8_t MKAN3_FI         = 75;   // v1.18: MKan-Gruppe 3 (Ordner Einstellungen)
-static constexpr uint8_t CRSF_PARAM_COUNT = 77;
+static constexpr uint8_t FACTORY_FI       = 78;   // v1.20: Ordner Werkseinstellung (78-81)
+static constexpr uint8_t CRSF_PARAM_COUNT = 81;
 static LuaItem luaItems[CRSF_PARAM_COUNT + 1];
 static LuaMenu luaMenu(luaItems, CRSF_PARAM_COUNT + 1);
 
@@ -1073,7 +1094,8 @@ static void buildLuaMenu() {
     m.select(F + 6, F, "Rueckkanal (Neustart)", "Aus;An", luaGetFunk, luaSetFunk, 4)->view = luaViewFunkBack;
     m.info(F + 7, F, "Verbindung", "")->view = luaViewFunkInfo;
     // v1.17: LiPo-Sensoren im Ordner UART B/C
-    static_assert(FUNK_FI + 7 + 1 == LIPO_FI && LIPO_FI + 3 == MKAN3_FI && MKAN3_FI + 2 == CRSF_PARAM_COUNT,
+    static_assert(FUNK_FI + 7 + 1 == LIPO_FI && LIPO_FI + 3 == MKAN3_FI && MKAN3_FI + 3 == FACTORY_FI &&
+                  FACTORY_FI + 3 == CRSF_PARAM_COUNT,
                   "Lua-Feldnummern nicht lueckenlos");
     m.select(LIPO_FI,     20, "LiPo Sensor 1", sportPollOptions(), luaGetSportId, luaSetSportId, 0)->view = luaViewSport;
     m.select(LIPO_FI + 1, 20, "LiPo Sensor 2", sportPollOptions(), luaGetSportId, luaSetSportId, 1)->view = luaViewSport;
@@ -1083,6 +1105,8 @@ static void buildLuaMenu() {
     m.u8(MKAN3_FI, SET_FI, "Gruppenadr. 3 (255=aus)", 0, 255, "", luaGetGroupAdr, luaSetGroupAdr, 2);
     m.u8(MKAN3_FI + 1, SET_FI, "SBUS Gruppe3 Kanal (255=aus)", 0, 255, "", luaGetSbusGrpCh, luaSetSbusGrpCh, 2)->view = luaHideSbusOnly;
     m.select(MKAN3_FI + 2, SET_FI, "SBUS Gruppe3 Modus", WM_MODES, luaGetSbusGrpMode, luaSetSbusGrpMode, 2)->view = luaHideSbusOnly;
+    // v1.20: Ordner "Werkseinstellung" (RC_Common factory_reset.h, 4 IDs)
+    factoryLuaAdd(m, FACTORY_FI);
 }
 
 // ======== Webinterface ==========================================
@@ -1113,30 +1137,25 @@ static void wifiFailsafeCheck() {
 }
 
 // ======== BOOT-Taster (NEU v4.01) ===============================
-// Langer Druck (>= 2 s, bis v1.07 3 s) schaltet den WLAN-AP um, wirkt sofort und ohne
-// nvsSave() - wie der Sofort-Schalter in der Web-UI. Der Taster ist ein
-// Strapping-Pin (beim Reset gedrueckt = Download-Modus). Deshalb wird er
-// erst ausgewertet, nachdem er nach dem Booten einmal losgelassen war.
-static constexpr unsigned long BOOT_LONG_PRESS_MS = 2000;   // v1.08: 2 s wie beim Router
+// v1.20 (RC_Common FactoryButton): es zaehlt das Loslassen. Nach 2-5 s
+// schaltet es den WLAN-AP um (sofort, ohne nvsSave() - wie der Sofort-
+// Schalter in der Web-UI), nach 10-15 s setzt es auf Werkseinstellung
+// zurueck (Sounds bleiben), ueber 15 s passiert nichts. Der Taster ist ein
+// Strapping-Pin (beim Reset gedrueckt = Download-Modus), deshalb zaehlt er
+// erst, nachdem er nach dem Booten einmal losgelassen war.
 static void bootButtonCheck() {
-    static bool          armed   = false;
-    static bool          pressed = false;
-    static bool          fired   = false;
-    static unsigned long downMs  = 0;
-
-    bool down = (digitalRead(BOOT_BTN_PIN) == LOW);
-    if (!armed) { if (!down) armed = true; return; }
-    if (!down) { pressed = false; return; }
-    unsigned long now = millis();
-    if (!pressed) { pressed = true; fired = false; downMs = now; return; }
-    if (fired || now - downMs < BOOT_LONG_PRESS_MS) return;
-    fired = true;   // nur einmal je Druck
-    if (webui_isApActive()) {
-        Serial.println("BOOT-Taster: WLAN-AP aus");
-        webui_disableAP();
-    } else {
-        Serial.println("BOOT-Taster: WLAN-AP ein");
-        webui_enableAP();
+    uint8_t ev = bootBtn.update(digitalRead(BOOT_BTN_PIN) == LOW, millis());
+    if (ev == FBTN_EV_WIFI) {
+        if (webui_isApActive()) {
+            Serial.println("BOOT-Taster: WLAN-AP aus");
+            webui_disableAP();
+        } else {
+            Serial.println("BOOT-Taster: WLAN-AP ein");
+            webui_enableAP();
+        }
+    } else if (ev == FBTN_EV_RESET) {
+        Serial.println("BOOT-Taster: Werkseinstellung");
+        rcFactoryRequest(RC_FACTORY_RESET);
     }
 }
 
@@ -1261,6 +1280,7 @@ void setup() {
     Serial.begin(115200);
     nvsLoad();
     soundLoadConfig();   // v1.00: Soundteil (NVS "snd")
+    rcFactoryBegin(FACTORY_CFG);   // v1.20
 
     RC_System_boot = RC_System;
 
@@ -1330,6 +1350,7 @@ void setup() {
 // ======== Loop ==================================================
 void loop() {
 
+    rcFactoryLoop();     // v1.20: Werkseinstellung/Rueckholen, startet danach neu
     nvsProcessPending();
     wifiFailsafeCheck(); // NEU v2.00 - unbedingt am Loop-Anfang, damit auch der SBUS-Failsafe-Fruehausstieg unten ihn nicht ueberspringt
     bootButtonCheck();   // NEU v4.01 - aus demselben Grund am Loop-Anfang
@@ -1410,7 +1431,7 @@ void loop() {
 
             if (sbus_data.failsafe) {
                 BUS_OK = false;
-                updateLed();
+                showLed();
                 webui_handle();
                 return;
             }
@@ -1436,6 +1457,6 @@ void loop() {
     }
 
     Output(Data);
-    updateLed();
+    showLed();
     webui_handle();
 }

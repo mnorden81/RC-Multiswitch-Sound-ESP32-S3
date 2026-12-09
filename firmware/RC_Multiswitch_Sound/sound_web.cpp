@@ -322,6 +322,33 @@ static void handleSdDelete() {
     else    sv->send(500, "application/json", "{\"ok\":false,\"error\":\"sd_delete\"}");
 }
 
+// v1.20: Werkseinstellung mit Haken "Auch alle Sound-Dateien loeschen"
+// (factory_reset.h). Loescht alle .wav im Hauptverzeichnis der SD-Karte,
+// Backups (eigener Ordner) bleiben. Erst Namen sammeln, dann loeschen.
+void soundWipeFiles() {
+    if (!sdMutexTake(3000)) { Serial.println("[Werkseinstellung] SD belegt, Sounds bleiben"); return; }
+    String names[64];
+    int n = 0;
+    File dir = SD.open("/");
+    if (dir && dir.isDirectory()) {
+        File e = dir.openNextFile();
+        while (e && n < 64) {
+            String nm = String(e.name());
+            int slash = nm.lastIndexOf('/');
+            if (slash >= 0) nm = nm.substring(slash + 1);
+            String lo = nm; lo.toLowerCase();
+            if (!e.isDirectory() && lo.endsWith(".wav")) names[n++] = nm;
+            e.close();
+            e = dir.openNextFile();
+        }
+        if (e) e.close();
+        dir.close();
+    }
+    for (int i = 0; i < n; i++) SD.remove("/" + names[i]);
+    sdMutexGive();
+    Serial.printf("[Werkseinstellung] %d Sound-Dateien geloescht\n", n);
+}
+
 // ── Sound-Dateien hochladen/loeschen (WLAN -> SD-Karte) ──────────────────
 // v1.07: die Datei behaelt ihren Namen (die Weboberflaeche ersetzt vorher
 // Umlaute und Leerzeichen), erlaubt sind nur A-Z a-z 0-9 _ - und ".wav".

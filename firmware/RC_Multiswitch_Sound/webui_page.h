@@ -287,7 +287,6 @@ select.miss{border-color:var(--red)}
       <button class="btn btn-s" onclick="xget('/setpwm',0,function(){loadConfig();})">PWM</button>
     </div>
     <button class="btn btn-s" style="margin-top:6px" onclick="xget('/setpin',0,function(){loadConfig();})">PIN</button>
-    <button class="btn btn-r" style="margin-top:6px" onclick="if(confirm('Werkseinstellung laden?'))xget('/reset',0,function(){loadConfig();})">Werkseinstellung</button>
   </div>
   <!-- Loop-/Standgas-/Start-Sound-Dateien verwalten (Upload+Loeschen),
        analog zur Sound-Datei-Verwaltung im Tab "Sounds". -->
@@ -790,7 +789,7 @@ select.miss{border-color:var(--red)}
     </div>
     <div class="card">
       <div class="card-title">Werkseinstellungen</div>
-      <button class="btn btn-danger" onclick="if(confirm('Alles zurücksetzen?'))doReset()">Zurücksetzen</button>
+      <div id="rc-factory"></div>
     </div>
   </div>
 
@@ -1178,6 +1177,12 @@ select.miss{border-color:var(--red)}
 
 
 <script src="/rc_common.js"></script>
+<script>
+// v1.20: Werkseinstellung (RC_Common 1.7.0, factory_reset.h)
+rcFactoryCard(document.getElementById('rc-factory'),{btn:'btn btn-danger',btn2:'btn btn-ghost',
+  items:['Ausgänge: Kanal, Modus, PWM, Namen','Adressen, Gruppen 1-3, RC-System','Sound-Zuordnung, Namen, Lautstärke, Motor','UART B/C, LiPo-Sensoren','WLAN-Name, Passwort, Gerätename','Funk-Kopplung, LED-Farbfolge'],
+  keep:'Sound-Dateien auf der SD-Karte (außer mit Haken unten), LED-Pin, Backups'});
+</script>
 <div id="ota-lock" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);color:#fff;align-items:center;justify-content:center;text-align:center;padding:20px">
   <div style="max-width:420px">
     <div style="font-size:20px;font-weight:bold;margin-bottom:10px">Firmware-Update läuft</div>
@@ -1753,13 +1758,6 @@ async function saveWifi(){
     if(--s<0){clearInterval(t);window.location.href='http://'+ip;}
   },1000);
   alert('WiFi gespeichert. Verbinde in 5s mit '+ip+'…');
-}
-async function doReset(){
-  await api('/api/reset',{method:'POST'});
-  api('/api/restart',{method:'POST'});
-  let s=5;
-  const t=setInterval(()=>{ if(--s<0){clearInterval(t);window.location.reload();} },1000);
-  alert('Zurückgesetzt. Neustart in 5s…');
 }
 
 // ─── WLAN jetzt (NEU v2.00) ────────────────────────────────────────────

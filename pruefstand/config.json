@@ -10,7 +10,7 @@
       "mock_uses": ["mock_multiswitch.js"],
       "version": "Version",
       "lua": {
-        "files": ["src/RC_Common/rc_common.h", "src/RC_Common/uart_roles.h", "src/RC_Common/funk_link.h", "board_config.h", "sound.h", "sound_map.h", "sound_map.cpp", "sound.cpp", "RC_Multiswitch_Sound.ino"],
+        "files": ["src/RC_Common/rc_common.h", "src/RC_Common/uart_roles.h", "src/RC_Common/funk_link.h", "src/RC_Common/factory_reset.h", "src/RC_Common/factory_reset.cpp", "board_config.h", "sound.h", "sound_map.h", "sound_map.cpp", "sound.cpp", "RC_Multiswitch_Sound.ino"],
         "expect_max": "CRSF_PARAM_COUNT"
       },
       "api": {
