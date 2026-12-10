@@ -57,6 +57,9 @@ extern void          nvsReset();
 extern bool          g_wifi_auto;          // NEU v2.00
 extern uint16_t      g_wifi_auto_timeout;  // NEU v2.00
 extern bool          g_wifi_always_on;     // NEU v2.02
+extern uint8_t       g_board;              // v1.22: gewaehlte Platine (NVS "board")
+extern const char*   boardName();          // v1.22: beim Start aktive Platine
+extern void          boardSave();
 
 // ============================================================
 //  Debug
@@ -151,7 +154,7 @@ static const char* resetReasonText() {
 static void handleStatus() {
     String j = "{";
     // Firmware-Version dynamisch aus Version-Konstante (z.B. 140 -> "v1.40")
-    j += "\"version\":\"v" + String(Version / 100) + "." + String(Version % 100 < 10 ? "0" : "") + String(Version % 100) + "\",";
+    j += "\"version\":\"v" + String(Version / 100) + "." + String(Version % 100 < 10 ? "0" : "") + String(Version % 100) + " " + String(boardName()) + "\",";   // v1.22: mit Platine
     j += "\"bus_ok\":" + String(BUS_OK ? "true" : "false") + ",";
     j += "\"rc_system\":" + String(RC_System_boot) + ",";
   j += "\"rc_system_name\":\"" + webJsonEscape(rcName(RC_System_boot)) + "\",";
@@ -290,6 +293,11 @@ static void handleConfig() {
         j += "\"portc_dup\":" + String(g_ports[1].duplicate ? "true" : "false") + ",";
         // v1.00: Kombimodul (wirkt nach Neustart)
         j += "\"led_pin\":" + String(g_led_pin) + ",";
+        // v1.22: Platine (board = gespeicherte Wahl, board_boot = aktiv seit Start)
+        j += "\"board\":" + String(g_board) + ",\"board_boot\":" + String(g_board_boot) + ",";
+        j += "\"board_names\":\"" + String(BOARD_VARIANT_NAMES[0]) + ";" + String(BOARD_VARIANT_NAMES[1]) + "\",";
+        j += "\"has_outputs\":" + String(BOARD_HAS_OUTPUTS ? "true" : "false") + ",";
+        j += "\"led_fixed\":" + String(BOARD_LED_FIXED) + ",";
         // v1.10: Funk (wirkt nach Neustart)
         j += "\"funk_id\":" + String(g_funk.id) + ",\"funk_ch\":" + String(g_funk.ch);
         j += ",\"funk_pwr\":" + String(g_funk.pwr) + ",\"funk_rate\":" + String(g_funk.rateMs);
@@ -399,6 +407,10 @@ static void handleConfig() {
     }
 
     // v1.00: Status-LED-Pin (wirkt nach Neustart). v1.10: "lua_sounds" entfaellt.
+    // v1.22: Platine (wirkt nach Neustart, eigener NVS-Schluessel)
+    if (webJsonInt(body, "board", v) && v >= 0 && v < BOARD_VARIANT_COUNT && v != g_board) {
+      g_board = (uint8_t)v; boardSave();
+    }
     if (webJsonInt(body, "led_pin", v)) {
       int lp = clampLedPin(v);
       if (lp != g_led_pin) { g_led_pin = lp; changed = true; }

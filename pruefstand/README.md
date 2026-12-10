@@ -5,7 +5,7 @@ das Lua-Menü so, wie es am Sender (ELRS-Lua) erscheint. Alles kommt aus dem
 Firmware-Code; nur die Antworten des Moduls sind simuliert. Es geht nichts an
 ein echtes Modul.
 
-Varianten: RC-Multiswitch-Sound: ESP32-S3 Kombi
+Varianten: RC-Multiswitch-Sound: Multiswitch-Sound (DevKitC-1), RC-Sound-SD (S3-Zero)
 
 **Ansehen:** [Prüfstand öffnen](https://raw.githack.com/mnorden81/RC-Multiswitch-Sound-ESP32-S3/main/pruefstand/pruefstand.html)
 (oder die Datei `pruefstand.html` herunterladen und im Browser öffnen).

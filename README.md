@@ -80,6 +80,7 @@ Neu gegenueber den Basis-Firmwares (Entscheidungen 21.-28.10.2026):
 - Funk (ab v1.10, wie Multiswitch v5.04 und CRSF-Router): RC-System „CRSF + Funk senden (Zentrale)“ am Empfänger oder „CRSF aus Funk (Teilnehmer)“, dann bleibt UART A frei. Kennung und Funkkanal bei allen Modulen eines Fahrzeugs gleich einstellen (Reiter RC-System, Karte „Funk“, oder Lua-Ordner „Funk“). Reiter „Funk“ zeigt Verbindung, Verlust und RSSI. Der Access Point läuft dann auf dem Funkkanal.
 - Eigener Name je Sound und je Ausgang (16 Zeichen), Vorgabe "Sound N" bzw. "Ausgang N".
 - Werkseinstellung (ab v1.20, gleich in allen Modulen): Web-UI Karte „Werkseinstellungen“, Lua-Ordner „Werkseinstellung“ oder BOOT-Taste 10–15 s halten und loslassen. Löscht alle Einstellungen, LED-Pin, Backups und Sound-Dateien bleiben (Sounds nur mit Haken „Auch alle Sound-Dateien löschen“). Vorher entsteht eine Rückhol-Kopie, „Letzten Reset rückgängig“ holt sie zurück.
+- Zweite Platine (ab v1.22): Die Firmware läuft auch auf dem [RC-Sound-SD-ESP32-S3](https://github.com/mnorden81/RC-Sound-SD-ESP32-S3) (ESP32-S3-Zero, nur Sound, ohne Ausgänge). Auswahl „Platine“ im Reiter RC-System oder Lua Global, ohne gespeicherte Wahl erkennt das Modul den S3-Zero am 4-MB-Flash. Pins siehe `BOARDS[]` in [board_config.h](firmware/RC_Multiswitch_Sound/board_config.h).
 
 ## Firmware flashen
 
