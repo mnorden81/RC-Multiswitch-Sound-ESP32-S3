@@ -96,8 +96,8 @@
 // "Version", Version (Zahl) als CRSF "Parameter Version Number" und in der
 // Web-UI. Der static_assert verhindert, dass beide auseinanderlaufen
 // (bis v1.14 stand im Lua fest "v1.11").
-#define FW_VERSION "1.21"
-constexpr uint16_t Version = 121; // 1.21 - CRSF Parameter Version Number
+#define FW_VERSION "1.22"
+constexpr uint16_t Version = 122; // 1.22 - CRSF Parameter Version Number
 static_assert(FW_VERSION[0] - '0' == Version / 100 && FW_VERSION[1] == '.' &&
               FW_VERSION[2] - '0' == (Version / 10) % 10 && FW_VERSION[3] - '0' == Version % 10,
               "FW_VERSION und Version passen nicht zusammen");
@@ -160,6 +160,31 @@ bool          blinkOn[8]          = {};
 // ======== RC-Bus ================================================
 int  RC_System_boot = 0;
 
+// ======== Platine (v1.22) ========================================
+// g_board = gespeicherte Wahl (NVS "board"), g_board_boot = beim Start aktiv.
+// Pins siehe BOARDS[] in board_config.h. Eine neue Wahl wirkt nach Neustart.
+uint8_t g_board      = 0;
+uint8_t g_board_boot = 0;
+const char* boardName() { return BOARD_NAME; }
+static uint8_t boardClamp(int v) { return (v >= 0 && v < BOARD_VARIANT_COUNT) ? (uint8_t)v : 0; }
+// Ohne gespeicherte Wahl: S3-Zero (4 MB Flash) = RC-Sound-SD, sonst Multiswitch-Sound
+static uint8_t boardAutoDetect() { return ESP.getFlashChipSize() <= 4u * 1024u * 1024u ? 1 : 0; }
+static void boardLoad() {
+    Preferences p;
+    p.begin("msw", true);
+    bool has = p.isKey("board");
+    g_board = has ? boardClamp(p.getUChar("board", 0)) : boardAutoDetect();
+    p.end();
+    g_board_boot = g_board;
+    Serial.printf("Platine: %s (%s)\n", BOARD_VARIANT_NAMES[g_board_boot], has ? "gespeichert" : "erkannt am Flash");
+}
+void boardSave() {
+    Preferences p;
+    p.begin("msw", false);
+    p.putUChar("board", g_board);
+    p.end();
+}
+
 // ======== Funk (v1.10, wie RC-Multiswitch v5.04) ================
 // RC_System 5: Zentrale, CRSF vom Kabel geht zusaetzlich in den Funk
 // (Router-Port D). RC_System 6: Teilnehmer, CRSF kommt nur aus dem Funk.
@@ -168,7 +193,7 @@ FunkConfig g_funk;   // NVS fkid/fkch/fkpwr/fkrate/fkback
 void applyModulAddress();
 static inline bool rcIsCrsf(int rc) { return rc >= 4 && rc <= 6; }
 
-bfs::SbusRx   sbus_rx(&UART_A_SERIAL, UART_A_RX, UART_A_TX, true); // v4.00: SBUS auf UART A (wie CRSF)
+bfs::SbusRx*  sbus_rx = nullptr;   // v4.00: SBUS auf UART A (wie CRSF); v1.22: Pins je Platine, angelegt in setup()
 bfs::SbusData sbus_data;
 
 CRSF crsf;
@@ -400,7 +425,7 @@ static void nvsLoad() {
     CRSF_Channel  = p.getInt("crsf_ch", 4);
     einkanal_mode = p.getInt("ek_mode", 0);
     g_led_pin     = clampLedPin(p.getInt("ledpin", STATUS_LED_PIN_DEFAULT));
-    g_led_rgb     = p.getBool("ledrgb", false);   // v1.08
+    g_led_rgb     = p.getBool("ledrgb", BRD.ledRgb);   // v1.08; v1.22: Vorgabe je Platine
     funkConfigLoad(p, g_funk);            // v1.10
     for (int g = 0; g < MULTISW_NUM_GROUPS; g++) {
         char key[8];
@@ -448,7 +473,7 @@ static void nvsLoad() {
 // Startwerte. Der Pruefstand liest die Werte hier (config.json api_init).
 void nvsReset() {
     RC_System = 0; CRSF_Channel = 4; einkanal_mode = 0; modul_adress = 0;
-    g_led_pin = STATUS_LED_PIN_DEFAULT; g_led_rgb = false;
+    g_led_pin = STATUS_LED_PIN_DEFAULT; g_led_rgb = BRD.ledRgb;   // v1.22: Farbfolge je Platine
     g_funk = FunkConfig();                // v1.10
     for (int g = 0; g < MULTISW_NUM_GROUPS; g++) {
         EK_Gruppen_Adresse[g] = 255; SBUS_Gruppen_Channel[g] = 999; SBUS_Gruppen_Mode[g] = 0;
@@ -463,7 +488,7 @@ void nvsReset() {
     strncpy(g_wifi_ssid,   "MultiSwitch", sizeof(g_wifi_ssid)-1);
     strncpy(g_wifi_pass,   "123456789",   sizeof(g_wifi_pass)-1);
     strncpy(g_wifi_ip,     "192.168.1.1", sizeof(g_wifi_ip)-1);
-    strncpy(g_device_name, "MS-Sound S3", sizeof(g_device_name)-1);
+    strncpy(g_device_name, BOARD_HAS_OUTPUTS ? "MS-Sound S3" : "Sound-SD S3", sizeof(g_device_name)-1);   // v1.22
     g_wifi_auto = true; g_wifi_auto_timeout = 60;    // NEU v2.00, Default AN seit v2.01
     g_wifi_always_on = true;                         // NEU v2.02
     for (int i = 0; i < 2; i++) { g_port_role[i] = UROLE_CRSF; g_port_baud[i] = uartRoleDefaultBaud(UROLE_CRSF); }  // v4.05
@@ -479,8 +504,8 @@ void storageSave() { nvsFlushPending(); soundSaveNow(); }
 // v1.20: Werkseinstellung (RC_Common factory_reset.h): Schalt- und Soundteil,
 // der LED-Pin (IO48/IO38) bleibt. Sounds auf der SD nur auf Wunsch.
 static const char* const FACTORY_NS[]   = {"msw", "snd"};
-static const char* const FACTORY_KEEP[] = {"ledpin"};
-static const RcFactoryConfig FACTORY_CFG = {FACTORY_NS, 2, FACTORY_KEEP, 1, "MultiSwitch", true, soundWipeFiles};
+static const char* const FACTORY_KEEP[] = {"ledpin", "board"};   // v1.22: Platine bleibt
+static const RcFactoryConfig FACTORY_CFG = {FACTORY_NS, 2, FACTORY_KEEP, 2, "MultiSwitch", true, soundWipeFiles};
 
 // ======== Status-LED ============================================
 // v1.08: Farben und Muster aus RC_Common 1.4.0, gleiches Schema in allen
@@ -787,7 +812,8 @@ static constexpr uint8_t FUNK_FI          = 64;
 static constexpr uint8_t LIPO_FI          = 72;   // v1.17: LiPo Sensor 1/2, Quelle (Ordner UART B/C)
 static constexpr uint8_t MKAN3_FI         = 75;   // v1.18: MKan-Gruppe 3 (Ordner Einstellungen)
 static constexpr uint8_t FACTORY_FI       = 78;   // v1.20: Ordner Werkseinstellung (78-81)
-static constexpr uint8_t CRSF_PARAM_COUNT = 81;
+static constexpr uint8_t BOARD_FI         = 82;   // v1.22: Platine (Ordner Global)
+static constexpr uint8_t CRSF_PARAM_COUNT = 82;
 static LuaItem luaItems[CRSF_PARAM_COUNT + 1];
 static LuaMenu luaMenu(luaItems, CRSF_PARAM_COUNT + 1);
 
@@ -847,6 +873,12 @@ static void luaViewFunkInfo(uint8_t, LuaView& v, char* buf) {
 }
 static uint8_t luaGetLedRgb(uint8_t)            { return g_led_rgb ? 0 : 1; }   // v1.08
 static void    luaSetLedRgb(uint8_t, uint8_t v) { g_led_rgb = (v == 0); nvsSave(); }
+
+// v1.22: Platine (wirkt nach Neustart), Ordner Ausgaenge nur mit Ausgaengen
+static uint8_t luaGetBoard(uint8_t)            { return g_board; }
+static void    luaSetBoard(uint8_t, uint8_t v) { g_board = boardClamp(v); boardSave(); }
+static void luaHideNoOutputs(uint8_t, LuaView& v, char*) { if (!BOARD_HAS_OUTPUTS) v.hidden = true; }
+static char luaVersionText[32];
 
 static void luaShowGlobalFolder(uint8_t, LuaView& v, char* buf) {
     snprintf(buf, LUA_VIEW_BUF, "Global (Adr %d)", modul_adress);
@@ -1026,13 +1058,14 @@ static void buildLuaMenu() {
     LuaMenu& m = luaMenu;
     m.clear();
     m.folder(0, 0, "");
-    m.info(1, 0, "Version", "v" FW_VERSION " " BOARD_NAME);
+    snprintf(luaVersionText, sizeof(luaVersionText), "v" FW_VERSION " %s", boardName());   // v1.22: Platine zur Laufzeit
+    m.info(1, 0, "Version", luaVersionText);
     m.folder(2, 0, "Global")->view = luaShowGlobalFolder;
     m.u8(3, 2, "Switch Addr", 0, 20, "", luaGetAddr, luaSetAddr);
     m.u8(4, 2, "SBUS EK Kanal", 0, 15, "", luaGetCrsfCh, luaSetCrsfCh)->view = luaHideSbusOnly;
     // v1.11: ein Ordner "Ausgaenge" mit Auswahl "Ausgang Nr"
     const uint8_t A = OUTS_FI;
-    m.folder(A, 0, "Ausgaenge");
+    m.folder(A, 0, "Ausgaenge")->view = luaHideNoOutputs;   // v1.22: nicht beim RC-Sound-SD
     m.select(A + 1, A, "Ausgang Nr", "1;2;3;4;5;6;7;8", luaGetOutNr, luaSetOutNr);
     m.select(A + 2, A, "Name", "-", luaGetZero, nullptr)->view = luaShowOutName;
     m.select(A + 3, A, "Ausgang-Quelle", "Einzelkanal;Kanal_L;Kanal_H;MKan1;MKan2;MKan3", luaGetSelQuelle, luaSetSelQuelle);
@@ -1095,7 +1128,7 @@ static void buildLuaMenu() {
     m.info(F + 7, F, "Verbindung", "")->view = luaViewFunkInfo;
     // v1.17: LiPo-Sensoren im Ordner UART B/C
     static_assert(FUNK_FI + 7 + 1 == LIPO_FI && LIPO_FI + 3 == MKAN3_FI && MKAN3_FI + 3 == FACTORY_FI &&
-                  FACTORY_FI + 3 == CRSF_PARAM_COUNT,
+                  FACTORY_FI + 3 + 1 == BOARD_FI && BOARD_FI == CRSF_PARAM_COUNT,
                   "Lua-Feldnummern nicht lueckenlos");
     m.select(LIPO_FI,     20, "LiPo Sensor 1", sportPollOptions(), luaGetSportId, luaSetSportId, 0)->view = luaViewSport;
     m.select(LIPO_FI + 1, 20, "LiPo Sensor 2", sportPollOptions(), luaGetSportId, luaSetSportId, 1)->view = luaViewSport;
@@ -1107,6 +1140,8 @@ static void buildLuaMenu() {
     m.select(MKAN3_FI + 2, SET_FI, "SBUS Gruppe3 Modus", WM_MODES, luaGetSbusGrpMode, luaSetSbusGrpMode, 2)->view = luaHideSbusOnly;
     // v1.20: Ordner "Werkseinstellung" (RC_Common factory_reset.h, 4 IDs)
     factoryLuaAdd(m, FACTORY_FI);
+    // v1.22: Platine, eigene ID hinten, angezeigt im Ordner "Global"
+    m.select(BOARD_FI, 2, "Platine (Neustart)", "Multiswitch-Sound;RC-Sound-SD", luaGetBoard, luaSetBoard);
 }
 
 // ======== Webinterface ==========================================
@@ -1200,6 +1235,7 @@ static bool evalSlotActive(int k, int pv, uint16_t d) {
 // Ausgaenge ohne LEDC-Kanal (C3: Ausgang 7/8, OutPwm[x]==false) schalten
 // digital: an ab 50 % Duty.
 static void outWrite(int x, uint8_t duty) {
+    if (!BOARD_HAS_OUTPUTS) return;   // v1.22: RC-Sound-SD hat keine Ausgaenge
     if (OutPwm[x]) ledcWrite(OutPin[x], duty);
     else           digitalWrite(OutPin[x], duty >= 128 ? HIGH : LOW);
 }
@@ -1278,6 +1314,10 @@ static void Output(uint16_t d) {
 // ======== Setup =================================================
 void setup() {
     Serial.begin(115200);
+    boardLoad();            // v1.22: Platine zuerst, alle Pins haengen davon ab
+    soundApplyBoardPins();  // v1.22: I2S-Pins vor der Status-LED (S3-Zero: LED an IO21)
+    g_led_rgb = BRD.ledRgb; // v1.22: Vorgaben je Platine, nvsLoad() ueberschreibt gespeicherte Werte
+    if (!BOARD_HAS_OUTPUTS) strncpy(g_device_name, "Sound-SD S3", sizeof(g_device_name) - 1);
     nvsLoad();
     soundLoadConfig();   // v1.00: Soundteil (NVS "snd")
     rcFactoryBegin(FACTORY_CFG);   // v1.20
@@ -1303,7 +1343,8 @@ void setup() {
                       BOARD_NAME, UART_A_RX, UART_A_TX,
                       crsfAddrFromWM(), (uint8_t)constrain(modul_adress,0,15)*2);
     } else {
-        sbus_rx.Begin();   // v4.00: ebenfalls UART A
+        sbus_rx = new bfs::SbusRx(&UART_A_SERIAL, UART_A_RX, UART_A_TX, true);   // v1.22: Pins der Platine
+        sbus_rx->Begin();   // v4.00: ebenfalls UART A
         Serial.printf("SBUS gestartet (Board %s, RX=%d, RC-System=%d)\n",
                       BOARD_NAME, UART_A_RX, RC_System_boot);
     }
@@ -1322,7 +1363,7 @@ void setup() {
     buildLuaMenu();
     Serial.printf("RC_Common %s, Lua-Menue %u Felder\n", RC_COMMON_VERSION, (unsigned)luaMenu.size());
 
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 8 && BOARD_HAS_OUTPUTS; i++) {   // v1.22: nur Multiswitch-Sound
         if (OutPwm[i]) {
             ledcAttach(OutPin[i], PWM_FREQ, PWM_RESOLUTION);
             ledcWrite(OutPin[i], 0);
@@ -1332,7 +1373,7 @@ void setup() {
         }
     }
 
-    statusLed.begin(g_led_pin, true, STATUS_LED_BRIGHTNESS);   // v1.00: IO48 oder IO38
+    statusLed.begin(BOARD_LED_FIXED >= 0 ? BOARD_LED_FIXED : g_led_pin, true, STATUS_LED_BRIGHTNESS);   // v1.00: IO48 oder IO38, v1.22: S3-Zero IO21
     pinMode(BOOT_BTN_PIN, INPUT_PULLUP);   // v4.01: BOOT-Taster fuer den WLAN-AP
 
     // v1.00: Reihenfolge wie Sound-Basis: SD-Karte und Motor-Dateien vor dem
@@ -1425,8 +1466,8 @@ void loop() {
         Data = einkanal_Data;
 
     } else {
-        if (sbus_rx.Read()) {
-            sbus_data = sbus_rx.data();
+        if (sbus_rx && sbus_rx->Read()) {
+            sbus_data = sbus_rx->data();
             lastSbusFrameMs = millis();   // v4.00: fuer die Status-LED
 
             if (sbus_data.failsafe) {

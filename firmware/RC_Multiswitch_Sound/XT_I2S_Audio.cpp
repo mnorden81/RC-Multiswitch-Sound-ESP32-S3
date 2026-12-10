@@ -12,6 +12,7 @@
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "freertos/queue.h"
+#include "driver/gpio.h"
 #include "SD.h"
 
 WavHeader_Struct WavHeader; // Used as a place to store the header data from the wav data
@@ -847,6 +848,19 @@ XT_I2S_Class::XT_I2S_Class(uint8_t LRCLKPin, uint8_t BCLKPin, uint8_t I2SOutPin,
             &i2sProducerTaskHandle,
             1);
     }
+}
+
+void XT_I2S_Class::SetPins(uint8_t LRCLKPin, uint8_t BCLKPin, uint8_t I2SOutPin)
+{
+    if (pin_config.bck_io_num == BCLKPin && pin_config.ws_io_num == LRCLKPin && pin_config.data_out_num == I2SOutPin) return;
+    // alte Pins freigeben (wieder normale Eingaenge), dann neue setzen
+    gpio_reset_pin((gpio_num_t)pin_config.bck_io_num);
+    gpio_reset_pin((gpio_num_t)pin_config.ws_io_num);
+    gpio_reset_pin((gpio_num_t)pin_config.data_out_num);
+    pin_config.bck_io_num = BCLKPin;
+    pin_config.ws_io_num = LRCLKPin;
+    pin_config.data_out_num = I2SOutPin;
+    i2s_set_pin(PortNum, &pin_config);
 }
 
 XT_I2S_Class::~XT_I2S_Class()

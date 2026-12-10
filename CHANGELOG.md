@@ -2,6 +2,15 @@
 
 Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben. v1.14 ist auf der Platine getestet (01.12.2026). Seit v1.17 entsteht das Release für den Web-Flasher automatisch, sobald eine neue Version oben in dieser Datei auf main landet (wie bei den anderen Modulen).
 
+## v1.22
+- **Neu: dieselbe Firmware läuft auch auf der Platine RC-Sound-SD-ESP32-S3** (ESP32-S3-Zero, microSD, PCM5102A, TPA3118, nur Sound ohne Ausgänge).
+- Neue Einstellung „Platine“: Web-UI Reiter RC-System, Karte „Platine“, oder Lua Global > „Platine (Neustart)“ (Feld 82). Wirkt nach einem Neustart und bleibt bei der Werkseinstellung erhalten.
+- Ohne gespeicherte Wahl erkennt das Modul die Platine am Flash: ESP32-S3-Zero (4 MB) = RC-Sound-SD, DevKitC-1 (8/16 MB) = Multiswitch-Sound. Bestehende Module bleiben dadurch beim Multiswitch-Sound.
+- RC-Sound-SD: UART A RX 44 / TX 43, UART B RX 7 / TX 8, UART C RX 5 / TX 6, I2S BCLK 3 / LRCK 4 / DOUT 2, microSD wie bisher (CS 10, MOSI 11, SCK 12, MISO 13), Status-LED WS2812 an IO21 (Farbfolge RGB). Gerätename „Sound-SD S3“.
+- RC-Sound-SD hat keine Ausgänge: Reiter „Ausgänge“, Ausgangs-Kacheln und Lua-Ordner „Ausgaenge“ sind ausgeblendet, die Ausgangs-Pins werden nicht angesteuert. Schalt-Adresse, Kanäle und MKan-Gruppen bleiben, weil sie die Sounds auslösen.
+- Version zeigt die Platine („v1.22 S3 Kombi“ bzw. „v1.22 Sound-SD“). Prüfstand mit zweiter Variante „RC-Sound-SD (S3-Zero)“.
+- Noch nicht auf Hardware getestet.
+
 ## v1.21
 - **Absturz-Schleife beim Abspielen behoben (Vorbeugung).** Auf der Platine startete das Modul alle paar Sekunden neu (Watchdog, „Guru Meditation“), dadurch brach auch das WLAN ab. Im Absturzlog stand ein Stack-Überlauf im Sound-Mischer.
 - Die drei Sound-Tasks (Mischer, I2S-Ausgabe, SD-Leser) haben jetzt 8 KB statt 4 KB Stack. Der 512-Byte-Mischpuffer liegt fest im RAM statt auf dem Stack.

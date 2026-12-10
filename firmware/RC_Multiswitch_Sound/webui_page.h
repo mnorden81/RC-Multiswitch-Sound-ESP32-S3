@@ -181,7 +181,7 @@ select.miss{border-color:var(--red)}
 </header>
 <nav id="nav">
   <div class="tab active" onclick="showTab('overview')">Übersicht</div>
-  <div class="tab" onclick="showTab('outputs')">Ausgänge</div>
+  <div class="tab" id="tab-btn-outputs" onclick="showTab('outputs')">Ausgänge</div>
   <div class="tab" onclick="showTab('motor')">Motor</div>
   <div class="tab" onclick="showTab('sounds')">Sounds</div>
   <div class="tab" onclick="showTab('store')">Speicher</div>
@@ -195,7 +195,7 @@ select.miss{border-color:var(--red)}
   <!-- Übersicht -->
   <div id="tab-overview">
     <div class="grid" id="tile-grid"></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+    <div id="ov-release" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
       <button class="btn btn-ghost btn-sm" onclick="releaseAll()">🔓 Alle freigeben</button>
     </div>
     <div class="card" id="card-funk-ov" style="display:none;cursor:pointer" onclick="showTab('funk')">
@@ -1166,9 +1166,11 @@ select.miss{border-color:var(--red)}
 </div></div>
 
   <div class="card" id="c-kombi">
-    <div class="card-title">Kombimodul <span style="color:var(--orange,#e3932a);font-size:10px;border:1px solid currentColor;border-radius:4px;padding:0 4px">NEU</span></div>
-    <div class="row"><label>Status-LED</label><select id="k-led"><option value="48">IO48 (DevKitC-1 v1.0)</option><option value="38">IO38 (DevKitC-1 v1.1)</option></select></div>
-    <div style="font-size:12px;color:var(--sub);margin:4px 0 8px">Bleibt die Status-LED dunkel, auf IO38 umstellen. Wirkt nach einem Neustart.</div>
+    <div class="card-title">Platine <span style="color:var(--orange,#e3932a);font-size:10px;border:1px solid currentColor;border-radius:4px;padding:0 4px">NEU</span></div>
+    <div class="row"><label>Platine</label><select id="k-board"><option value="0">Multiswitch-Sound (DevKitC-1)</option><option value="1">RC-Sound-SD (S3-Zero)</option></select></div>
+    <div id="k-board-help" style="font-size:12px;color:var(--sub);margin:4px 0 8px">Multiswitch-Sound: 8 Ausgänge. RC-Sound-SD: nur Sound, ohne Ausgänge. Wirkt nach einem Neustart.</div>
+    <div class="row" id="k-led-row"><label>Status-LED</label><select id="k-led"><option value="48">IO48 (DevKitC-1 v1.0)</option><option value="38">IO38 (DevKitC-1 v1.1)</option></select></div>
+    <div id="k-led-help" style="font-size:12px;color:var(--sub);margin:4px 0 8px">Bleibt die Status-LED dunkel, auf IO38 umstellen. Wirkt nach einem Neustart.</div>
     <button class="btn btn-primary" onclick="saveKombi()">Speichern</button>
   </div>
 <span id="sb-hv" hidden></span>
@@ -3039,10 +3041,20 @@ loadSoundFileStatus(); // Datei-Status initial laden (Tab "Motor" ist beim Start
     var cb=card('#tab-wifi','Konfiguration sichern');var w=wrap(sbBk);if(cb)cb.parentNode.insertBefore(w,cb.nextSibling);else document.getElementById('tab-wifi').appendChild(w);}
   // Sound-Diagnose in den Reiter Debug
   ['BUS Kan','WAV Dateien','S.Port Diagnose'].forEach(function(t){var c=card('#stab-debug',t);if(c)document.getElementById('tab-debug').appendChild(wrap(c));});
+  // v1.22: Platine; RC-Sound-SD ohne Ausgaenge und mit fester LED (IO21)
   window.loadKombi=function(){fetch('/api/config').then(function(r){return r.json();}).then(function(c){
-    document.getElementById('k-led').value=String(c.led_pin||48);});};
-  window.saveKombi=function(){fetch('/api/config',{method:'POST',body:JSON.stringify({led_pin:+document.getElementById('k-led').value})})
-    .then(function(){toast('Gespeichert, wirkt nach Neustart');});};
+    var $=function(i){return document.getElementById(i);};
+    $('k-led').value=String(c.led_pin||48);
+    $('k-board').value=String(c.board||0);
+    var fixed=(c.led_fixed!==undefined&&c.led_fixed>=0);
+    $('k-led-row').style.display=fixed?'none':'';
+    $('k-led-help').textContent=fixed?('Status-LED fest an IO'+c.led_fixed+' (S3-Zero).'):'Bleibt die Status-LED dunkel, auf IO38 umstellen. Wirkt nach einem Neustart.';
+    var outs=(c.has_outputs!==false);
+    ['tab-btn-outputs','tile-grid','ov-release'].forEach(function(i){var e=$(i);if(e)e.style.display=outs?'':'none';});
+    if(c.board!==c.board_boot) $('k-board-help').textContent='Neue Platine gespeichert: bitte neu starten.';});};
+  window.saveKombi=function(){var b=+document.getElementById('k-board').value;
+    fetch('/api/config',{method:'POST',body:JSON.stringify({board:b,led_pin:+document.getElementById('k-led').value})})
+    .then(function(){toast('Gespeichert, wirkt nach Neustart');loadKombi();});};
   loadKombi();
 })();
 </script>

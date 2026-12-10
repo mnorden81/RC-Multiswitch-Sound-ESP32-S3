@@ -5,12 +5,29 @@
       "id": "mss",
       "name": "RC-Multiswitch-Sound",
       "dir": "firmware/RC_Multiswitch_Sound",
-      "page": {"file": "webui_page.h", "var": "WEBUI_HTML"},
+      "page": {
+        "file": "webui_page.h",
+        "var": "WEBUI_HTML"
+      },
       "mock": "mock_ms_sound.js",
-      "mock_uses": ["mock_multiswitch.js"],
+      "mock_uses": [
+        "mock_multiswitch.js"
+      ],
       "version": "Version",
       "lua": {
-        "files": ["src/RC_Common/rc_common.h", "src/RC_Common/uart_roles.h", "src/RC_Common/funk_link.h", "src/RC_Common/factory_reset.h", "src/RC_Common/factory_reset.cpp", "board_config.h", "sound.h", "sound_map.h", "sound_map.cpp", "sound.cpp", "RC_Multiswitch_Sound.ino"],
+        "files": [
+          "src/RC_Common/rc_common.h",
+          "src/RC_Common/uart_roles.h",
+          "src/RC_Common/funk_link.h",
+          "src/RC_Common/factory_reset.h",
+          "src/RC_Common/factory_reset.cpp",
+          "board_config.h",
+          "sound.h",
+          "sound_map.h",
+          "sound_map.cpp",
+          "sound.cpp",
+          "RC_Multiswitch_Sound.ino"
+        ],
         "expect_max": "CRSF_PARAM_COUNT"
       },
       "api": {
@@ -20,11 +37,63 @@
         "GET /api/debug": "handleDebug",
         "GET /api/soundfiles": "handleSoundFiles"
       },
-      "api_files": ["src/RC_Common/*.h", "*.h", "*.cpp", "*.ino", "!XT_I2S*", "!usb_drive*"],
-      "api_init": ["nvsReset", "soundResetConfig"],
-      "export": ["BOARD_NAME", "UART_A_RX", "UART_A_TX", "OutPin?", "Ausgang_Name", "Ausgang_Kanal"],
+      "api_files": [
+        "src/RC_Common/*.h",
+        "*.h",
+        "*.cpp",
+        "*.ino",
+        "!XT_I2S*",
+        "!usb_drive*"
+      ],
+      "api_init": [
+        "nvsReset",
+        "soundResetConfig"
+      ],
+      "export": [
+        "BOARD_NAME",
+        "UART_A_RX",
+        "UART_A_TX",
+        "OutPin?",
+        "Ausgang_Name",
+        "Ausgang_Kanal",
+        "BOARD_VARIANT_NAMES?"
+      ],
       "variants": [
-        {"id": "s3", "name": "ESP32-S3 Kombi", "defines": {"CONFIG_IDF_TARGET_ESP32S3": "1"}}
+        {
+          "id": "s3",
+          "name": "Multiswitch-Sound (DevKitC-1)",
+          "defines": {
+            "CONFIG_IDF_TARGET_ESP32S3": "1"
+          },
+          "overrides": {
+            "g_board_boot": 0,
+            "boardName()": "S3 Kombi",
+            "BOARD_NAME": "S3 Kombi",
+            "UART_A_RX": 18,
+            "UART_A_TX": 17,
+            "BOARD_HAS_OUTPUTS": 1,
+            "g_board": 0,
+            "BOARD_LED_FIXED": -1
+          }
+        },
+        {
+          "id": "sd",
+          "name": "RC-Sound-SD (S3-Zero)",
+          "defines": {
+            "CONFIG_IDF_TARGET_ESP32S3": "1"
+          },
+          "overrides": {
+            "g_board_boot": 1,
+            "boardName()": "Sound-SD",
+            "BOARD_NAME": "Sound-SD",
+            "UART_A_RX": 44,
+            "UART_A_TX": 43,
+            "BOARD_HAS_OUTPUTS": 0,
+            "g_board": 1,
+            "BOARD_LED_FIXED": 21
+          },
+          "hint": "Platine wählt man im Modul (Karte „Platine“ im Reiter RC-System oder Lua Global)."
+        }
       ]
     }
   ]

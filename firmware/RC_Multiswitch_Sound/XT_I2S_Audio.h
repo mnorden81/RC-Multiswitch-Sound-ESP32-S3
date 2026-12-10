@@ -285,6 +285,9 @@ private:
 public:
 	XT_I2S_Class(uint8_t LRCLKPin, uint8_t BCLKPin, uint8_t I2SOutPin, i2s_port_t PortNum);
 	~XT_I2S_Class();
+	// v1.22 (RC-Multiswitch-Sound): Pins nach dem Start umstellen, die Platine
+	// steht erst nach dem Lesen des NVS fest (globaler Konstruktor laeuft vorher)
+	void SetPins(uint8_t LRCLKPin, uint8_t BCLKPin, uint8_t I2SOutPin);
 	void FillBuffer();						// Fills the buffer
 	uint32_t MixSamples();					// Goes through all sounds and mixes together, returns the mixed byte
 	int16_t Volume = DEFAULT_MASTER_VOLUME; // Default master volume

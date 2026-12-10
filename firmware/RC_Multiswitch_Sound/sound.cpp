@@ -170,6 +170,8 @@ uint16_t soundEinkanalData() { return snd_einkanal_Data; }
 
 // ======== I2S Audio ==================================================
 // PCM5102A an BCLK/LRCK/DOUT laut board_config.h (Klassenreihenfolge LRCK, BCLK, DOUT)
+// v1.22: Konstruktor laeuft vor setup() mit den Pins der Platine 0, die
+// richtigen Pins setzt soundSetupEarly() (I2SAudio.SetPins)
 XT_I2S_Class I2SAudio(I2S_LRC, I2S_BCLK, I2S_DOUT, I2S_NUM_0);
 
 XT_Wav_Class Sound_loop ("/loop.wav");
@@ -215,6 +217,13 @@ static void AllocateSoundBuffers() {
     Sound_shut.AllocateBuffers();
     Sound_start.AllocateBuffers();
     for (int i = 1; i < SND_NUM_SLOTS; i++) if (Sounds[i]) Sounds[i]->AllocateBuffers();
+}
+
+// v1.22: I2S-Pins der gewaehlten Platine setzen. Ganz am Anfang von setup()
+// aufrufen (vor der Status-LED: auf dem S3-Zero liegt die LED an IO21, das
+// beim Multiswitch-Sound LRCK ist).
+void soundApplyBoardPins() {
+    I2SAudio.SetPins(I2S_LRC, I2S_BCLK, I2S_DOUT);
 }
 
 void soundSetupEarly() {

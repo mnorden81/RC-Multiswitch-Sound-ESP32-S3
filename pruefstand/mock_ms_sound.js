@@ -5,7 +5,8 @@
 // handleSoundFiles() trocken aus; Felder, die die Schalt-Simulation nicht
 // kennt, kommen aus diesen Beispielantworten.
 PST.register('mock_ms_sound', function (variant, ctx) {
-  var sw = PST.mocks.mock_multiswitch(variant, ctx);
+  // v1.22: Schaltteil immer als S3 (Varianten s3 = Multiswitch-Sound, sd = RC-Sound-SD)
+  var sw = PST.mocks.mock_multiswitch('s3', ctx);
   var M = PST.autoMock(ctx, {});
   var C = M.get('/api/sconfig'), St = C.settings;
   C.version = ctx.variant.version;
@@ -82,7 +83,13 @@ PST.register('mock_ms_sound', function (variant, ctx) {
     var h = routes[m + ' ' + path] || routes[path];
     if (h) return h(q, b, m);
     var r = sw.handle(m, path, q, b);
-    if (r && m === 'GET' && (path === '/api/config' || path === '/api/status')) return overSample(path, r);
+    if (r && m === 'GET' && (path === '/api/config' || path === '/api/status')) {
+      r = overSample(path, r);
+      // v1.22: Version mit Platine wie im Code ("v1.22 S3 Kombi" / "v1.22 Sound-SD")
+      var smp = M.get(path);
+      if (path === '/api/status' && smp && smp.version) { var o = JSON.parse(r.text); o.version = smp.version; r = PST.json(o); }
+      return r;
+    }
     if (r) return r;
     return M.handle(m, path, q, b);
   }
@@ -114,12 +121,23 @@ PST.register('mock_ms_sound', function (variant, ctx) {
       luaShowSndName: function (it, v) { var s = C.sounds[lua.get.luaGetSndNr()]; v.text = (s && s.name || '').slice(0, 20); v.max = 0; v.value = 0; },
       luaShowSettingsFolder: function (it, v) { v.name = 'Einstellungen (' + RC_NAMES[Math.min(swCfg().rc_system, 6)] + ')'; },
       luaShowRcSystem: function (it, v) { v.text = RC_NAMES[Math.min(swCfg().rc_system, 6)] + ' (Web aendern)'; },
-      luaShowDeviceName: function (it, v) { v.text = swCfg().dnam + ' (Web aendern)'; }
+      luaShowDeviceName: function (it, v) { v.text = swCfg().dnam + ' (Web aendern)'; },
+      // v1.22: RC-Sound-SD ohne Ausgaenge
+      luaHideNoOutputs: function (it, v) { if (M.get('/api/config').has_outputs === false) v.hidden = true; }
     }
   });
   return {
     handle: handle, get: lua.get, set: lua.set, views: lua.views,
     deviceName: sw.deviceName, reboot: sw.reboot,
-    hw: function () { return sw.hw().concat([['Sound-Speicher', 'SD-Karte'], ['Sounds', C.sounds.length + ' + Motor']]); }
+    hw: function () {
+      // v1.22: Platine aus der Beispielantwort des Codes (board_boot, has_outputs, led_fixed)
+      var k = M.get('/api/config') || {}, names = String(k.board_names || '').split(';');
+      return sw.hw().map(function (r) {
+        if (r[0] === 'Platine') return ['Platine', names[k.board_boot] || r[1]];
+        if (r[0] === 'Ausgänge' && k.has_outputs === false) return ['Ausgänge', 'keine'];
+        if (r[0] === 'Status-LED' && k.led_fixed >= 0) return ['Status-LED', 'WS2812 IO' + k.led_fixed];
+        return r;
+      }).concat([['Sound-Speicher', 'SD-Karte'], ['Sounds', C.sounds.length + ' + Motor']]);
+    }
   };
 });
