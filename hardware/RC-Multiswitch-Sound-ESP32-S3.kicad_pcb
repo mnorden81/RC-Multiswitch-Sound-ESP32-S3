@@ -2635,13 +2635,13 @@
 		(descr "JST PH series connector, S4B-PH-K (http://www.jst-mfg.com/product/pdf/eng/ePH.pdf), generated with kicad-footprint-generator")
 		(tags "connector JST PH horizontal")
 		(property "Reference" "J5"
-			(at 3 -2.55 0)
+			(at 3 3.6 0)
 			(layer "F.SilkS")
 			(uuid "397aa4cf-df5c-488b-9895-7c1514645521")
 			(effects
 				(font
-					(size 1 1)
-					(thickness 0.15)
+					(size 0.9 0.9)
+					(thickness 0.135)
 				)
 			)
 		)
@@ -5480,7 +5480,7 @@
 		(descr "TPA3118-Mono-Verstaerkermodul HW-327 (blaue Platine), Draufsicht Bauteilseite oben, zum Einloeten auf die Platine. Pads: 1 IN (eckig), 2 IN-GND, 3 POWER +, 4 POWER -, 5 OUT +, 6 OUT -, 7/8 MUTE (am Modul offen lassen, nicht im Schaltplan). Lage der Loecher und Masse (ca. 45,4 x 35 mm, Befestigung 39,7 x 29,1 mm) aus dem Foto bei angenommenen 2,54 mm Raster der IN-Pads geschaetzt: VOR dem Layout am echten Modul nachmessen. Belegung IN/GND (Pad 1/2) mit Multimeter pruefen: GND-Pad hat Durchgang zu POWER -.")
 		(tags "tpa3118 hw-327 amplifier module mono")
 		(property "Reference" "J11"
-			(at 20 -12.5 0)
+			(at 20 -11.2 0)
 			(layer "F.SilkS")
 			(uuid "4baa9a4d-663f-40ab-8de9-a1c69d140219")
 			(effects
@@ -6271,13 +6271,13 @@
 		(descr "JST PH series connector, S4B-PH-K (http://www.jst-mfg.com/product/pdf/eng/ePH.pdf), generated with kicad-footprint-generator")
 		(tags "connector JST PH horizontal")
 		(property "Reference" "J6"
-			(at 3 -2.55 0)
+			(at 3 3.6 0)
 			(layer "F.SilkS")
 			(uuid "cabf8b58-37d4-41bd-b6a7-39edc94930d4")
 			(effects
 				(font
-					(size 1 1)
-					(thickness 0.15)
+					(size 0.9 0.9)
+					(thickness 0.135)
 				)
 			)
 		)
@@ -6913,13 +6913,13 @@
 		(descr "JST PH series connector, S2B-PH-K (http://www.jst-mfg.com/product/pdf/eng/ePH.pdf), generated with kicad-footprint-generator")
 		(tags "connector JST PH horizontal")
 		(property "Reference" "CN4"
-			(at 1 -2.55 0)
+			(at 1 3.6 0)
 			(layer "F.SilkS")
 			(uuid "839ad047-ec6f-4e79-917d-bb2e471449c2")
 			(effects
 				(font
-					(size 1 1)
-					(thickness 0.15)
+					(size 0.9 0.9)
+					(thickness 0.135)
 				)
 			)
 		)
@@ -7947,6 +7947,7 @@
 		(property "Reference" "G***"
 			(at 0 0 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "7959f729-0d70-4521-bb69-af454c1e8147")
 			(effects
 				(font
@@ -33599,13 +33600,13 @@
 		(descr "JST PH series connector, S4B-PH-K (http://www.jst-mfg.com/product/pdf/eng/ePH.pdf), generated with kicad-footprint-generator")
 		(tags "connector JST PH horizontal")
 		(property "Reference" "CN1"
-			(at 7.34 -2.93 90)
+			(at 3 4.6 90)
 			(layer "F.SilkS")
 			(uuid "5d35e905-755c-4b43-91a4-b4b900e799b7")
 			(effects
 				(font
-					(size 1 1)
-					(thickness 0.15)
+					(size 0.9 0.9)
+					(thickness 0.135)
 				)
 			)
 		)
@@ -36894,19 +36895,7 @@
 		)
 		(layer "Edge.Cuts")
 		(uuid "ecdd137c-3c47-4bcb-a8f8-60f538f85efe")
-	)
-	(gr_text "B:- + TX RX"
-		(at 151.85 147.4 0)
-		(layer "F.SilkS")
-		(uuid "0400631c-057b-4478-aad6-9ba5d596ec37")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.1)
-			)
-			(justify left bottom)
-		)
-	)
+	)
 	(gr_text "PCM5102A\n"
 		(at 184.55 97.2 90)
 		(layer "F.SilkS")
@@ -36921,7 +36910,7 @@
 		)
 	)
 	(gr_text "Lautsprecher"
-		(at 178.3 135.3 0)
+		(at 178.3 135.4 0)
 		(layer "F.SilkS")
 		(uuid "1e223336-5d36-4c4e-b74d-f230ca6463de")
 		(effects
@@ -36955,19 +36944,7 @@
 			)
 			(justify left bottom)
 		)
-	)
-	(gr_text "LED2"
-		(at 237.39 81.68 0)
-		(layer "F.SilkS")
-		(uuid "38c5265d-d37c-4ade-a5f4-55c1365a67b9")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.1)
-			)
-			(justify left bottom)
-		)
-	)
+	)
 	(gr_text "TBD62083APG"
 		(at 238.65 122.21 0)
 		(layer "F.SilkS")
@@ -37019,52 +36996,15 @@
 			)
 			(justify left bottom)
 		)
-	)
-	(gr_text "LED5"
-		(at 232.39 97.85 0)
-		(layer "F.SilkS")
-		(uuid "47fe4edc-3d6d-4127-85d1-78214caf6f89")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.1)
-			)
-			(justify left bottom)
-		)
-	)
-	(gr_text "LED3"
-		(at 242.45 81.65 0)
-		(layer "F.SilkS")
-		(uuid "5bb0984e-cc55-4373-8347-da24a34884ea")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.1)
-			)
-			(justify left bottom)
-		)
-	)
-	(gr_text "+ - \n"
-		(at 176.7 147.35 0)
-		(layer "F.SilkS")
-		(uuid "66228c26-7cd6-4a62-9434-f80bf971221d")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.1)
-			)
-			(justify left bottom)
-		)
-	)
+	)
 	(gr_text "CN2: min.8-12V"
-		(at 151.25 113 0)
+		(at 152.3 113 0)
 		(layer "F.SilkS")
 		(uuid "6898ef45-13b4-4db9-9b27-e87af00a4e9b")
 		(effects
 			(font
-				(size 1.5 1.5)
-				(thickness 0.3)
-				(bold yes)
+				(size 1.2 1.2)
+				(thickness 0.18)
 			)
 			(justify left bottom)
 		)
@@ -37081,31 +37021,7 @@
 			)
 			(justify left bottom)
 		)
-	)
-	(gr_text "LED6"
-		(at 237.49 97.81 0)
-		(layer "F.SilkS")
-		(uuid "7193e386-edce-498c-97bc-363496accb3b")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.1)
-			)
-			(justify left bottom)
-		)
-	)
-	(gr_text "LED8\n"
-		(at 247.35 97.81 0)
-		(layer "F.SilkS")
-		(uuid "82c2ce79-be2e-44be-9b0e-e1ecfe83676b")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.1)
-			)
-			(justify left bottom)
-		)
-	)
+	)
 	(gr_text "Micro-SD"
 		(at 162.65 91.15 270)
 		(layer "F.SilkS")
@@ -37129,31 +37045,7 @@
 				(thickness 0.15)
 			)
 		)
-	)
-	(gr_text "LED7"
-		(at 242.35 97.78 0)
-		(layer "F.SilkS")
-		(uuid "910756c9-a156-4d00-a634-33ff61207067")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.1)
-			)
-			(justify left bottom)
-		)
-	)
-	(gr_text "A (IN)\nTX RX + -"
-		(at 161.8 129.49 90)
-		(layer "F.SilkS")
-		(uuid "939ea0f2-5482-4f62-820b-d96c04c8d010")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.2)
-				(bold yes)
-			)
-		)
-	)
+	)
 	(gr_text "4"
 		(at 243.43 140.37 0)
 		(layer "F.SilkS")
@@ -37189,31 +37081,7 @@
 			)
 			(justify left bottom)
 		)
-	)
-	(gr_text "C:- + TX RX"
-		(at 163.5 147.4 0)
-		(layer "F.SilkS")
-		(uuid "a58afb0a-ca01-4a09-b353-bcd28454556a")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.1)
-			)
-			(justify left bottom)
-		)
-	)
-	(gr_text "LED4"
-		(at 247.34 81.64 0)
-		(layer "F.SilkS")
-		(uuid "a9d68de6-4ac6-4ecd-a334-a74cf1449947")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.1)
-			)
-			(justify left bottom)
-		)
-	)
+	)
 	(gr_text "7"
 		(at 235.73 140.37 0)
 		(layer "F.SilkS")
@@ -37265,7 +37133,7 @@
 		)
 	)
 	(gr_text "470u/35V"
-		(at 168.87 134.62 0)
+		(at 175.682 121.6 0)
 		(layer "F.SilkS")
 		(uuid "eb00c3d5-af1a-4125-8cd2-71f53bcf830c")
 		(effects
@@ -40067,4 +39935,255 @@
 		(uuid "f76f77a1-ba3a-4884-96de-177dd8d33bb5")
 	)
 	(embedded_fonts no)
+	(gr_text "-"
+		(at 159.8 126.2 0)
+		(layer "F.SilkS")
+		(uuid "1d28428a-eb1a-496d-9965-07613a84cfc0")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify left)
+		)
+	)
+	(gr_text "+"
+		(at 159.8 128.2 0)
+		(layer "F.SilkS")
+		(uuid "5766827f-5ab6-4285-9bf1-4663183e28b1")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify left)
+		)
+	)
+	(gr_text "RX"
+		(at 159.8 130.2 0)
+		(layer "F.SilkS")
+		(uuid "e9dab483-e61b-499b-b18d-97bc0bd3036b")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify left)
+		)
+	)
+	(gr_text "TX"
+		(at 159.8 132.2 0)
+		(layer "F.SilkS")
+		(uuid "0e2431fe-5055-4868-b6e5-f19f1203df9b")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify left)
+		)
+	)
+	(gr_text "PORT A (CRSF)"
+		(at 163.2 129.2 90)
+		(layer "F.SilkS")
+		(uuid "83ef0648-f36c-43f5-bf51-31311efe4bd1")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "-"
+		(at 153.9 137.1 0)
+		(layer "F.SilkS")
+		(uuid "c638686f-2d8a-4040-97c5-0792a1233a4a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "+"
+		(at 155.9 137.1 0)
+		(layer "F.SilkS")
+		(uuid "eecdda1c-b9b3-4b33-b413-6fb4e000efd3")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "TX"
+		(at 157.9 137.1 0)
+		(layer "F.SilkS")
+		(uuid "c772bbb5-3761-47e1-ae1a-dad4f0054612")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "RX"
+		(at 159.9 137.1 0)
+		(layer "F.SilkS")
+		(uuid "d92ed45d-e0f2-4148-a009-0d972a5899ed")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "PORT B"
+		(at 156.9 135.4 0)
+		(layer "F.SilkS")
+		(uuid "1a3f1ef3-c438-4995-a6f1-5519a968a72b")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "-"
+		(at 165.6 137.1 0)
+		(layer "F.SilkS")
+		(uuid "370fac68-5e4d-49a5-a611-c6a4ff9355be")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "+"
+		(at 167.6 137.1 0)
+		(layer "F.SilkS")
+		(uuid "67fbac58-6a33-4c47-bf5e-96f1b128093b")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "TX"
+		(at 169.6 137.1 0)
+		(layer "F.SilkS")
+		(uuid "54ff9adf-d60a-4f13-b2ad-945e3e135c1a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "RX"
+		(at 171.6 137.1 0)
+		(layer "F.SilkS")
+		(uuid "c9e880c3-3259-43f5-8ca2-0b65ae994b7f")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "PORT C"
+		(at 168.6 135.4 0)
+		(layer "F.SilkS")
+		(uuid "29c441e6-7eb5-49ec-bb3e-3a5eaf4493e5")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "+"
+		(at 177.3 137.1 0)
+		(layer "F.SilkS")
+		(uuid "f6b49073-6553-469e-9fa6-c977c0e12c43")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "-"
+		(at 179.3 137.1 0)
+		(layer "F.SilkS")
+		(uuid "709652a6-6095-49ed-9d14-27e689feab42")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "PORT A (CRSF): - + RX TX"
+		(at 221 121 0)
+		(layer "B.SilkS")
+		(uuid "c63ab0be-2376-41f6-8630-c88786f288f0")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify left mirror)
+		)
+	)
+	(gr_text "PORT B / C: - + TX RX"
+		(at 221 123.2 0)
+		(layer "B.SilkS")
+		(uuid "6bc912ef-ea34-4a4f-9876-fcaddcc050c2")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify left mirror)
+		)
+	)
+	(gr_text "CN2 min. 8-12V: - +"
+		(at 221 125.4 0)
+		(layer "B.SilkS")
+		(uuid "ffb12882-af4e-4ed1-8188-3b87e2891429")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify left mirror)
+		)
+	)
+	(gr_text "LS: + -"
+		(at 221 127.6 0)
+		(layer "B.SilkS")
+		(uuid "69072599-b6bb-4bb5-a311-cda57eff2fdd")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify left mirror)
+		)
+	)
+	(gr_text "RX/TX aus Sicht der Platine"
+		(at 221 129.8 0)
+		(layer "B.SilkS")
+		(uuid "1306dca2-8c21-40ce-bce1-c7de0db2147d")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify left mirror)
+		)
+	)
 )
