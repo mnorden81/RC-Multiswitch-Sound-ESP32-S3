@@ -26,7 +26,7 @@ Das ganze System auf dem Tisch: Am ELRS-Empfänger hängt ein [ESP32_ESP-NOW_CRS
 - Audio: PCM5102A-DAC mit externem TPA3118-Verstaerker (HW-327, mono, aus VLOAD; Quelle mono: Kanal L direkt an den Verstaerker, kein Mono-Mix)
 - microSD-Kartenmodul (6-polig) ueber SPI, Versorgung fest 3,3 V vom ESP32-Board (nur reine 3,3-V-Module verwenden)
 
-## Hardware (v0.8, Entwurf, nur Schaltplan)
+## Hardware (Schaltplan v0.10, Platine geroutet und aufgebaut)
 Board: ESP32-S3-DevKitC-1 N16R8 (oder Clone)
 
 - Lastspannung 3S LiPo, 9-12,6 V (VLOAD) an CN2 (JST PH 2), TVS-Diode P6KE15A als Schutz.
@@ -62,7 +62,7 @@ Board: ESP32-S3-DevKitC-1 N16R8 (oder Clone)
 Schritt für Schritt von den einzelnen Bauteilen bis zum getesteten Modul: Stückliste, Bestücken mit Fotos und Bestückungsplan, Anschlüsse, Inbetriebnahme, Gehäuse und Fehlersuche.
 [Bauanleitung öffnen](https://raw.githack.com/mnorden81/RC-Multiswitch-Sound-ESP32-S3/main/docs/bauanleitung/Bauanleitung.html) (Datei: [`docs/bauanleitung/Bauanleitung.html`](docs/bauanleitung/Bauanleitung.html)).
 
-## Firmware (v1.14, auf Hardware getestet)
+## Firmware (v1.22)
 Arduino-Sketch [firmware/RC_Multiswitch_Sound](firmware/RC_Multiswitch_Sound), Beschreibung in [firmware/README.md](firmware/README.md), alle Versionen in [CHANGELOG.md](CHANGELOG.md).
 
 Reine Zusammenfuehrung von zwei bestehenden Firmwares:
@@ -79,35 +79,31 @@ Neu gegenueber den Basis-Firmwares (Entscheidungen 21.-28.10.2026):
 - Lua-Ordner „Sounds“ (ab v1.10, gleich in allen Soundmodulen): oben „Sound Nr“ (1–24) wählen, darunter Name, Quelle, Kanal Nr, Volumen, Wiedergabe Mode und Test Sound dieses Sounds. Damit sind alle 24 Sounds am Sender einstellbar.
 - Funk (ab v1.10, wie Multiswitch v5.04 und CRSF-Router): RC-System „CRSF + Funk senden (Zentrale)“ am Empfänger oder „CRSF aus Funk (Teilnehmer)“, dann bleibt UART A frei. Kennung und Funkkanal bei allen Modulen eines Fahrzeugs gleich einstellen (Reiter RC-System, Karte „Funk“, oder Lua-Ordner „Funk“). Reiter „Funk“ zeigt Verbindung, Verlust und RSSI. Der Access Point läuft dann auf dem Funkkanal.
 - Eigener Name je Sound und je Ausgang (16 Zeichen), Vorgabe "Sound N" bzw. "Ausgang N".
+- MKan-Gruppe 3 (ab v1.18): neben Gruppe 1 und 2 eine dritte Gruppe mit eigener CRSF-Gruppenadresse bzw. eigenem SBUS-Kanal, zusammen 24 MKan-Schaltbits (Quelle „MKan3“ bei den Ausgängen, „MKan“ 1–24 bei Sounds und Motor).
+- Firmware-Update per WLAN sicherer (ab v1.19): Sounds werden vorher angehalten, die Seite ist während des Uploads gesperrt, die Debug-Seite zeigt den letzten Neustart-Grund (z. B. Brownout).
 - Werkseinstellung (ab v1.20, gleich in allen Modulen): Web-UI Karte „Werkseinstellungen“, Lua-Ordner „Werkseinstellung“ oder BOOT-Taste 10–15 s halten und loslassen. Löscht alle Einstellungen, LED-Pin, Backups und Sound-Dateien bleiben (Sounds nur mit Haken „Auch alle Sound-Dateien löschen“). Vorher entsteht eine Rückhol-Kopie, „Letzten Reset rückgängig“ holt sie zurück.
 - Zweite Platine (ab v1.22): Die Firmware läuft auch auf dem [RC-Sound-SD-ESP32-S3](https://github.com/mnorden81/RC-Sound-SD-ESP32-S3) (ESP32-S3-Zero, nur Sound, ohne Ausgänge). Auswahl „Platine“ im Reiter RC-System oder Lua Global, ohne gespeicherte Wahl erkennt das Modul den S3-Zero am 4-MB-Flash. Pins siehe `BOARDS[]` in [board_config.h](firmware/RC_Multiswitch_Sound/board_config.h).
 
 ## Firmware flashen
 
-Es gibt drei Wege. Ein neues Modul wird einmal per USB geflasht (Weg 1 oder Weg 2), danach geht jedes Update bequem per WLAN (Weg 3).
+Es gibt vier Wege. Ein neues Modul wird einmal per USB geflasht (am einfachsten mit Weg 1), danach geht jedes Update bequem per WLAN (Weg 3).
 
 | Weg | Braucht | Einstellungen im Modul |
 |---|---|---|
-| 1. Fertige Datei aus GitHub + Web-Flasher | nur Chrome oder Edge | werden **gelöscht** |
+| 1. PiperPilot Web-Flasher | nur Chrome oder Edge | bleiben erhalten (beim Installieren „nicht löschen“ wählen) |
 | 2. Arduino IDE | Arduino IDE 2.x | bleiben erhalten |
 | 3. Update per WLAN | Handy oder PC mit WLAN | bleiben erhalten |
+| 4. Datei aus GitHub Actions + esptool-js | Chrome oder Edge, GitHub-Konto | werden **gelöscht** |
 
-### Weg 1: Fertige Firmware aus GitHub (ohne Arduino IDE)
+### Weg 1: PiperPilot Web-Flasher (am einfachsten)
 
-GitHub baut die Firmware bei jeder Änderung automatisch (Workflow „Firmware bauen“).
+1. Modul mit einem USB-**Datenkabel** an den PC stecken (kein reines Ladekabel).
+2. In **Chrome** oder **Edge** den [PiperPilot Web-Flasher](https://mnorden81.github.io/PiperPilot-Web-Flasher/) öffnen (Firefox geht nicht).
+3. Bei **RC-Multiswitch-Sound** das Board **ESP32-S3** wählen, **Installieren** klicken und den COM-Port des Moduls wählen.
+4. Fragt der Flasher, ob das Modul gelöscht werden soll („Erase device“), **nicht löschen** wählen: Einstellungen und Sicherungen im Flash bleiben erhalten. Löschen setzt alles auf Werkseinstellung (bei einem neuen Modul egal).
+5. Warten, bis die Installation fertig gemeldet wird. Fertig.
 
-1. Auf GitHub angemeldet sein (sonst gibt es keinen Download-Knopf).
-2. In diesem Repo oben auf **Actions** klicken, links den Workflow **Firmware bauen** wählen.
-3. Den obersten Lauf mit grünem Haken öffnen (Branch `main`).
-4. Ganz unten unter **Artifacts** **RC_Multiswitch_Sound-S3** herunterladen und die ZIP-Datei entpacken. Darin liegen u. a. `RC_Multiswitch_Sound.ino.merged.bin` (Komplett-Image für USB) und `RC_Multiswitch_Sound.ino.bin` (nur für Weg 3).
-   Steht dort nichts (Artefakte werden nach 90 Tagen gelöscht): rechts oben **Run workflow** → **Run workflow** klicken, nach ca. 3 Minuten ist ein neuer Lauf fertig.
-5. ESP32-S3-DevKitC-1 mit einem USB-**Datenkabel** an den PC stecken (Buchse „USB“ oder „UART“, beide gehen). Für die Buchse „UART“ braucht Windows evtl. den Treiber für den USB-Seriell-Chip (CP210x oder CH343).
-6. In **Chrome** oder **Edge** die Seite https://espressif.github.io/esptool-js/ öffnen (Espressif-Web-Flasher, Firefox geht nicht).
-7. **Connect** klicken und den COM-Port des Moduls wählen. Klappt das nicht: Baudrate oben auf `115200` stellen und das Modul mit der BOOT-Taste in den Flash-Modus bringen (siehe Weg 2, „Wenn das Hochladen nicht klappt“).
-8. Unter **Flash Address** `0x0` eintragen, mit **Datei auswählen** die `.merged.bin` wählen, dann **Program** klicken.
-9. Wenn unten „Leaving…“ steht, das USB-Kabel kurz abziehen und wieder einstecken. Fertig.
-
-> **Achtung:** Das Komplett-Image überschreibt den ganzen Flash (4 MB). Alle Einstellungen und die Sicherungen im Flash (die Sounds und Sicherungen auf der SD-Karte bleiben) sind danach weg. Vorher in der Weboberfläche die Einstellungen als Datei sichern (Schaltteil: Karte **Konfiguration sichern/wiederherstellen** → „Als Datei exportieren“, Soundteil: Karte **Konfiguration sichern / wiederherstellen** → „Export“ oder „Auf SD sichern“) und hinterher dort wieder importieren. Wer die Einstellungen behalten will, nimmt Weg 2 oder 3.
+Der Web-Flasher bietet immer das [neueste freigegebene Release](https://github.com/mnorden81/RC-Multiswitch-Sound-ESP32-S3/releases/latest) an. Der Knopf **Vorschau** daneben zeigt Weboberfläche und Lua-Menü dieser Version im Browser. Findet der Flasher das Modul nicht: Modul mit der BOOT-Taste in den Flash-Modus bringen (siehe Weg 2, „Wenn das Hochladen nicht klappt“).
 
 ### Weg 2: Arduino IDE
 
@@ -144,12 +140,29 @@ GitHub baut die Firmware bei jeder Änderung automatisch (Workflow „Firmware b
 
 ### Weg 3: Update per WLAN (OTA)
 
-1. Die Datei `RC_Multiswitch_Sound.ino.bin` besorgen: aus GitHub (Weg 1, Schritte 1–4) oder in der Arduino IDE mit **Sketch → Kompilierte Binärdatei exportieren** (liegt dann im Sketch-Ordner unter `build/`). Nicht die `.merged.bin` nehmen.
+1. Die Datei `RC_Multiswitch_Sound.ino.bin` besorgen: aus dem [neuesten Release](https://github.com/mnorden81/RC-Multiswitch-Sound-ESP32-S3/releases/latest) (Datei `esp32s3-app.bin`), aus Weg 4 (Schritte 1–4) oder in der Arduino IDE mit **Sketch → Kompilierte Binärdatei exportieren** (liegt dann im Sketch-Ordner unter `build/`). Nicht die `.merged.bin` nehmen.
 2. WLAN des Moduls einschalten: BOOT-Taste 2–5 s halten und loslassen (oder Lua „WLAN jetzt“ bzw. automatisch ohne RC-Signal). Name **MultiSwitch**, Passwort `123456789` (falls nicht geändert).
 3. Mit Handy oder PC in dieses WLAN gehen und im Browser http://192.168.1.1 öffnen.
 4. Reiter **WiFi**, Karte **Firmware-Update (OTA)**: die `.bin`-Datei auswählen und hochladen. Das Modul startet danach neu, die Einstellungen bleiben erhalten.
 
 Schlägt das Update fehl, läuft die alte Firmware einfach weiter. Das Modul beim Update am besten über den Empfänger/BEC versorgen, nicht nur über einen schwachen USB-Anschluss.
+
+### Weg 4: Datei aus GitHub Actions (nur falls der Web-Flasher nicht geht)
+
+GitHub baut die Firmware bei jeder Änderung automatisch (Workflow „Firmware bauen“).
+
+1. Auf GitHub angemeldet sein (sonst gibt es keinen Download-Knopf).
+2. In diesem Repo oben auf **Actions** klicken, links den Workflow **Firmware bauen** wählen.
+3. Den obersten Lauf mit grünem Haken öffnen (Branch `main`).
+4. Ganz unten unter **Artifacts** **RC_Multiswitch_Sound-S3** herunterladen und die ZIP-Datei entpacken. Darin liegen u. a. `RC_Multiswitch_Sound.ino.merged.bin` (Komplett-Image für USB) und `RC_Multiswitch_Sound.ino.bin` (nur für Weg 3).
+   Steht dort nichts (Artefakte werden nach 90 Tagen gelöscht): rechts oben **Run workflow** → **Run workflow** klicken, nach ca. 3 Minuten ist ein neuer Lauf fertig.
+5. ESP32-S3-DevKitC-1 mit einem USB-**Datenkabel** an den PC stecken (Buchse „USB“ oder „UART“, beide gehen). Für die Buchse „UART“ braucht Windows evtl. den Treiber für den USB-Seriell-Chip (CP210x oder CH343).
+6. In **Chrome** oder **Edge** die Seite https://espressif.github.io/esptool-js/ öffnen (Espressif-Web-Flasher, Firefox geht nicht).
+7. **Connect** klicken und den COM-Port des Moduls wählen. Klappt das nicht: Baudrate oben auf `115200` stellen und das Modul mit der BOOT-Taste in den Flash-Modus bringen (siehe Weg 2, „Wenn das Hochladen nicht klappt“).
+8. Unter **Flash Address** `0x0` eintragen, mit **Datei auswählen** die `.merged.bin` wählen, dann **Program** klicken.
+9. Wenn unten „Leaving…“ steht, das USB-Kabel kurz abziehen und wieder einstecken. Fertig.
+
+> **Achtung:** Das Komplett-Image überschreibt den ganzen Flash (4 MB). Alle Einstellungen und die Sicherungen im Flash (die Sounds und Sicherungen auf der SD-Karte bleiben) sind danach weg. Vorher in der Weboberfläche die Einstellungen als Datei sichern (Schaltteil: Karte **Konfiguration sichern/wiederherstellen** → „Als Datei exportieren“, Soundteil: Karte **Konfiguration sichern / wiederherstellen** → „Export“ oder „Auf SD sichern“) und hinterher dort wieder importieren. Wer die Einstellungen behalten will, nimmt Weg 1, 2 oder 3.
 
 ## Sound-Dateien und Zuordnung (ab v1.07)
 Hochgeladene WAV-Dateien behalten ihren Namen. Umlaute werden ersetzt (ä → ae), Leerzeichen werden zu `_`, erlaubt sind A-Z, a-z, 0-9, `_` und `-`, höchstens 40 Zeichen plus `.wav`. Welche Datei auf welchem Platz spielt (Loop, Standgas, Start, Sound 1-24), speichert das Modul selbst. Dieselbe Datei darf auf mehreren Plätzen liegen.
@@ -159,6 +172,8 @@ Hochgeladene WAV-Dateien behalten ihren Namen. Umlaute werden ersetzt (ä → ae
 - Alte SD-Karten laufen weiter: ohne gespeicherte Zuordnung gelten die festen Namen `loop.wav`, `shut.wav`, `start.wav`, `sound1.wav` ... `sound24.wav`.
 - Die Zuordnung steht auch in der exportierten Konfiguration (`sound_files`).
 
+**WAV-Prüfung und Löschschutz (ab v1.16):** Die Weboberfläche prüft beim Hochladen den Dateianfang und lehnt Dateien ab, die das Modul nicht abspielen kann (MP3 mit .wav-Endung, komprimiert, 24/32 Bit, mehr als 2 Kanäle, über 48 kHz, zu groß für den freien Speicher). Eine Datei, die noch auf einem Platz liegt, zeigt im Tab „Speicher“ „Belegt“ statt „Löschen“ und lässt sich nur über „Plätze leeren und löschen“ entfernen. Passende Dateien erzeugt die [Sound-Aufbereitung](#sound-aufbereitung-im-browser).
+
 ## Ordner
 - `hardware/`: KiCad-Projekt (Schaltplan, PCB, PDF, eigene Footprints, fp-lib-table). Entwurfsnotizen in [hardware/README-hardware.md](hardware/README-hardware.md).
 - `firmware/`: Firmware (Arduino-Sketch `RC_Multiswitch_Sound`), Build in GitHub Actions.
@@ -167,19 +182,16 @@ Hochgeladene WAV-Dateien behalten ihren Namen. Umlaute werden ersetzt (ä → ae
 - `docs/`: Projektbeschreibung als DOCX.
 
 ## Stand
-- Hardware: Schaltplan v0.8, PCB in Arbeit. ERC-Stand v0.3 (hardware/ERC.rpt): 1 Fehler (IO8 unbeschaltet, seit v0.4 mit No-Connect-Flag, plus Rest-Leitungsstueck entfernt) und 55 Warnungen (Bibliotheksversionen "power"/"Device"/"local", harmlos). Nach v0.8 ERC neu ausfuehren.
-- Firmware: baut in GitHub Actions, v1.14 auf Hardware getestet (01.12.2026). Jede neue Version oben in der CHANGELOG.md wird beim Merge auf main automatisch als Release für den PiperPilot-Web-Flasher freigegeben. Änderungen siehe [CHANGELOG.md](CHANGELOG.md).
+- Hardware: Schaltplan v0.10, Platine geroutet, ein Modul ist aufgebaut (Foto in der Bauanleitung). DRC vom 09.12.2026 (hardware/DRC.rpt): nur zwei bekannte Ueberschneidungen der Abstandsflaechen (J2 und J9 mit U1), keine offenen Verbindungen. Bestueckungsdruck am 10.12.2026 ueberarbeitet, Gerber vor einer neuen Bestellung neu exportieren.
+- Firmware: baut in GitHub Actions. v1.14 am 01.12.2026 auf Hardware getestet (Sound geht), v1.21 am 09.12.2026 auf der fertigen Platine: laeuft stabil, WLAN stabil. v1.22 (zweite Platine RC-Sound-SD) noch nicht auf Hardware getestet. Jede neue Version oben in der CHANGELOG.md wird beim Merge auf main automatisch als Release für den PiperPilot-Web-Flasher freigegeben. Änderungen siehe [CHANGELOG.md](CHANGELOG.md).
 
 ## Offene Punkte
 - R1-R16 vom Anwender je LED bzw. Verbraucher auslegen (3S, ca. 11-12 V); Helligkeit schwankt mit dem Ladezustand.
-- Schaltplan v0.8 im PCB per F8 (Aktualisieren aus Schaltplan) uebernehmen: J10, R18, R19, J3, J4, R17, J7, J8 entfallen (Footprints ohne Symbol loeschen lassen), J2, J9 und J11 bekommen die neuen Modul-Footprints (J11 jetzt TPA3118 mit 6 Pads), CN3 entfaellt, CN4 (Lautsprecher) ist neu. hardware/*.pdf ist noch der Stand v0.1.
-- ERC mit v0.8 neu ausfuehren; Symbolbibliothek "local" einbinden (reduziert die Warnungen).
+- ERC mit Schaltplan v0.10 neu ausfuehren (hardware/ERC.rpt ist noch vom 19.10.2026); Symbolbibliothek "local" einbinden (reduziert die Warnungen).
 - TPA3118-Modul (HW-327): Modul-Mindestspannung 8 V beachten (3S-Akku nicht unter ca. 9 V entladen, Abschaltung ueber Fahrregler/Unterspannungswaechter), MUTE-Header offen, Leiterbahnbreite und Stromaufnahme gegen CN2/CN4 (JST PH, ca. 2 A je Kontakt) pruefen.
 - microSD-Modul muss ein reines 3,3-V-Modul sein (Standard-Module mit Spannungsregler bekommen sonst zu wenig Spannung); Pinreihenfolge am Modul gegen J9 (VCC, CS, MOSI, SCK, MISO, GND) pruefen.
-- Module nachmessen und Footprints anpassen: PCM5102A, microSD-Modul, TPA3118 (Padlage, Befestigungsloecher, Belegung IN/GND per Multimeter pruefen), ESP32-S3-DevKitC-1.
-- PCB-Layout erstellen
 - Gehaeuse (hardware/gehaeuse/) am echten Aufbau pruefen: Hoehe Elko C1 (22 mm angenommen), ESP 13 mm ueber der Platine, Lage USB-C und microSD-Slot
-- Firmware auf der Platine testen (Ausgaenge, Sound, SD-Karte, Status-LED IO48/IO38)
+- Firmware-Update per WLAN (OTA) auf der fertigen Platine testen, v1.22 auf Hardware testen.
 
 ## Sound-Aufbereitung (im Browser)
 
