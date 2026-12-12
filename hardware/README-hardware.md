@@ -1,5 +1,5 @@
-# RC-Multiswitch-Sound-ESP32-S3 (v0.9, Entwurf)
-RC-Multiswitch (8 Kanaele, TBD62083APG als Nachfolger des ULN2803A; ein ULN2803A passt weiterhin) plus Soundmodul auf einem ESP32-S3-DevKitC-1 (N16R8 oder Clone). Nur Schaltplan, das PCB-Layout wird selbst erstellt.
+# RC-Multiswitch-Sound-ESP32-S3 (Schaltplan v0.10)
+RC-Multiswitch (8 Kanaele, TBD62083APG als Nachfolger des ULN2803A; ein ULN2803A passt weiterhin) plus Soundmodul auf einem ESP32-S3-DevKitC-1 (N16R8 oder Clone). Schaltplan und geroutete Platine (DRC 09.12.2026: nur zwei bekannte Ueberschneidungen der Abstandsflaechen J2/J9 mit U1), ein Modul ist aufgebaut.
 
 ## Teile
 - Last 3S LiPo 9-12,6V (CN2, JST PH 2 horizontal), TVS P6KE15A (D1), 470u/35V (C1), max. 500mA je Kanal. R9-R16 (THT, ohne Wert: Anwender legt sie je Verbraucher aus) zwischen Treiber-Ausgang und J1; R1-R8 + LED1-8 als Kontroll-LEDs (Wert vom Anwender, Empfehlung siehe Schaltplan).
@@ -40,5 +40,5 @@ Gesperrt: IO0/3/45/46 (Strapping), IO19/20 (USB), IO26-37 (Flash/PSRAM), IO43/44
 - **PCB 2026-11-17: Kontroll-LEDs neu angeordnet.** LED1-4 (obere Reihe) und LED5-8 (untere Reihe) jetzt von links nach rechts, R1-R8 jeweils direkt unter ihrer LED (Raster 5 mm wie bisher). Dabei wurden alle Leiterbahnen von S0-S7, LED1-A..LED8-A und die GND-Verteilung im LED-Block entfernt: neu verlegen (zusammen mit der Kanalreihenfolge v0.10 per F8). Neue Netzklasse **5V** (+5V, 0,3 mm), AUDIO_MONO in Klasse Kanal (0,5 mm), Bahn-/Via-Vorgaben 0,2/0,3/0,5/1,5 mm und 0,6/0,3 bzw. 1,0/0,5 mm, globale Mindestwerte Bahn und Abstand 0,2 mm.
 - Aenderungen v0.2 bis v0.8: TPA3118 statt TPA3116D2, MAX98357A samt J3/J4/R17 entfernt, J7 (Setup) und J8 (SD-Jumper) entfernt, SD fest an 3V3, PCM5102A-Ausgangspads als J2 Pin 7-10, J10/R18/R19 entfallen (mono), J11 Eingang des TPA3118. Im PCB per F8 uebernehmen, hardware/*.pdf ist noch v0.1.
 - ESP wird ueber den 5V-Pin versorgt. Nicht gleichzeitig USB und BEC anschliessen, ohne zu pruefen, ob das Board eine Schutzdiode hat.
-- Kein ERC/DRC im Entstehungs-Sandkasten (nur KiCad-CLI 7) und keine Firmware getestet. Bitte ERC in KiCad ausfuehren.
+- DRC in KiCad am 09.12.2026 (hardware/DRC.rpt): nur die bekannten Ueberschneidungen J2/U1 und J9/U1. hardware/ERC.rpt ist noch vom 19.10.2026 (0 Fehler), ERC mit v0.10 neu ausfuehren. Firmware auf der aufgebauten Platine getestet (v1.21, 09.12.2026).
 - fp-lib-table liegt neben der .kicad_pro, damit der Projekt-Footprint gefunden wird.

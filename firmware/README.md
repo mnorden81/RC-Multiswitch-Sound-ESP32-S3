@@ -46,7 +46,7 @@ Das DevKitC mit der Buchse **USB** (nicht "UART") an den PC stecken. Nach etwa e
 - Voraussetzung: Firmware gebaut mit **USB Mode: USB-OTG (TinyUSB)** (die Dateien aus GitHub Actions sind so gebaut). Nicht auf Hardware getestet.
 
 ## Lua-Menue (CRSF)
-Ab v1.11 neu durchnummeriert, 71 statt 132 Felder.
+Ab v1.11 neu durchnummeriert, 71 statt 132 Felder. Spätere Versionen haben neue Felder hinten angehängt (bis v1.22: 82 Felder), die bisherigen Nummern blieben gleich.
 
 | Feld | Inhalt |
 |---|---|
@@ -61,6 +61,10 @@ Ab v1.11 neu durchnummeriert, 71 statt 132 Felder.
 | 59-62 | Sound-Zuordnung (Platz, Datei, Groesse) |
 | 63 | LED Farbfolge (im Ordner Global) |
 | 64-71 | Funk: Betrieb, Kennung, Kanal, Leistung, Kanaele alle, Rueckkanal, Verbindung |
+| 72-74 | LiPo-Sensoren (S.Port): Physical ID und Zellen-Quelle (v1.17, nur sichtbar, wenn UART B oder C auf S.Port steht) |
+| 75-77 | Einstellungen: Gruppenadr. 3, SBUS Gruppe3 Kanal, SBUS Gruppe3 Modus (v1.18) |
+| 78-81 | Ordner "Werkseinstellung" (v1.20) mit Sounds mitloeschen, Zuruecksetzen, Reset rueckgaengig |
+| 82 | Global: Platine (Neustart) (v1.22, Multiswitch-Sound oder RC-Sound-SD) |
 
 Seit v1.10 sind im Lua alle 24 Sounds erreichbar (vorher hoechstens 23, einstellbar in der Web-UI). Der Ordner "Sounds" ist in allen Soundmodulen gleich.
 
