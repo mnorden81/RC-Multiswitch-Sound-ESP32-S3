@@ -44,6 +44,7 @@ extern uint16_t      einkanal_Data;
 extern bool          BUS_OK;
 extern bool          Ausgang[8];
 extern const uint8_t OutPin[8];
+extern LeakConfig    g_leak;             // v1.23: Leckagesensor
 extern char          g_wifi_ssid[33];
 extern char          g_wifi_pass[64];
 extern char          g_wifi_ip[16];
@@ -237,6 +238,7 @@ static void handleStatus() {
         j += ",\"sport_frames\":" + String(sportGetValidFrames());
         j += ",\"sport_crc\":"    + String(sportGetCrcErrors());
     }
+    if (leakIsActive()) j += "," + leakStatusJson();   // v1.23: Leckagesensor (RC_Common)
     if (gpsIsActive()) {
         j += ",\"gps\":{\"fix\":" + String(gpsHasFix() ? "true" : "false");
         j += ",\"sats\":" + String(gpsGetSatellites());
@@ -291,6 +293,7 @@ static void handleConfig() {
         j += "\"has_portc\":false,";
 #endif
         j += "\"portc_dup\":" + String(g_ports[1].duplicate ? "true" : "false") + ",";
+        j += leakConfigJson(g_leak) + ",";   // v1.23: Leckagesensor (RC_Common)
         // v1.00: Kombimodul (wirkt nach Neustart)
         j += "\"led_pin\":" + String(g_led_pin) + ",";
         // v1.22: Platine (board = gespeicherte Wahl, board_boot = aktiv seit Start)
@@ -405,6 +408,9 @@ static void handleConfig() {
         g_port_baud[i] = (uint32_t)v; changed = true;
       }
     }
+
+    // v1.23: Leckagesensor (wirkt sofort), leak_test = 10 s Test-Alarm
+    if (leakConfigApply(body, g_leak)) changed = true;
 
     // v1.00: Status-LED-Pin (wirkt nach Neustart). v1.10: "lua_sounds" entfaellt.
     // v1.22: Platine (wirkt nach Neustart, eigener NVS-Schluessel)
