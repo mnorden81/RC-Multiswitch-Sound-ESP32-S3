@@ -21,6 +21,8 @@
           "src/RC_Common/funk_link.h",
           "src/RC_Common/factory_reset.h",
           "src/RC_Common/factory_reset.cpp",
+          "src/RC_Common/leak_sensor.h",
+          "src/RC_Common/leak_sensor.cpp",
           "board_config.h",
           "sound.h",
           "sound_map.h",

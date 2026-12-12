@@ -2,6 +2,13 @@
 
 Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben. v1.14 ist auf der Platine getestet (01.12.2026). Seit v1.17 entsteht das Release für den Web-Flasher automatisch, sobald eine neue Version oben in dieser Datei auf main landet (wie bei den anderen Modulen).
 
+## v1.23
+- UART B/C: neue Rolle „Leck“ für einen Leckagesensor (Wasserfühler, z. B. Seeed Grove Water Sensor), gleich wie im RC-Multiswitch v5.11 (RC_Common 1.8.0). Fühler-Signal an RX, GND an GND, +5V des Ports nie anschließen. Versorgung „Ohne VCC“ (interner Pull-up) oder „TX als VCC“ (Fühler-VCC an TX, empfindlicher). Auf Pins mit ADC entscheidet eine einstellbare Spannungsschwelle (Werkseinstellung 2,5 V), sonst der Logikpegel.
+- Alarm nach 1–30 s nass (Werkseinstellung 3 s). Telemetrie als CRSF-Temperatur-Frame, Quelle „Leck Telemetrie ID“ (Werkseinstellung 5): Wert 1 = Alarm (0/100), Wert 2 = gerade nass (0/100).
+- Lua: Ordner „UART B/C“, Felder 83–88 (Versorgung, Alarm nach, Telemetrie ID, Status, testen, Schwelle), nur sichtbar bei Rolle Leck. Web-UI: Karte „UART B/C“ im Reiter RC-System mit Live-Status, Diagnose im Debug. NVS `lkmode lksec lktid lkthr`.
+- Firmware-Update per WLAN: Sperre „Firmware-Update läuft“ mit Erfolgsmeldung jetzt aus dem gemeinsamen RC_Common (gleich in allen Modulen), Sound-Pause wie bisher.
+- Noch nicht auf Hardware getestet.
+
 ## v1.22
 - **Neu: dieselbe Firmware läuft auch auf der Platine RC-Sound-SD-ESP32-S3** (ESP32-S3-Zero, microSD, PCM5102A, TPA3118, nur Sound ohne Ausgänge).
 - Neue Einstellung „Platine“: Web-UI Reiter RC-System, Karte „Platine“, oder Lua Global > „Platine (Neustart)“ (Feld 82). Wirkt nach einem Neustart und bleibt bei der Werkseinstellung erhalten.

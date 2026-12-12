@@ -681,6 +681,7 @@ select.miss{border-color:var(--red)}
       <div class="row" id="row-portc-baud"><label>UART C Baud</label>
         <select id="sel-portc-baud" onchange="onPortChange()"></select>
       </div>
+      <div id="leak-rows" style="display:none"></div><!-- v1.23: Leckagesensor, Zeilen aus rc_common.js (rcLeakRows) -->
       <span style="color:var(--yellow);font-size:12px;display:none;margin-top:6px" id="portc-dup">UART C ist aus: S.Port, GPS und Raw laufen nur auf einem Port.</span>
       <span style="color:var(--sub);font-size:12px;display:block;margin-top:6px">CRSF = Modulkette zum naechsten Modul. S.Port = FrSky LiPo-Sensoren (FLVSS/MLVSS), GPS = NMEA-Empfaenger, Raw = UART offen ohne Auswertung. Beim Wechsel der Rolle wird die passende Baudrate vorgeschlagen. Bei CRSF gehen Zellspannungen und GPS als Telemetrie an den Sender. Wirkt nach einem Neustart.</span>
       <span style="font-size:12px;display:block;margin-top:6px" id="port-hint"></span>
@@ -1185,59 +1186,12 @@ rcFactoryCard(document.getElementById('rc-factory'),{btn:'btn btn-danger',btn2:'
   items:['Ausgänge: Kanal, Modus, PWM, Namen','Adressen, Gruppen 1-3, RC-System','Sound-Zuordnung, Namen, Lautstärke, Motor','UART B/C, LiPo-Sensoren','WLAN-Name, Passwort, Gerätename','Funk-Kopplung, LED-Farbfolge'],
   keep:'Sound-Dateien auf der SD-Karte (außer mit Haken unten), LED-Pin, Backups'});
 </script>
-<div id="ota-lock" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);color:#fff;align-items:center;justify-content:center;text-align:center;padding:20px">
-  <div style="max-width:420px">
-    <div style="font-size:20px;font-weight:bold;margin-bottom:10px">Firmware-Update läuft</div>
-    <div id="ota-lock-text" style="margin-bottom:14px">Bitte warten und nichts anklicken. Sound ist angehalten.</div>
-    <button class="btn" id="ota-lock-btn" style="display:none" onclick="window.location.reload()">Seite neu laden</button>
-  </div>
-</div>
 <script>
-// v1.19: Firmware-Update per WLAN abschirmen. Waehrend des Uploads laeuft nur
-// die Datei an /api/otaupdate; alle anderen Anfragen der Seite (Statusabfragen,
-// Klicks) werden gar nicht erst gesendet, weil der Webserver des Moduls
-// waehrenddessen nichts anderes beantworten kann. Dazu eine Sperre ueber der
-// ganzen Seite und vorher eine Sound-Pause im Modul (/api/otaprep).
-var otaBusy=false;
-(function(){
-  var f=window.fetch;
-  window.fetch=function(u,o){ return otaBusy&&String(u).indexOf('/api/otaprep')<0?Promise.reject(new Error('ota')):f.apply(this,arguments); };
-  var op=XMLHttpRequest.prototype.open, sd=XMLHttpRequest.prototype.send;
-  XMLHttpRequest.prototype.open=function(m,u){ this._otaOk=String(u).indexOf('/api/otaupdate')>=0; return op.apply(this,arguments); };
-  XMLHttpRequest.prototype.send=function(){ if(otaBusy&&!this._otaOk){ var x=this; setTimeout(function(){ if(x.onerror)x.onerror(); },0); return; } return sd.apply(this,arguments); };
-})();
-function otaLock(on,text,showBtn){
-  const el=document.getElementById('ota-lock');
-  el.style.display=on?'flex':'none';
-  if(text) document.getElementById('ota-lock-text').textContent=text;
-  document.getElementById('ota-lock-btn').style.display=showBtn?'':'none';
-}
-// App-Bereich (ota_0/ota_1) beim Partitionsschema "Minimal SPIFFS": 0x1E0000
-const OTA_MAX_BYTES=0x1E0000;
-function otaFileCheck(file){
-  if(!file) return false;
-  if(/merged/i.test(file.name)||file.size>OTA_MAX_BYTES){
-    alert('Diese Datei ist das Komplett-Image ('+(file.size/1048576).toFixed(2)+' MB). Für das Update per WLAN bitte die Firmware-Datei nehmen: esp32s3-app.bin (Web-Flasher/Release) bzw. RC_Multiswitch_Sound.ino.bin.');
-    return false;
-  }
-  return true;
-}
-async function otaPrepare(){
-  try{ await fetch('/api/otaprep',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"on":true}'}); }catch(e){}
-  otaBusy=true;
-  otaLock(true,'Bitte warten und nichts anklicken. Sound ist angehalten.',false);
-  // Falls die Verbindung abreisst (Modul startet neu), Seite nach 2 Minuten neu anbieten
-  setTimeout(function(){ if(otaBusy) otaLock(true,'Keine Antwort mehr. Neu mit dem WLAN des Moduls verbinden und die Seite neu laden.',true); },120000);
-}
-function otaFinished(ok){
-  if(ok){
-    otaLock(true,'Update erfolgreich. Das Modul startet neu, die Seite lädt in 15 Sekunden neu.',true);
-    setTimeout(function(){ window.location.reload(); },15000);
-    return;
-  }
-  otaBusy=false;
-  otaLock(false);
-  fetch('/api/otaprep',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"on":false}'}).catch(function(){});
+// v1.19: Firmware-Update per WLAN abschirmen, seit v1.23 im gemeinsamen
+// rcOtaUpload() (RC_Common 1.8.0): Seitensperre, Erfolgsmeldung, Pruefung auf
+// Komplett-Image. Hier nur noch die Sound-Pause im Modul (/api/otaprep).
+function otaPrep(on){
+  return fetch('/api/otaprep',{method:'POST',headers:{'Content-Type':'application/json'},body:on?'{"on":true}':'{"on":false}'}).catch(function(){});
 }
 let state={},curOut=-1,pollTimer=null;
 const $ = id => document.getElementById(id);
@@ -1630,6 +1584,13 @@ async function fetchConfig(){
   fillBaud($('sel-portc-baud'),d.portc_baud);
   window._portRole=[d.portb_role,d.portc_role];
   $('row-portc').style.display=d.has_portc?'':'none';
+  // v1.23: Leckagesensor (RC_Common rcLeak*), Status jede Sekunde
+  if(!$('leak-rows')._leak){
+    rcLeakRows($('leak-rows'),{post:onLeakChange});
+    rcLeakPoll($('leak-rows'),'/api/status',st=>st.ports&&st.ports.leak);
+  }
+  rcLeakFill($('leak-rows'),d);
+  showLeakRows();
   $('row-portc-baud').style.display=d.has_portc?'':'none';
   $('portc-dup').style.display=d.portc_dup?'block':'none';
   fillFunkCfg(d);   // v1.10 Funk
@@ -1709,8 +1670,18 @@ async function onEkChange(){
 function fillBaud(sel,cur){ rcFillBaud(sel,cur); }
 // NEU v4.04: Rolle UART B/C speichern, wirkt nach Neustart. v4.05: neue
 // Rolle schlaegt ihre Baudrate vor (Raw/Aus behalten die bisherige).
+// v1.23: Leck-Zeilen nur bei Rolle Leck, Aenderung wirkt sofort
+function showLeakRows(){
+  const r=[parseInt($('sel-portb').value),parseInt($('sel-portc').value)];
+  $('leak-rows').style.display=(r[0]===5||($('row-portc').style.display!=='none'&&r[1]===5))?'':'none';
+}
+async function onLeakChange(o){
+  await api('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});
+  const h=$('port-hint'); h.textContent=o.leak_test?'Test-Alarm 10 s: Telemetrie meldet Alarm.':'Leckagesensor gespeichert.'; h.style.color='var(--green)';
+}
 async function onPortChange(){
   const r=[parseInt($('sel-portb').value),parseInt($('sel-portc').value)];
+  showLeakRows();
   [['sel-portb-baud',0],['sel-portc-baud',1]].forEach(([id,i])=>{
     const b=rcRoleDefaultBaud(r[i]);
     if(window._portRole&&r[i]!==window._portRole[i]&&b&&r[i]!==4) fillBaud($(id),b);
@@ -1904,12 +1875,11 @@ async function importConfigData(data){
 // Verbindung tatsaechlich abbricht.
 function uploadOtaFile(file){
   // v1.19: Komplett-Image vorher abweisen, waehrend des Uploads Seite sperren
-  if(!otaFileCheck(file)){ $('ota-file').value=''; return; }
   // v4.05: gemeinsamer Upload aus /rc_common.js
   rcOtaUpload(file,$('ota-status'),$('ota-file'),function(ok,err){
-    otaFinished(ok);
+    if(!ok) otaPrep(false);
     if(!ok) alert('Update fehlgeschlagen ('+rcErrText(err)+').');
-  },()=>rcBackupSnapshot(collectConfig).then(otaPrepare));   // v4.06: vorher Backup im Flash
+  },()=>rcBackupSnapshot(collectConfig).then(()=>otaPrep(true)),{text:'Sound ist angehalten.'});   // v4.06: vorher Backup im Flash
 }
 
 // ─── Backup im Flash des Moduls (v4.06, RC_Common config_backup) ───────
@@ -1993,6 +1963,10 @@ async function pollDebug(){
         ph2+=`LiPo ${i+1}: `+(s.online?`${s.cells}S, ${s.total.toFixed(2)} V, min. Zelle ${s.min.toFixed(2)} V`:'keine Antwort')+'<br>';
       });
       ph2+=`S.Port Polls: ${p.sport_polls}, Bytes: ${p.sport_bytes}, Frames: ${p.sport_frames}, CRC-Fehler: ${p.sport_crc}<br>`;
+    }
+    if(p.leak){   // v1.23
+      const l=p.leak;
+      ph2+=`Leckagesensor: <b style="color:${l.alarm?'#c00':'inherit'}">${l.state}</b>`+(l.mv>=0?`, ${l.mv} mV`:'')+`, nasse Messungen in Folge ${l.wet_count}, Alarme ${l.alarms}<br>`;
     }
     if(p.gps){
       const g=p.gps;
