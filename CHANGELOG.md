@@ -2,6 +2,14 @@
 
 Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben. v1.14 ist auf der Platine getestet (01.12.2026). Seit v1.17 entsteht das Release für den Web-Flasher automatisch, sobald eine neue Version oben in dieser Datei auf main landet (wie bei den anderen Modulen).
 
+## v1.24
+- Failsafe je Ausgang, gleich wie RC-Multiswitch v5.12: bei Signalverlust Aus (Werkseinstellung, wie bisher), Halten (letzter Zustand mit Blinken und PWM), An, Blinken langsam (500/500 ms), Blinken schnell (100/100 ms) oder Blitz (100/900 ms), jeweils mit eigenem PWM-Wert.
+- Leck-Aktion je Ausgang (wenn ein UART die Rolle Leck hat): Keine Wirkung (Werkseinstellung), An (z. B. Lenzpumpe), Blinken langsam/schnell, Blitz (z. B. Warnlicht) oder Aus (z. B. Motor-Relais), mit eigenem PWM-Wert. Wirkt immer, auch ohne Signal, und hat Vorrang vor dem Failsafe. Nachlauf nach dem Trocknen 0–250 s (Werkseinstellung 30 s). Reihenfolge: Test-Schalter > Leck > Failsafe > Normalbetrieb.
+- PWM-Quelle „RC-Kanal 1–16“ in Web-UI und Lua (PWM Modus „RC-Kanal“ + Feld „PWM Kanal“) wählbar und auf 0–255 begrenzt (vorher ergab das CRSF-Minimum fast volle Helligkeit).
+- SBUS: ohne Frames nach 1 s Failsafe (vorher 10 s). CRSF bleibt bei 2 s.
+- Lua neu: 89 „PWM Kanal“, 90 „Failsafe“, 91 „Failsafe PWM“, 92 „Bei Leck“, 93 „Leck PWM“ (Ordner Ausgaenge), 94 „Leck Nachlauf“ (Ordner UART B/C). NVS `fsm0-7`, `fsv0-7`, `lkm0-7`, `lkv0-7`, `lknl`; Export/Import nimmt sie mit. Der Soundteil ist unverändert.
+- Noch nicht auf Hardware getestet.
+
 ## v1.23
 - UART B/C: neue Rolle „Leck“ für einen Leckagesensor (Wasserfühler, z. B. Seeed Grove Water Sensor), gleich wie im RC-Multiswitch v5.11 (RC_Common 1.8.0). Fühler-Signal an RX, GND an GND, +5V des Ports nie anschließen. Versorgung „Ohne VCC“ (interner Pull-up) oder „TX als VCC“ (Fühler-VCC an TX, empfindlicher). Auf Pins mit ADC entscheidet eine einstellbare Spannungsschwelle (Werkseinstellung 2,5 V), sonst der Logikpegel.
 - Alarm nach 1–30 s nass (Werkseinstellung 3 s). Telemetrie als CRSF-Temperatur-Frame, Quelle „Leck Telemetrie ID“ (Werkseinstellung 5): Wert 1 = Alarm (0/100), Wert 2 = gerade nass (0/100).

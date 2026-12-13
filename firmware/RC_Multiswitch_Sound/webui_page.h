@@ -1340,14 +1340,17 @@ function buildSlotConfigHtml(slot,i,kanalVal,modeVal,pwmVal,isCrsf){
   }
 
   // PWM-Quelle: MWprop nur bei CRSF
+  // v1.24: zusaetzlich "RC-Kanal 1-16" (Helligkeit folgt Poti/Schieber, 300-315)
   const pwm=pwmVal;
   const isMW=(pwm>=200&&pwm<=207);
-  const isFest=!isMW;
+  const isCh=(pwm>=300&&pwm<=315);
+  const isFest=!isMW&&!isCh;
   let pHtml=`<select id="sel-pwm-src${slot}" style="width:100%" onchange="saveOutPwmSrc(${slot})">`;
-  pHtml+=`<option value="255"${isFest&&pwm===255?' selected':''}>Festwert (0-255)</option>`;
+  pHtml+=`<option value="255"${isFest?' selected':''}>Festwert (0-255)</option>`;
   if(isCrsf){
     pHtml+=`<option value="${200+i}"${isMW?' selected':''}>MWprop (Kanal=${i+1}, auto)</option>`;
   }
+  for(let c=0;c<16;c++) pHtml+=`<option value="${300+c}"${pwm===300+c?' selected':''}>RC-Kanal ${c+1} (Poti/Schieber)</option>`;
   pHtml+='</select>';
 
   // PWM-Slider (bei Festwert)
@@ -1389,10 +1392,48 @@ function renderOutDetail(d,i){
     <div class="card-title">Konfig 3 (optional, niedrigste Priorit&auml;t)</div>
     ${slot3Html}
     <hr class="sep">
+    ${specialHtml(o,d)}
+    <hr class="sep">
     <div class="row"><label>Override</label><span>${o.override?'<b>Aktiv</b>':'Inaktiv'}</span></div>
     <div class="row" style="margin-top:6px">
       <button class="btn btn-primary" onclick="saveOutName()">Name ändern</button>
     </div>`;
+}
+// v1.24 (wie RC-Multiswitch v5.12): Failsafe und Leck-Aktion je Ausgang
+const FS_OPTS=['Aus','Halten (letzter Zustand)','An','Blinken langsam','Blinken schnell','Blitz'];
+const LK_OPTS=['Keine Wirkung','An (z. B. Pumpe)','Blinken langsam','Blinken schnell','Blitz','Aus (z. B. Motor-Relais)'];
+function pwmSlider(id,val,key){
+  return `<div class="row"><label>PWM-Wert: <b id="${id}-v">${val}</b></label>
+    <input type="range" min="0" max="255" step="5" value="${val}" style="width:100%;margin-top:4px"
+      oninput="$('${id}-v').textContent=this.value" onchange="saveOutSpecial('${key}',this.value)"></div>`;
+}
+function specialHtml(o,d){
+  const fm=o.fs_mode||0, lm=o.lk_mode||0;
+  let h=`<div class="card-title">Bei Signalverlust (Failsafe)</div>
+    <div class="row"><label>Verhalten</label><select id="sel-fs" style="width:100%" onchange="saveOutSpecial('fs_mode',this.value)">`+
+    FS_OPTS.map((t,k)=>`<option value="${k}"${k===fm?' selected':''}>${t}</option>`).join('')+'</select></div>';
+  if(fm>=2) h+=pwmSlider('fs-pwm',o.fs_pwm,'fs_pwm');
+  if(d.leak_role){
+    h+=`<hr class="sep"><div class="card-title">Bei Leck-Alarm</div>
+      <div class="row"><label>Verhalten</label><select id="sel-lk" style="width:100%" onchange="saveOutSpecial('lk_mode',this.value)">`+
+      LK_OPTS.map((t,k)=>`<option value="${k}"${k===lm?' selected':''}>${t}</option>`).join('')+'</select></div>';
+    if(lm>=1&&lm<=4) h+=pwmSlider('lk-pwm',o.lk_pwm,'lk_pwm');
+    h+=`<div class="row"><label>Nachlauf (alle)</label><select id="sel-lkrun" style="width:100%" onchange="saveLeakRun(this.value)">`+
+      [0,10,30,60,120,180,250].map(v=>`<option value="${v}"${v===d.leak_run?' selected':''}>${v} s</option>`).join('')+
+      (([0,10,30,60,120,180,250].includes(d.leak_run))?'':`<option value="${d.leak_run}" selected>${d.leak_run} s</option>`)+'</select></div>';
+    h+=`<div class="row"><span style="color:var(--sub);font-size:12px">Wirkt immer, auch ohne Signal, und vor dem Failsafe. Nach dem Trocknen l&auml;uft die Aktion noch die Nachlaufzeit weiter.${d.leak_act?' <b>Gerade aktiv.</b>':''}</span></div>`;
+  }
+  return h;
+}
+async function saveOutSpecial(key,val){
+  if(curOut<0)return;
+  const body={ch:curOut}; body[key]=parseInt(val);
+  await api('/api/output',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  fetchStatus();
+}
+async function saveLeakRun(val){
+  await api('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({leak_run:parseInt(val)})});
+  fetchStatus();
 }
 // NEU V3.10: slot 1/2/3 -> jeweils eigenes JSON-Feld (kanal/kanal2/kanal3)
 function slotField(base,slot){ return slot===1?base:base+slot; }
@@ -1520,7 +1561,7 @@ async function fetchFunk(){
   const w=[];
   if(f.conflict) w.push('⚠ Funk-Konflikt: eine zweite Zentrale mit derselben Kennung ist im Funk. Pro Fahrzeug nur eine Zentrale.');
   if(f.dup_addr) w.push('⚠ Adresskonflikt: eine Gegenstelle hat dieselbe CRSF-Adresse ('+f.addr+'). Ihre Lua-Menüs stören sich. Modul-Adresse im Reiter RC-System ändern.');
-  if(!ok&&f.role==='Teilnehmer') w.push('Failsafe: seit '+(f.lost_ms/1000).toFixed(1).replace('.',',')+' s nichts von der Zentrale. Ausgänge aus, an UART B/C geht nichts weiter.');
+  if(!ok&&f.role==='Teilnehmer') w.push('Failsafe: seit '+(f.lost_ms/1000).toFixed(1).replace('.',',')+' s nichts von der Zentrale. Ausgänge im Failsafe, an UART B/C geht nichts weiter.');
   $('f-warn').style.display=w.length?'':'none'; $('f-warn').innerHTML=w.join('<br>');
   const o=f.own, Z=(f.role==='Zentrale');
   const tiles=Z
@@ -1794,7 +1835,8 @@ async function collectConfig(){
     settings:cfg,
     outputs:st.outputs.map((o,i)=>({ch:i,name:o.name,kanal:o.kanal,pwm:o.pwm,mode:o.mode,
       kanal2:o.kanal2,pwm2:o.pwm2,mode2:o.mode2,     // NEU V3.10
-      kanal3:o.kanal3,pwm3:o.pwm3,mode3:o.mode3})),  // NEU V3.10
+      kanal3:o.kanal3,pwm3:o.pwm3,mode3:o.mode3,     // NEU V3.10
+      fs_mode:o.fs_mode,fs_pwm:o.fs_pwm,lk_mode:o.lk_mode,lk_pwm:o.lk_pwm})),  // v1.24
     sound:snd
   };
 }
@@ -1853,14 +1895,16 @@ async function importConfigData(data){
       sbus_gmode0:s.sbus_gmode0, sbus_gmode1:s.sbus_gmode1,
       ek_gadr2:s.ek_gadr2, sbus_gch2:s.sbus_gch2, sbus_gmode2:s.sbus_gmode2,   // v1.18
       led_pin:s.led_pin,                                  // v1.00: Kombimodul
-      funk_id:s.funk_id, funk_ch:s.funk_ch, funk_pwr:s.funk_pwr, funk_rate:s.funk_rate, funk_back:s.funk_back   // v1.10
+      funk_id:s.funk_id, funk_ch:s.funk_ch, funk_pwr:s.funk_pwr, funk_rate:s.funk_rate, funk_back:s.funk_back,   // v1.10
+      leak_run:s.leak_run   // v1.24
     })});
   for(const o of (data.outputs||[])){
     if(o.ch===undefined) continue;
     await api('/api/output',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({ch:o.ch,kanal:o.kanal,pwm:o.pwm,mode:o.mode,name:o.name,
         kanal2:o.kanal2,pwm2:o.pwm2,mode2:o.mode2,     // NEU V3.10
-        kanal3:o.kanal3,pwm3:o.pwm3,mode3:o.mode3})}); // NEU V3.10
+        kanal3:o.kanal3,pwm3:o.pwm3,mode3:o.mode3,     // NEU V3.10
+        fs_mode:o.fs_mode,fs_pwm:o.fs_pwm,lk_mode:o.lk_mode,lk_pwm:o.lk_pwm})}); // v1.24
   }
   if(data.sound) await sndImportP(data.sound);   // v1.00: Soundteil
   await api('/api/save',{method:'POST'});

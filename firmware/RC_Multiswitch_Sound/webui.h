@@ -184,10 +184,19 @@ static void handleStatus() {
         j += "\"mode2\":"  + String(mode2[i]) + ",";
         j += "\"kanal3\":" + String(Ausgang_Kanal3[i]) + ",";
         j += "\"pwm3\":"   + String(pwm_wert3[i]) + ",";
-        j += "\"mode3\":"  + String(mode3[i]);
+        j += "\"mode3\":"  + String(mode3[i]) + ",";
+        // v1.24: Failsafe und Leck-Aktion
+        j += "\"fs_mode\":" + String(fs_mode[i]) + ",";
+        j += "\"fs_pwm\":"  + String(fs_pwm[i])  + ",";
+        j += "\"lk_mode\":" + String(lk_mode[i]) + ",";
+        j += "\"lk_pwm\":"  + String(lk_pwm[i]);
         j += "}";
     }
     j += "],";
+    // v1.24: Leck-Aktion (Rolle Leck gewaehlt, Nachlauf, gerade aktiv)
+    j += "\"leak_role\":" + String(leakRoleSelected() ? "true" : "false") + ",";
+    j += "\"leak_run\":"  + String(g_leak_run) + ",";
+    j += "\"leak_act\":"  + String(leakActionActive(millis()) ? "true" : "false") + ",";
 
     // Rohkanäle (erste 8)
     j += "\"channels\":[";
@@ -294,6 +303,7 @@ static void handleConfig() {
 #endif
         j += "\"portc_dup\":" + String(g_ports[1].duplicate ? "true" : "false") + ",";
         j += leakConfigJson(g_leak) + ",";   // v1.23: Leckagesensor (RC_Common)
+        j += "\"leak_run\":" + String(g_leak_run) + ",";   // v1.24: Nachlauf der Leck-Aktion
         // v1.00: Kombimodul (wirkt nach Neustart)
         j += "\"led_pin\":" + String(g_led_pin) + ",";
         // v1.22: Platine (board = gespeicherte Wahl, board_boot = aktiv seit Start)
@@ -411,6 +421,10 @@ static void handleConfig() {
 
     // v1.23: Leckagesensor (wirkt sofort), leak_test = 10 s Test-Alarm
     if (leakConfigApply(body, g_leak)) changed = true;
+    // v1.24: Nachlauf der Leck-Aktion in s
+    if (webJsonInt(body, "leak_run", v) && v >= 0 && v <= 250 && (uint8_t)v != g_leak_run) {
+      g_leak_run = (uint8_t)v; changed = true;
+    }
 
     // v1.00: Status-LED-Pin (wirkt nach Neustart). v1.10: "lua_sounds" entfaellt.
     // v1.22: Platine (wirkt nach Neustart, eigener NVS-Schluessel)
@@ -572,6 +586,20 @@ static void handleOutput() {
         mode3[ch] = val;
         changed = true;
       }
+    }
+
+    // v1.24: Failsafe und Leck-Aktion
+    if (webJsonInt(body, "fs_mode", val) && val >= 0 && val < FS_MODE_COUNT && val != fs_mode[ch]) {
+      fs_mode[ch] = (uint8_t)val; changed = true;
+    }
+    if (webJsonInt(body, "fs_pwm", val) && val >= 0 && val <= 255 && val != fs_pwm[ch]) {
+      fs_pwm[ch] = (uint8_t)val; changed = true;
+    }
+    if (webJsonInt(body, "lk_mode", val) && val >= 0 && val < LK_MODE_COUNT && val != lk_mode[ch]) {
+      lk_mode[ch] = (uint8_t)val; changed = true;
+    }
+    if (webJsonInt(body, "lk_pwm", val) && val >= 0 && val <= 255 && val != lk_pwm[ch]) {
+      lk_pwm[ch] = (uint8_t)val; changed = true;
     }
 
     String nm;
