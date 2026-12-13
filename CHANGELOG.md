@@ -2,6 +2,10 @@
 
 Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben. v1.14 ist auf der Platine getestet (01.12.2026). Seit v1.17 entsteht das Release für den Web-Flasher automatisch, sobald eine neue Version oben in dieser Datei auf main landet (wie bei den anderen Modulen).
 
+## v1.25 (RC_Common 1.8.1)
+- **Fix Lua-Menü (RC_Common 1.8.1):** Die Auswahlfelder „LiPo Sensor 1/2“ (28 Physical IDs) ergeben eine 320 Byte lange Antwort, der Puffer in CRSF_ESP32 hatte nur 256 Byte. Bei jedem Laden des Lua-Menüs schrieb die Firmware über das Pufferende und zerstörte Speicher, auch wenn die Felder ausgeblendet waren (seit RC_Common 1.6.0). Folgen z. B. beim CRSF-Router: „WLAN jetzt“ zeigte „ID 2 (A1)“ statt Ein/Aus, WLAN ging nicht an. Puffer jetzt 512 Byte mit Längenprüfung, INFO-Felder auf 64 Byte begrenzt, Host-Test mit den echten LiPo-Optionen.
+- Noch nicht auf Hardware getestet.
+
 ## v1.24
 - Failsafe je Ausgang, gleich wie RC-Multiswitch v5.12: bei Signalverlust Aus (Werkseinstellung, wie bisher), Halten (letzter Zustand mit Blinken und PWM), An, Blinken langsam (500/500 ms), Blinken schnell (100/100 ms) oder Blitz (100/900 ms), jeweils mit eigenem PWM-Wert.
 - Leck-Aktion je Ausgang (wenn ein UART die Rolle Leck hat): Keine Wirkung (Werkseinstellung), An (z. B. Lenzpumpe), Blinken langsam/schnell, Blitz (z. B. Warnlicht) oder Aus (z. B. Motor-Relais), mit eigenem PWM-Wert. Wirkt immer, auch ohne Signal, und hat Vorrang vor dem Failsafe. Nachlauf nach dem Trocknen 0–250 s (Werkseinstellung 30 s). Reihenfolge: Test-Schalter > Leck > Failsafe > Normalbetrieb.
