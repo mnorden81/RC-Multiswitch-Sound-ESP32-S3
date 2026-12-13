@@ -97,8 +97,9 @@
 // "Version", Version (Zahl) als CRSF "Parameter Version Number" und in der
 // Web-UI. Der static_assert verhindert, dass beide auseinanderlaufen
 // (bis v1.14 stand im Lua fest "v1.11").
-#define FW_VERSION "1.24"
-constexpr uint16_t Version = 124; // 1.24 - CRSF Parameter Version Number
+#define FW_VERSION "1.25"
+constexpr uint16_t Version = 125; // 1.25 - CRSF Parameter Version Number
+// v1.25: Fix Lua-Puffer fuer lange Auswahlfelder (RC_Common 1.8.1).
 // v1.24: Failsafe je Ausgang (Aus/Halten/An/Blinken langsam/schnell/Blitz +
 //        PWM), Leck-Aktion je Ausgang mit Nachlauf, PWM-Quelle "RC-Kanal
 //        1-16" in Web und Lua, auf 0-255 begrenzt, SBUS-Timeout 1 s. Lua 89-94.
