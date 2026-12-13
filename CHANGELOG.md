@@ -4,7 +4,7 @@ Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Ver
 
 ## v1.25 (RC_Common 1.8.1)
 - **Fix Lua-Menü (RC_Common 1.8.1):** Die Auswahlfelder „LiPo Sensor 1/2“ (28 Physical IDs) ergeben eine 320 Byte lange Antwort, der Puffer in CRSF_ESP32 hatte nur 256 Byte. Bei jedem Laden des Lua-Menüs schrieb die Firmware über das Pufferende und zerstörte Speicher, auch wenn die Felder ausgeblendet waren (seit RC_Common 1.6.0). Folgen z. B. beim CRSF-Router: „WLAN jetzt“ zeigte „ID 2 (A1)“ statt Ein/Aus, WLAN ging nicht an. Puffer jetzt 512 Byte mit Längenprüfung, INFO-Felder auf 64 Byte begrenzt, Host-Test mit den echten LiPo-Optionen.
-- Noch nicht auf Hardware getestet.
+- Auf Hardware getestet (13.12.2026).
 
 ## v1.24
 - Failsafe je Ausgang, gleich wie RC-Multiswitch v5.12: bei Signalverlust Aus (Werkseinstellung, wie bisher), Halten (letzter Zustand mit Blinken und PWM), An, Blinken langsam (500/500 ms), Blinken schnell (100/100 ms) oder Blitz (100/900 ms), jeweils mit eigenem PWM-Wert.
@@ -12,7 +12,7 @@ Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Ver
 - PWM-Quelle „RC-Kanal 1–16“ in Web-UI und Lua (PWM Modus „RC-Kanal“ + Feld „PWM Kanal“) wählbar und auf 0–255 begrenzt (vorher ergab das CRSF-Minimum fast volle Helligkeit).
 - SBUS: ohne Frames nach 1 s Failsafe (vorher 10 s). CRSF bleibt bei 2 s.
 - Lua neu: 89 „PWM Kanal“, 90 „Failsafe“, 91 „Failsafe PWM“, 92 „Bei Leck“, 93 „Leck PWM“ (Ordner Ausgaenge), 94 „Leck Nachlauf“ (Ordner UART B/C). NVS `fsm0-7`, `fsv0-7`, `lkm0-7`, `lkv0-7`, `lknl`; Export/Import nimmt sie mit. Der Soundteil ist unverändert.
-- Noch nicht auf Hardware getestet.
+- Auf Hardware getestet (13.12.2026).
 
 ## v1.23
 - UART B/C: neue Rolle „Leck“ für einen Leckagesensor (Wasserfühler, z. B. Seeed Grove Water Sensor), gleich wie im RC-Multiswitch v5.11 (RC_Common 1.8.0). Fühler-Signal an RX, GND an GND, +5V des Ports nie anschließen. Versorgung „Ohne VCC“ (interner Pull-up) oder „TX als VCC“ (Fühler-VCC an TX, empfindlicher). Auf Pins mit ADC entscheidet eine einstellbare Spannungsschwelle (Werkseinstellung 2,5 V), sonst der Logikpegel.
