@@ -2,6 +2,12 @@
 
 Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben. v1.14 ist auf der Platine getestet (01.12.2026). Seit v1.17 entsteht das Release für den Web-Flasher automatisch, sobald eine neue Version oben in dieser Datei auf main landet (wie bei den anderen Modulen).
 
+## v1.26
+- **Kein Knacken mehr beim Stoppen:** Ein Sound im Tippbetrieb (Taster losgelassen) und der Motor-Loop beim Abstellen werden jetzt in etwa 6 ms (256 Samples) ausgeblendet statt mitten in der Welle abgeschnitten. Neu `StopFade()` in `XT_I2S_Audio`; `Stop()` bleibt für Umbelegen/Neuladen hart. Idee aus Ziege-One ESP32-RC-Sound V0.42.
+- **Nahtlose Schleife:** Am Dateiende einer Schleife (Loop-Sound, Motor-Loop, Wiederholungen) kam bisher ein Null-Sample in den Mix, und an der Schleifenstelle fehlten zwei Samples. Bei lauten Loops war das als leises Ticken bei jedem Durchlauf hörbar. Jetzt spult `NextSample()` sofort zurück und schließt das erste Sample direkt an das letzte an, auch bei 22,05 kHz und Motor-Drehzahl (Interpolation läuft durch). Idee aus Ziege-One V0.42.
+- Das normale Ende einer Datei zählt nicht mehr als SD-Unterlauf auf der Debug-Seite.
+- Host-Test (Mischer mit Testdateien): Schleife ohne Sprung bei 44,1 und 22,05 kHz, Ausblenden 256 Samples, Wiederholungen zählen richtig. Gleich in allen Soundmodulen. Noch nicht auf Hardware getestet.
+
 ## v1.25 (RC_Common 1.8.1)
 - **Fix Lua-Menü (RC_Common 1.8.1):** Die Auswahlfelder „LiPo Sensor 1/2“ (28 Physical IDs) ergeben eine 320 Byte lange Antwort, der Puffer in CRSF_ESP32 hatte nur 256 Byte. Bei jedem Laden des Lua-Menüs schrieb die Firmware über das Pufferende und zerstörte Speicher, auch wenn die Felder ausgeblendet waren (seit RC_Common 1.6.0). Folgen z. B. beim CRSF-Router: „WLAN jetzt“ zeigte „ID 2 (A1)“ statt Ein/Aus, WLAN ging nicht an. Puffer jetzt 512 Byte mit Längenprüfung, INFO-Felder auf 64 Byte begrenzt, Host-Test mit den echten LiPo-Optionen.
 - Auf Hardware getestet (13.12.2026).

@@ -635,7 +635,7 @@ static void handleSound(uint8_t idx, XT_Wav_Class* snd) {
         snd->RepeatForever=false;
         // v7.17: Lautstaerke auch waehrend des Nachspielens aktualisieren
         if(Sound_play[idx]) snd->Volume=scfg.Volumen_Sound[idx];
-        if(scfg.Mode_Sound[idx]==2&&Sound_play[idx])I2SAudio.Stop(snd);
+        if(scfg.Mode_Sound[idx]==2&&Sound_play[idx])I2SAudio.StopFade(snd); // v1.26: weich ausblenden
         if(!snd->Playing&&Sound_play[idx]){snd->UnLoadWavFile();Sound_play[idx]=false;testSoundActive[idx]=false;}
     }
 }
@@ -692,7 +692,7 @@ void soundLoop() {
     switch(engine_State){
         case ENG_OFF:      if(Sound_play[0]){Sound_start.Volume=scfg.Volumen_Sound[0];I2SAudio.Play(&Sound_start);engine_State=ENG_STARTING;} break;
         case ENG_STARTING: if(!Sound_start.Playing){throttle=0;last_throttle=0;Sound_loop.RepeatForever=true;Sound_loop.Volume=scfg.Volumen_Sound[0];I2SAudio.Play(&Sound_loop);engine_State=ENG_RUNNING;} break;
-        case ENG_RUNNING:  Sound_loop.Volume=scfg.Volumen_Sound[0]; if(!Sound_play[0]){throttle=0;if(last_throttle==0){Sound_loop.RepeatForever=false;I2SAudio.Stop(&Sound_loop);engine_State=ENG_STOPPING;}} break;
+        case ENG_RUNNING:  Sound_loop.Volume=scfg.Volumen_Sound[0]; if(!Sound_play[0]){throttle=0;if(last_throttle==0){Sound_loop.RepeatForever=false;I2SAudio.StopFade(&Sound_loop);engine_State=ENG_STOPPING;}} break;
         case ENG_STOPPING: if(!Sound_loop.Playing){Sound_shut.Volume=scfg.Volumen_Sound[0];I2SAudio.Play(&Sound_shut);engine_State=ENG_OFF;} break;
     }
     throttle=ramp_throttle(throttle);

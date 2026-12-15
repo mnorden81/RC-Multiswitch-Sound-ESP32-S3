@@ -25,6 +25,9 @@
 #define MIN_WAVE_HEIGHT -32768 // Min height wave can be
 
 #define DEFAULT_MASTER_VOLUME 50 // Master output volume for the final mixed sound
+// v1.26: kurzes Ausblenden beim Stoppen (Idee aus Ziege-One V0.42): 256 Samples
+// = ca. 6 ms bei 44,1 kHz. Verhindert das Knacken beim harten Abschneiden.
+#define FADE_SAMPLES 256
 
 // Punkt 16: einheitlicher Debug-Schalter, siehe XT_I2S_Audio.cpp
 extern bool g_audioDebug;
@@ -124,6 +127,10 @@ public:
 
 	bool RepeatForever; // if true repeats forever, if true value for repeat below ignored
 	uint16_t Repeat;	// Number of times to repeat, 1 to 65535
+	// v1.26: Ausblenden laeuft (StopFade), FadeLeft zaehlt bis 0, dann Ende
+	volatile bool Stopping = false;
+	volatile uint16_t FadeLeft = 0;
+
 	uint16_t RepeatIdx; // internal use only, do not use, should put this in protected or
 						// private really and have an access function, do in future
 
@@ -298,6 +305,7 @@ public:
 	void Play(XT_PlayListItem_Class *Sound, bool Mix, int16_t TheVolume);
 	void StopAllSounds();
 	void Stop(XT_PlayListItem_Class *Sound);
+	void StopFade(XT_PlayListItem_Class *Sound); // v1.26: weich ausblenden statt hart abschneiden
 	bool AlreadyPlaying(XT_PlayListItem_Class *Item);
 	void RemoveFromPlayList(XT_PlayListItem_Class *ItemToRemove);
 
