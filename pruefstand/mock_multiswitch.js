@@ -95,7 +95,7 @@ PST.register('mock_multiswitch', function (variant, ctx) {
       wifi_ap_active: apActive, funk: common.funkSummary(),
       uptime_s: Math.floor(performance.now() / 1000), reset_reason: 'Einschalten', heap_min: 87000 };
     if (c.portb_role === 2 || c.portc_role === 2) {
-      j.ports.sport = [{ online: true, cells: 3, total: 11.82, min: 3.93 }]; j.ports.sport_polls = 1200; j.ports.sport_bytes = 9600; j.ports.sport_frames = 400; j.ports.sport_crc = 0;
+      j.ports.sport = [{ id: 2, online: true, cells: 3, total: 11.82, min: 3.93 }, { id: 3, online: true, cells: 3, total: 11.79, min: 3.92 }]; j.ports.sport_polls = 1200; j.ports.sport_bytes = 9600; j.ports.sport_frames = 400; j.ports.sport_crc = 0;
     }
     var lk = leak.status(); if (lk) j.ports.leak = lk;   // Leckagesensor (aktiv nach Neustart)
     if (c.portb_role === 3 || c.portc_role === 3) j.ports.gps = { fix: true, sats: 9, kmh: 12.4 };

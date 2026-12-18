@@ -234,9 +234,12 @@ static void handleStatus() {
     j += "\"c_dup\":" + String(g_ports[1].duplicate ? "true" : "false");
     if (sportLipoIsActive()) {
         j += ",\"sport\":[";
+        // v1.30: Pack 1/2 immer, Pack 3-6 nur wenn ein weiterer FLVSS erkannt wurde
         for (int i = 0; i < SPORT_NUM_SENSORS; i++) {
+            if (i >= 2 && !sportPackPoll(i)) continue;
             if (i) j += ",";
-            j += "{\"online\":" + String(lipoSensor[i].online ? "true" : "false");
+            j += "{\"id\":" + String(sportPollToIndex(sportPackPoll(i)) + 1);
+            j += ",\"online\":" + String(lipoSensor[i].online ? "true" : "false");
             j += ",\"cells\":" + String(lipoSensor[i].cellCount);
             j += ",\"total\":" + String(lipoSensor[i].totalVoltage, 2);
             j += ",\"min\":"   + String(lipoSensor[i].minCell, 2) + "}";
