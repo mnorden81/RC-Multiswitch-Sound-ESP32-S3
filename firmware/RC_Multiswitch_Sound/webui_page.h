@@ -721,7 +721,7 @@ select.miss{border-color:var(--red)}
       <button class="btn btn-primary" style="margin-top:8px" onclick="saveWifi()">Speichern &amp; Neustart</button>
     </div>
     <div class="card">
-      <div class="card-title">WLAN dauerhaft aktiv (empfohlen, NEU v2.02)</div>
+      <div class="card-title">WLAN dauerhaft aktiv (empfohlen)</div>
       <div class="row"><label>Dauerhaft an</label>
         <select id="sel-wifi-always" onchange="onWifiAlwaysOnChange()">
           <option value="0">Aus</option>
@@ -731,7 +731,7 @@ select.miss{border-color:var(--red)}
       <span style="color:var(--sub);font-size:12px;display:block">Schaltet den Access Point beim Booten immer ein und nie wieder aus - unabh&auml;ngig vom Auto-Failsafe unten. Wirkt erst nach dem n&auml;chsten Neustart. Default AN.</span>
     </div>
     <div class="card">
-      <div class="card-title">WLAN jetzt (NEU v2.00)</div>
+      <div class="card-title">WLAN jetzt</div>
       <div class="row"><label>Access Point</label>
         <span id="wifi-ap-state" style="font-weight:600">–</span>
         <button class="btn btn-ghost btn-sm" onclick="toggleWifi(true)">Einschalten</button>
@@ -770,10 +770,10 @@ select.miss{border-color:var(--red)}
         </div>
       </div>
       <div id="fb-status" style="font-size:12px;margin-bottom:6px"></div>
-      <span style="color:var(--sub);font-size:12px;display:block">v4.06: Sichert dieselben Daten im Flash des Moduls &ndash; ohne PC oder Handy-Datei. Es bleiben die letzten 5 eigenen Sicherungen und 3 automatische (vor jedem Import und Firmware-Update). &Uuml;bersteht Flashen und OTA, nicht aber &bdquo;Erase All Flash&ldquo; oder ein anderes Partitionsschema &ndash; f&uuml;r den Ernstfall zus&auml;tzlich als Datei exportieren.</span>
+      <span style="color:var(--sub);font-size:12px;display:block">Sichert dieselben Daten im Flash des Moduls &ndash; ohne PC oder Handy-Datei. Es bleiben die letzten 5 eigenen Sicherungen und 3 automatische (vor jedem Import und Firmware-Update). &Uuml;bersteht Flashen und OTA, nicht aber &bdquo;Erase All Flash&ldquo; oder ein anderes Partitionsschema &ndash; f&uuml;r den Ernstfall zus&auml;tzlich als Datei exportieren.</span>
     </div>
     <div class="card" id="c-ota">
-      <div class="card-title">Firmware-Update (OTA, NEU v2.00)</div>
+      <div class="card-title">Firmware-Update (OTA)</div>
       <span style="color:var(--sub);font-size:12px;display:block;margin-bottom:8px">Spielt eine mit der Arduino-IDE gebaute .bin-Datei direkt per WLAN auf – Ausbauen und USB-Flashen ist damit nicht mehr n&ouml;tig. Setzt eine OTA-f&auml;hige Partitionstabelle voraus (siehe README).</span>
       <button class="btn btn-ghost btn-sm" onclick="document.getElementById('ota-file').click()">&#8679; Firmware-Datei w&auml;hlen (.bin)</button>
       <input type="file" id="ota-file" accept=".bin,application/octet-stream" style="display:none" onchange="uploadOtaFile(this.files[0])">
@@ -793,7 +793,7 @@ select.miss{border-color:var(--red)}
       <div id="debug-body" class="mono" style="line-height:1.8"></div>
     </div>
     <div class="card">
-      <div class="card-title">CRSF-Diagnose (NEU v2.00)</div>
+      <div class="card-title">CRSF-Diagnose</div>
       <div id="crsf-diag-body" class="mono" style="line-height:1.8"></div>
     </div>
     <div class="card">
@@ -805,17 +805,9 @@ select.miss{border-color:var(--red)}
       <div id="prop-body" class="mono" style="line-height:1.8"></div>
     </div>
   </div>
+<!-- Sound-Karten, die beim Laden in die Reiter RC-System, WiFi und Debug
+     verschoben werden (Skript am Seitenende) -->
 <div class="snd" id="snd-rest" hidden><div id="stab-settings">
-  <div class="card">
-    <div class="card-title">RC-System</div>
-    <select id="rc-sys" onchange="onRcSys()">
-      <option value="0">FrSky</option>
-      <option value="1">FlySky</option>
-      <option value="2">ELRS (SBUS)</option>
-      <option value="3">Hott</option>
-      <option value="4">ELRS (CRSF)</option>
-    </select>
-  </div>
   <div class="card" id="c-ekch">
     <div class="card-title">Einkanal Kanal</div>
     <select id="ek-ch"></select>
@@ -834,101 +826,14 @@ select.miss{border-color:var(--red)}
     <div class="card-title">Modul Adresse (CRSF)</div>
     <select id="mod-adr"></select>
   </div>
-  <div class="card hidden" id="c-mkan">
-    <div class="card-title">Mehrfachadress-Erweiterung (MKan)</div>
-    <div class="row" style="margin-bottom:10px">
-      <span class="lbl">Gruppe 1 (MKan 01-08)</span>
-      <select id="mkan-adr0"></select>
-    </div>
-    <div class="row" style="margin-bottom:10px">
-      <span class="lbl">Gruppe 2 (MKan 09-16)</span>
-      <select id="mkan-adr1"></select>
-    </div>
-    <div class="row">
-      <span class="lbl">Gruppe 3 (MKan 17-24)</span>
-      <select id="mkan-adr2"></select>
-    </div>
-  </div>
-  <div class="card hidden" id="c-sbusgrp">
-    <div class="card-title">Mehrfachadress-Erweiterung (MKan, SBUS)</div>
-    <div class="row" style="margin-bottom:6px">
-      <span class="lbl">Gruppe 1 Kanal (MKan 01-08)</span>
-      <select id="sbusgrp-ch0"></select>
-    </div>
-    <div class="row" style="margin-bottom:10px">
-      <span class="lbl">Gruppe 1 Modus</span>
-      <select id="sbusgrp-mode0">
-        <option value="0">Normal</option>
-        <option value="10">SBUS WM Adr 0</option>
-        <option value="11">SBUS WM Adr 1</option>
-        <option value="12">SBUS WM Adr 2</option>
-        <option value="13">SBUS WM Adr 3</option>
-      </select>
-    </div>
-    <div class="row" style="margin-bottom:6px">
-      <span class="lbl">Gruppe 2 Kanal (MKan 09-16)</span>
-      <select id="sbusgrp-ch1"></select>
-    </div>
-    <div class="row" style="margin-bottom:10px">
-      <span class="lbl">Gruppe 2 Modus</span>
-      <select id="sbusgrp-mode1">
-        <option value="0">Normal</option>
-        <option value="10">SBUS WM Adr 0</option>
-        <option value="11">SBUS WM Adr 1</option>
-        <option value="12">SBUS WM Adr 2</option>
-        <option value="13">SBUS WM Adr 3</option>
-      </select>
-    </div>
-    <div class="row" style="margin-bottom:6px">
-      <span class="lbl">Gruppe 3 Kanal (MKan 17-24)</span>
-      <select id="sbusgrp-ch2"></select>
-    </div>
-    <div class="row">
-      <span class="lbl">Gruppe 3 Modus</span>
-      <select id="sbusgrp-mode2">
-        <option value="0">Normal</option>
-        <option value="10">SBUS WM Adr 0</option>
-        <option value="11">SBUS WM Adr 1</option>
-        <option value="12">SBUS WM Adr 2</option>
-        <option value="13">SBUS WM Adr 3</option>
-      </select>
-    </div>
-    <div style="font-size:12px;color:var(--sub);margin-top:10px">
-      Nutzt je Gruppe einen eigenen SBUS-Kanal (Deaktiviert = kein Kanal
-      zugewiesen) - anders als MKan bei CRSF/ELRS belegt das zusaetzliche
-      RC-Kanaele, da SBUS keine adressierten Pakete kennt.
-    </div>
-  </div>
-  <button class="btn btn-p" onclick="saveSettings()">Speichern</button>
 
-  <!-- Konfiguration Export/Import: komplette Geraetekonfiguration (Sounds,
-       Motor, RC-System, Port B/C, WLAN, ...) als JSON sichern bzw. aus einer
-       zuvor exportierten Datei wiederherstellen - z.B. vor einem Firmware-
-       Update oder um mehrere Module baugleich zu konfigurieren. -->
   <div class="card" id="c-cfgbackup" style="margin-top:10px">
-    <div class="card-title">Konfiguration sichern / wiederherstellen</div>
+    <div class="card-title">Sicherung auf der SD-Karte</div>
+    <!-- Direkt auf/von der im Modul eingebauten SD-Karte - zwei eigene,
+         explizite Aktionen, Dateiname mit fortlaufender Nummer (das Modul
+         hat keine Uhr, siehe handleSdExport() in sound_web.cpp). -->
     <div style="font-size:12px;color:var(--sub);margin-bottom:10px">
-      Export speichert die komplette Konfiguration (alle Sounds, Motor,
-      RC-System, Port B/C, WLAN, ...) als JSON-Datei auf diesem Geraet.
-      Import spielt eine zuvor exportierte Datei wieder ein.
-    </div>
-    <div class="g2">
-      <button class="btn btn-s" onclick="snd_exportConfig()">&#8681; Export</button>
-      <button class="btn btn-s" onclick="document.getElementById('cfg-import-file').click()">&#8679; Import</button>
-    </div>
-    <input type="file" id="sb-cfg-import-file" accept="application/json,.json" style="display:none" onchange="snd_importConfigFile(this.files[0])">
-    <div style="color:var(--yellow);font-size:12px;margin-top:8px">
-      &#9888; Import ueberschreibt die aktuelle Konfiguration vollstaendig
-      (inkl. WLAN-Zugangsdaten). Aenderungen an Port B/C/Hardware wirken wie
-      ueblich erst nach einem Neustart des Moduls.
-    </div>
-    <!-- Zusaetzlich direkt auf/von der im Modul eingebauten SD-Karte - zwei
-         eigene, explizite Aktionen (kein automatischer Export bei jedem
-         Speichern), Dateiname mit fortlaufender Nummer statt echtem Datum
-         (das Modul hat weder RTC noch NTP, siehe Kommentar in
-         handleApiSdExport() in WebServerManager.cpp). -->
-    <div style="font-size:12px;color:var(--sub);margin-top:14px;margin-bottom:10px">
-      Zusaetzlich direkt auf der SD-Karte im Modul (Ordner /cfgbkup),
+      Direkt auf der SD-Karte im Modul (Ordner /cfgbkup),
       unabhaengig vom Browser - z.B. um ein Ersatzmodul per Karte zu
       konfigurieren.
     </div>
@@ -945,119 +850,6 @@ select.miss{border-color:var(--red)}
     </div>
   </div>
 
-  <!-- Firmware-Update direkt per WLAN (OTA) - .bin-Datei hochladen, Firmware
-       landet im inaktiven OTA-Segment, Modul startet danach neu. Schlaegt
-       der Upload fehl/wird er abgebrochen, bootet unveraendert mit der
-       bisherigen Firmware weiter (siehe src/RC_Common/web_common.cpp). -->
-  <div class="card" id="sb-c-ota" style="margin-top:10px">
-    <div class="card-title">Firmware-Update (OTA)</div>
-    <div style="font-size:12px;color:var(--sub);margin-bottom:10px">
-      Spielt eine mit PlatformIO gebaute .bin-Datei direkt per WLAN auf das
-      Modul auf - Ausbauen und USB-Flashen ist damit nicht mehr noetig.
-    </div>
-    <button class="btn btn-s" onclick="document.getElementById('ota-file').click()">&#8679; Firmware-Datei waehlen (.bin)</button>
-    <input type="file" id="sb-ota-file" accept=".bin,application/octet-stream" style="display:none" onchange="snd_uploadOtaFile(this.files[0])">
-    <div class="row hidden" id="ota-progress" style="margin-top:8px">
-      <span class="lbl" id="sb-ota-status"></span>
-    </div>
-    <div style="color:var(--yellow);font-size:12px;margin-top:8px">
-      &#9888; Waehrend des Uploads die Spannungsversorgung des Moduls NICHT
-      unterbrechen. Update moeglichst bei ueber ESC/Akku bestromtem Modul
-      durchfuehren, nicht nur ueber USB - manche USB-Anschluesse liefern
-      beim Flash-Schreiben nicht genug Strom, ein dadurch ausgeloester Reset
-      bricht den Upload ab. Nach erfolgreichem Upload startet das Modul
-      automatisch neu und die WLAN-Verbindung bricht dabei kurz ab - das ist
-      normal.
-    </div>
-  </div>
-</div><div id="stab-wifi">
-  <div class="card">
-    <div class="card-title">WiFi Einstellungen</div>
-    <div class="sl-wrap">
-      <div class="sl-head"><span>SSID</span></div>
-      <input type="text" id="w-ssid" maxlength="31">
-    </div>
-    <div class="sl-wrap">
-      <div class="sl-head"><span>Passwort</span></div>
-      <input type="password" id="w-pass" maxlength="63">
-    </div>
-    <div class="sl-wrap">
-      <div class="sl-head"><span>AP IP-Adresse</span></div>
-      <input type="text" id="w-ip" maxlength="15" placeholder="192.168.1.1">
-      <div style="font-size:11px;color:var(--sub);margin-top:3px">(Neue IP gilt nach Neustart)</div>
-    </div>
-    <div class="sl-wrap">
-      <div class="sl-head"><span>Ger&auml;tename (TBS Agent)</span></div>
-      <input type="text" id="w-dev" maxlength="23">
-      <div style="font-size:11px;color:var(--sub);margin-top:3px">(Im Agent sichtbar als Name@Adresse)</div>
-    </div>
-    <button class="btn btn-p" onclick="snd_saveWifi()">Speichern</button>
-  </div>
-
-  <!-- "WLAN dauerhaft an" - schaltet den AP beim Booten fest ein und haelt
-       ihn dauerhaft an; ueberstimmt GPIO13-Bootpin, den manuellen Schalter
-       und den Auto-Failsafe weiter unten komplett (siehe config.WifiAlwaysOn
-       in config.h, wifiFailsafeCheck()/setup() in ESP32-RC-Sound.ino).
-       Default AN. -->
-  <div class="card" id="c-wifi-always" style="margin-top:10px">
-    <div class="card-title">WLAN dauerhaft aktiv (empfohlen)</div>
-    <div class="row" style="margin-bottom:10px">
-      <span class="lbl">Beim Start an, bleibt dauerhaft an</span>
-      <input type="checkbox" id="w-always-on" onchange="snd_onWifiAlwaysOnChange()">
-    </div>
-    <button class="btn btn-p" onclick="snd_saveWifi()">Speichern</button>
-    <div style="font-size:12px;color:var(--sub);margin-top:8px">
-      Modul ist nach jedem Einschalten sofort per WLAN erreichbar, ohne
-      GPIO13-Bootpin oder manuellen Schalter. Ist diese Option aktiv, wirken
-      "WLAN automatisch bei Signalverlust" weiter unten sowie der GPIO13-
-      Bootpin nicht mehr (dort ausgegraut). Eine Aenderung hier wird zwar
-      sofort gespeichert, wirkt sich aber wie die anderen Einstellungen auf
-      dieser Seite erst ab dem naechsten Neustart des Moduls aus - das WLAN
-      bleibt also bis dahin im aktuellen Zustand.
-    </div>
-  </div>
-
-  <!-- Manueller WLAN-Schalter - schaltet den AP sofort ein/aus, ohne
-       Neustart und ohne das Boot-Verhalten (WifiPin/GPIO13) zu aendern
-       (siehe handleApiWifiEnable() in WebServerManager.cpp). -->
-  <div class="card" id="c-wifi-now" style="margin-top:10px">
-    <div class="card-title">WLAN jetzt</div>
-    <div class="row" style="margin-bottom:10px">
-      <span class="lbl">Status</span>
-      <span id="wifi-status-now">-</span>
-    </div>
-    <button class="btn btn-s" id="wifi-toggle-btn" onclick="toggleWifiNow()">...</button>
-    <div style="font-size:12px;color:var(--sub);margin-top:8px">
-      Schaltet den WLAN-Access-Point sofort ein oder aus - wirkt nur fuer die
-      aktuelle Laufzeit, ohne Einfluss auf das Verhalten beim naechsten
-      Einschalten des Moduls.
-    </div>
-  </div>
-
-  <!-- WLAN automatisch aktivieren, wenn ueber die eingestellte Zeit kein
-       gueltiges RC-Signal anliegt (siehe wifiFailsafeCheck() in
-       ESP32-RC-Sound.ino) - z.B. wenn kein Sender gebunden ist. -->
-  <div class="card" id="c-wifi-auto" style="margin-top:10px">
-    <div class="card-title">WLAN automatisch bei Signalverlust</div>
-    <div id="sb-wifi-auto-overridden-hint" class="hidden" style="font-size:12px;color:var(--yellow);margin-bottom:8px">
-      Wirkungslos, solange "WLAN dauerhaft aktiv" oben eingeschaltet ist.
-    </div>
-    <div class="row" style="margin-bottom:10px">
-      <span class="lbl">Aktivieren</span>
-      <input type="checkbox" id="w-auto-enable">
-    </div>
-    <div class="row">
-      <span class="lbl">Timeout ohne RC-Signal (s)</span>
-      <input type="number" id="w-auto-timeout" min="5" max="240" style="width:100px">
-    </div>
-    <button class="btn btn-p" style="margin-top:10px" onclick="snd_saveWifi()">Speichern</button>
-    <div style="font-size:12px;color:var(--sub);margin-top:8px">
-      Schaltet das WLAN automatisch ein, wenn ueber die eingestellte Zeit kein
-      gueltiges RC-Signal (CRSF/SBUS) anliegt. Bleibt danach an, bis es
-      manuell ausgeschaltet wird oder das Modul neu startet - kein
-      "Flackern", wenn das Signal zwischenzeitlich zurueckkehrt.
-    </div>
-  </div>
 </div><div id="stab-debug">
   <div class="card">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
@@ -1071,32 +863,19 @@ select.miss{border-color:var(--red)}
     <div id="dbg-wav"></div>
   </div>
   <div class="card">
-    <div class="card-title">GPS (Port B oder C)</div>
-    <div id="dbg-gps"></div>
-  </div>
-  <div class="card">
     <div class="card-title">S.Port Diagnose</div>
     <div id="dbg-sport-diag"></div>
-  </div>
-  <div class="card">
-    <div class="card-title">CRSF Diagnose</div>
-    <div id="dbg-crsf-diag"></div>
-  </div>
-  <div class="card">
-    <div class="card-title">Konfiguration</div>
-    <div id="dbg-cfg" class="mono" style="line-height:1.9;color:var(--sub)"></div>
   </div>
 </div></div>
 
   <div class="card" id="c-kombi">
-    <div class="card-title">Platine <span style="color:var(--orange,#e3932a);font-size:10px;border:1px solid currentColor;border-radius:4px;padding:0 4px">NEU</span></div>
+    <div class="card-title">Platine</div>
     <div class="row"><label>Platine</label><select id="k-board"><option value="0">Multiswitch-Sound (DevKitC-1)</option><option value="1">RC-Sound-SD (S3-Zero)</option></select></div>
     <div id="k-board-help" style="font-size:12px;color:var(--sub);margin:4px 0 8px">Multiswitch-Sound: 8 Ausgänge. RC-Sound-SD: nur Sound, ohne Ausgänge. Wirkt nach einem Neustart.</div>
     <div class="row" id="k-led-row"><label>Status-LED</label><select id="k-led"><option value="48">IO48 (DevKitC-1 v1.0)</option><option value="38">IO38 (DevKitC-1 v1.1)</option></select></div>
     <div id="k-led-help" style="font-size:12px;color:var(--sub);margin:4px 0 8px">Bleibt die Status-LED dunkel, auf IO38 umstellen. Wirkt nach einem Neustart.</div>
     <button class="btn btn-primary" onclick="saveKombi()">Speichern</button>
   </div>
-<span id="sb-hv" hidden></span>
 <div class="snd"><div id="toast"></div></div>
 </main>
 
@@ -1683,7 +1462,6 @@ async function onMkanChange(g){
   await api('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify(body)});
 }
-async function saveRc(){} // nicht mehr per Button benoetigt
 async function saveWifi(){
   const ip=$('inp-ip').value.trim();
   await api('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},
@@ -1696,7 +1474,7 @@ async function saveWifi(){
   alert('WiFi gespeichert. Verbinde in 5s mit '+ip+'…');
 }
 
-// ─── WLAN jetzt (NEU v2.00) ────────────────────────────────────────────
+// ─── WLAN jetzt ────────────────────────────────────────────
 // Wirkt sofort, ohne Neustart und ohne die Konfiguration zu speichern
 // (siehe handleWifi() in webui.h) - unabhängig vom Auto-Failsafe unten.
 async function toggleWifi(enable){
@@ -1900,7 +1678,7 @@ async function pollDebug(){
   }
   $('debug-body').innerHTML=html;
 
-  // CRSF-Diagnose (NEU v2.00) - bei SBUS bleiben die Zaehler auf 0
+  // CRSF-Diagnose - bei SBUS bleiben die Zaehler auf 0
   if(d.crsf_diag){
     const c=d.crsf_diag;
     let ch='';
@@ -1955,7 +1733,6 @@ showOutList();
 </script>
 <script>
 var cfg={}, dbg={}, curSnd=1, lipoTmr=0;
-var TABS=['motor','sounds','settings','wifi','lipo','debug'];
 
 // ─── Toast ────────────────────────────────────────────────────────────────
 var toastTmr=0;
@@ -1988,26 +1765,6 @@ function toast(msg,err){
   toastTmr=setTimeout(function(){el.className=err?'err':'';},2200);
 }
 
-// ─── Tab-Navigation ───────────────────────────────────────────────────────
-function snd_showTab(t){
-  TABS.forEach(function(n){
-    var el=document.getElementById('stab-'+n);
-    if(el) el.className=(n===t?'':'hidden');
-  });
-  document.querySelectorAll('.tab').forEach(function(el,i){
-    el.className='tab'+(TABS[i]===t?' active':'');
-  });
-  // "wifi" ist hier mit aufgenommen, damit die Karte "WLAN jetzt" den
-  // aktuellen AP-/RC-Signal-Zustand zeigt (kommt ueber /api/debug, siehe
-  // dbg.wifi in loadDebug()/renderWifiLiveStatus()).
-  if(t==='debug'||t==='lipo'||t==='wifi') loadDebug();
-  clearInterval(lipoTmr); lipoTmr=0;
-  if(t==='lipo'||t==='debug'||t==='wifi') lipoTmr=setInterval(loadDebug,2000);
-  // Datei-Status (vorhanden/Groesse) beim Betreten von Motor/Sounds aktuell
-  // halten - z.B. wenn parallel per SD-Backup/-Karte etwas geaendert wurde.
-  if(t==='motor'||t==='sounds') loadSoundFileStatus();
-  if(t==='store') loadSoundLib();
-}
 
 // ─── XHR-Helfer ──────────────────────────────────────────────────────────
 function xget(url,_,cb){
@@ -2073,26 +1830,9 @@ function fillEkCh(id){
 // Liste - Reihenfolge/Index kommt direkt vom Geraet (s.portb_options,
 // ";"-getrennt, siehe uartRoleOptions() in RC_Common/uart_roles.h),
 // damit Web-UI und CRSF/Lua-Menue garantiert dieselbe Liste zeigen.
-function fillSelFlat(id,namesStr){
-  var sel=document.getElementById(id); if(!sel)return;
-  sel.innerHTML='';
-  if(!namesStr)return;
-  namesStr.split(';').forEach(function(name,i){
-    var opt=document.createElement('option');
-    opt.value=i; opt.textContent=name; sel.appendChild(opt);
-  });
-}
 function fillModAdr(){
   var sel=document.getElementById('mod-adr'); sel.innerHTML='';
   for(var i=0;i<=20;i++){var o=document.createElement('option');o.value=i;o.textContent=i;sel.appendChild(o);}
-}
-// Die 3 MKan-Gruppenadressen (config.EK_Gruppen_Adresse[0..2]) - wie
-// mod-adr eine WM/CRSF-Adresse 0-20, zusaetzlich "Deaktiviert" (255), damit
-// eine ungenutzte Gruppe bewusst abgeschaltet werden kann.
-function fillGroupAdr(id){
-  var sel=document.getElementById(id); sel.innerHTML='';
-  for(var i=0;i<=20;i++){var o=document.createElement('option');o.value=i;o.textContent=i;sel.appendChild(o);}
-  var od=document.createElement('option');od.value=255;od.textContent='Deaktiviert';sel.appendChild(od);
 }
 
 // ─── Hilfsfunktionen ────────────────────────────────────────────────────
@@ -2103,13 +1843,12 @@ function slUpd(sid,lid){var v=gv(sid);document.getElementById(lid).textContent=v
 function slSet(sid,lid,v){sv(sid,v);if(lid)document.getElementById(lid).textContent=v;}
 
 // ─── RC-System / HW-Config bedingte Felder ──────────────────────────────
+// SBUS: Einkanal-Karten, CRSF: Sound-Adresse (RC-System kommt aus /api/sconfig)
 function onRcSys(){
-  var crsf=(gi('rc-sys')>=4);
+  var crsf=((cfg.settings&&cfg.settings.rc_system)>=4);
   document.getElementById('c-ekch').className='card'+(crsf?' hidden':'');
   document.getElementById('c-ekmo').className='card'+(crsf?' hidden':'');
   document.getElementById('c-madr').className='card'+(crsf?'':' hidden');
-  document.getElementById('c-mkan').className='card'+(crsf?'':' hidden');
-  document.getElementById('c-sbusgrp').className='card'+(crsf?' hidden':'');
 }
 // ─── Sound-Tabs ──────────────────────────────────────────────────────────
 // NEU: eigener Name je Sound (max. 16 Zeichen), Nummer bleibt davor
@@ -2152,7 +1891,6 @@ function selSnd(n){
 function loadConfig(){
   xget('/api/sconfig',0,function(resp){
     try{cfg=JSON.parse(resp);}catch(e){toast('Ladefehler',1);return;}
-    (document.getElementById('sb-hv')||{}).textContent='v'+cfg.version;
     var m=cfg.motor;
     sv('m-mode',m.mode); sv('m-toggle',m.toggle);
     sv('m-src',m.source); sv('m-spd',m.speed_src);
@@ -2164,24 +1902,8 @@ function loadConfig(){
     slSet('m-dead','lv-m-dead',m.deadband);
     if(cfg.sounds) selSnd(curSnd);
     var s=cfg.settings;
-    sv('rc-sys',s.rc_system); sv('ek-ch',s.ek_channel);
-    sv('ek-mode',s.ek_mode); sv('mod-adr',s.modul_adr);
-    sv('mkan-adr0',s.mkan_adr0); sv('mkan-adr1',s.mkan_adr1);
-    sv('sbusgrp-ch0',s.sbusgrp_ch0); sv('sbusgrp-mode0',s.sbusgrp_mode0);
-    sv('sbusgrp-ch1',s.sbusgrp_ch1); sv('sbusgrp-mode1',s.sbusgrp_mode1);
-    sv('mkan-adr2',s.mkan_adr2); sv('sbusgrp-ch2',s.sbusgrp_ch2); sv('sbusgrp-mode2',s.sbusgrp_mode2);
+    sv('ek-ch',s.ek_channel); sv('ek-mode',s.ek_mode); sv('mod-adr',s.modul_adr);
     onRcSys();
-    var w=cfg.wifi;
-    sv('w-ssid',w.ssid); sv('w-pass',w.pass||'');
-    sv('w-ip',w.ip); sv('w-dev',w.device);
-    // "WLAN dauerhaft an" (persistiert, siehe c-wifi-always) - Default AN
-    var wao=document.getElementById('w-always-on');
-    if(wao) wao.checked = (w.always_on===undefined) ? true : !!w.always_on;
-    // WLAN-Failsafe-Einstellungen (persistiert, siehe c-wifi-auto)
-    var wae=document.getElementById('w-auto-enable');
-    if(wae) wae.checked = !!w.auto_enable;
-    sv('w-auto-timeout', w.auto_timeout);
-    snd_onWifiAlwaysOnChange();
     var sp=cfg.sport;
     fillPid('pid0',sp.poll_id0); fillPid('pid1',sp.poll_id1);
     rcFillSelect(document.getElementById('psrc'),RC_SPORT_SRC,sp.sport_src||0);
@@ -2192,7 +1914,7 @@ function loadConfig(){
 function loadDebug(){
   xget('/api/debug',0,function(resp){
     try{dbg=JSON.parse(resp);}catch(e){return;}
-    renderDbg(); renderLipo(); renderWifiLiveStatus();
+    renderDbg(); renderLipo();
   });
 }
 function renderDbg(){
@@ -2214,17 +1936,6 @@ function renderDbg(){
     });
     wv.innerHTML=h;
   }
-  var gp=document.getElementById('dbg-gps');
-  if(gp&&dbg.gps){
-    var g=dbg.gps;
-    if(!g.active && !g.pinConflict){gp.innerHTML='<div class="row"><span class="lbl">Status</span><span class="badge bg-r">GPS ist aus (weder Port B noch Port C)</span></div>';}
-    else if(g.pinConflict){gp.innerHTML='<div class="row"><span class="lbl">Status</span><span class="badge bg-r">deaktiviert</span></div>'+
-      '<div style="font-size:11px;color:var(--sub);margin-top:8px">GPIO27-Konflikt: Port C (GPS) + SBUS gleichzeitig gewaehlt - GPIO27 wird von SBUS UND GPS beansprucht. GPS bleibt deaktiviert, SBUS hat Vorrang. Fuer GPS bitte Einkanal/RC-System auf CRSF stellen.</div>';}
-    else{gp.innerHTML='<div class="row"><span class="lbl">Baudrate</span><span style="font-family:var(--mono)">'+(g.auto?'Auto ':'')+(g.locked?g.baud:'sucht …')+'</span></div>'+
-      '<div class="row"><span class="lbl">Fix</span><span class="badge '+(g.fix?'bg-g':'bg-r')+'">'+(g.fix?'OK':'kein Fix')+'</span></div>'+
-      '<div class="row"><span class="lbl">Satelliten</span><span style="font-family:var(--mono)">'+g.sats+'</span></div>'+
-      '<div class="row"><span class="lbl">Geschwindigkeit</span><span style="font-family:var(--mono)">'+g.speed+' km/h</span></div>';}
-  }
   // S.Port Diagnose (Learning aus ESP32-GPS-Telemetry): zeigt nicht nur
   // online/offline, sondern WARUM ein Sensor ggf. nicht online geht.
   var sd=document.getElementById('dbg-sport-diag');
@@ -2238,35 +1949,10 @@ function renderDbg(){
       '<div class="row"><span class="lbl">Letzte Poll-ID (Echo)</span><span style="font-family:var(--mono)">'+s.last_poll_id+'</span></div>';
     var hint='';
     if(s.raw_bytes==0) hint='Es kommen ueberhaupt keine Bytes an - Verkabelung/Diode/Baudrate (57600, invertiert) pruefen.';
-    else if(s.valid_frames==0 && s.no_response>0) hint='Polls werden gesendet, aber es kommt nie ein gueltiges DATA_FRAME zurueck - passt die konfigurierte Physical ID (Seite 12) zu den tatsaechlich angeschlossenen FLVSS/MLVSS-Sensoren?';
+    else if(s.valid_frames==0 && s.no_response>0) hint='Polls werden gesendet, aber es kommt nie ein gueltiges DATA_FRAME zurueck - passt die eingestellte Sensor-ID (Reiter LiPo) zu den tatsaechlich angeschlossenen FLVSS/MLVSS-Sensoren?';
     else if(s.crc_errors>s.valid_frames) hint='Viele CRC-Fehler im Verhaeltnis zu gueltigen Frames - deutet auf Stoerungen oder eine wacklige Verbindung hin.';
     if(hint) h+='<div style="font-size:11px;color:var(--sub);margin-top:8px">'+hint+'</div>';
     sd.innerHTML=h;
-  }
-  // CRSF Diagnose (Learning aus ESP32-GPS-Telemetry)
-  var cd=document.getElementById('dbg-crsf-diag');
-  if(cd&&dbg.crsf_diag){
-    var c=dbg.crsf_diag;
-    var h2='<div class="row"><span class="lbl">Rohbytes empfangen</span><span style="font-family:var(--mono)">'+c.raw_bytes+'</span></div>'+
-      '<div class="row"><span class="lbl">G&uuml;ltige Frames</span><span style="font-family:var(--mono)">'+c.valid_frames+'</span></div>'+
-      '<div class="row"><span class="lbl">CRC-Fehler</span><span style="font-family:var(--mono)">'+c.crc_errors+'</span></div>'+
-      '<div class="row"><span class="lbl">Device-Pings erhalten</span><span style="font-family:var(--mono)">'+c.device_pings+'</span></div>'+
-      '<div class="row"><span class="lbl">Parameter-Reads erhalten</span><span style="font-family:var(--mono)">'+c.param_reads+'</span></div>'+
-      '<div class="row"><span class="lbl">Parameter-Writes erhalten</span><span style="font-family:var(--mono)">'+c.param_writes+'</span></div>';
-    var hint2='';
-    if(c.raw_bytes==0) hint2='Es kommen ueberhaupt keine Bytes an - TX/RX vertauscht oder RC-System nicht auf CRSF gestellt?';
-    else if(c.device_pings==0) hint2='Es kommen Bytes/Frames an, aber noch kein Device-Ping vom Sender - "Sensoren entdecken"/Geraeteliste am Sender einmal ausloesen.';
-    if(hint2) h2+='<div style="font-size:11px;color:var(--sub);margin-top:8px">'+hint2+'</div>';
-    cd.innerHTML=h2;
-  }
-  var dc=document.getElementById('dbg-cfg');
-  if(dc&&cfg.motor&&cfg.settings){
-    var m=cfg.motor,s=cfg.settings;
-    dc.innerHTML=
-      'RC-Sys:'+s.rc_system+' EK-Ch:'+s.ek_channel+'<br>'+
-      'Motor-Start:'+m.source+' Speed:'+m.speed_src+'<br>'+
-      'Rampe:'+m.ramp+' Totband:'+m.deadband+'<br>'+
-      'S.Port:0x'+(cfg.sport?cfg.sport.poll_id0:'?')+'/0x'+(cfg.sport?cfg.sport.poll_id1:'?');
   }
 }
 function renderLipo(){
@@ -2591,76 +2277,6 @@ function libUpload(files){
     uploadWav(list.shift(),'',st,pr,function(){ next(); });
   })();
 }
-function saveSettings(){
-  var d={
-    rc_system:gi('rc-sys'),   ek_channel:gi('ek-ch'),
-    ek_mode:gi('ek-mode'),    modul_adr:gi('mod-adr'),
-    mkan_adr0:gi('mkan-adr0'), mkan_adr1:gi('mkan-adr1'),
-    sbusgrp_ch0:gi('sbusgrp-ch0'), sbusgrp_mode0:gi('sbusgrp-mode0'),
-    sbusgrp_ch1:gi('sbusgrp-ch1'), sbusgrp_mode1:gi('sbusgrp-mode1'),
-    mkan_adr2:gi('mkan-adr2'), sbusgrp_ch2:gi('sbusgrp-ch2'), sbusgrp_mode2:gi('sbusgrp-mode2')
-  };
-  xpost('/api/sconfig',d,function(r){
-    // Kein zusaetzliches /save noetig - handleApiConfigPost() markiert die
-    // Konfiguration serverseitig als "dirty", der eigentliche NVS-Schreib-
-    // vorgang folgt automatisch ueber die debounced+cooldown-geschuetzte
-    // Pruefung in loop() (seit v7.16, siehe dortigen Kommentar) - genau wie
-    // bei /api/sound.
-    try{var p=JSON.parse(r);if(p.ok){
-      // Komplett neu von /api/config laden statt nur die gerade gesendeten
-      // Felder lokal zu uebernehmen: "restart_pending" wird vom Server
-      // berechnet (nicht Teil von d) und muss deshalb aktualisiert werden,
-      // damit der Neustart-Hinweis sofort stimmt, ohne dass man die Seite
-      // neu laden muss.
-      loadConfig();
-      toast('Einstellungen gespeichert');return;}}catch(e){}
-    toast('Fehler',1);
-  });
-}
-
-// ─── Konfiguration Export/Import ─────────────────────────────────────────
-// Export: liest /api/config (dieselbe JSON-Struktur, die auch loadConfig()
-// nutzt) und bietet sie als Datei zum Download an - ganz normaler Download
-// im echten Browser des Nutzers (dieser Webserver laeuft auf dem Modul
-// selbst, keine Sandbox-Einschraenkung wie in einer Vorschau-Umgebung).
-function snd_exportConfig(){
-  xget('/api/sconfig',0,function(resp){
-    var text=resp;
-    try{ text=JSON.stringify(JSON.parse(resp),null,2); }catch(e){ /* notfalls Rohtext exportieren */ }
-    var name='esp32-rc-sound-config';
-    var dev=gv('w-dev');
-    if(dev) name+='-'+dev.replace(/[^A-Za-z0-9_-]+/g,'_');
-    name+='.json';
-    var blob=new Blob([text],{type:'application/json'});
-    var url=URL.createObjectURL(blob);
-    var a=document.createElement('a');
-    a.href=url; a.download=name;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function(){URL.revokeObjectURL(url);},1000);
-    toast('Konfiguration exportiert');
-  });
-}
-
-// Import: Datei einlesen, grob validieren, bestaetigen lassen (WLAN-Zugangs-
-// daten werden mit ueberschrieben), dann Schritt fuer Schritt einspielen.
-function snd_importConfigFile(file){
-  if(!file) return;
-  var reader=new FileReader();
-  reader.onload=function(){
-    var data;
-    try{ data=JSON.parse(reader.result); }catch(e){ toast('Ungueltige JSON-Datei',1); return; }
-    if(!data||!data.settings||!data.motor||!data.sounds){
-      toast('Datei enthaelt keine gueltige Modul-Konfiguration',1); return;
-    }
-    if(!confirm('Aktuelle Konfiguration (inkl. WLAN-Zugangsdaten) durch die Datei ersetzen?')) return;
-    snd_importConfigData(data);
-  };
-  reader.onerror=function(){ toast('Datei konnte nicht gelesen werden',1); };
-  reader.readAsText(file);
-  // Sonst laesst sich dieselbe Datei kein zweites Mal auswaehlen (onchange
-  // feuert bei unveraendertem value nicht erneut).
-  document.getElementById('sb-cfg-import-file').value='';
-}
 
 function stripUndef(o){
   Object.keys(o).forEach(function(k){ if(o[k]===undefined) delete o[k]; });
@@ -2790,63 +2406,6 @@ function sdDeleteSelected(){
   });
 }
 
-// Firmware-Update per WLAN (OTA) - echtes multipart/form-data wie beim
-// Sound-Upload (uploadSoundFile()), aber an /api/otaupdate; nach Erfolg
-// startet das Modul selbst neu (siehe RC_Common/web_common.cpp) - die Verbindung bricht dabei kurz ab, das wird dem
-// Nutzer hier erklaert statt als Fehler angezeigt.
-function snd_uploadOtaFile(file){
-  // v1.19: gleicher abgesicherter Weg wie im Schaltteil (uploadOtaFile())
-  uploadOtaFile(file);
-}
-
-// Graut die Auto-Failsafe-Karte aus, solange "WLAN dauerhaft an" aktiv ist -
-// diese Einstellungen wirken dann nicht (siehe wifiFailsafeCheck()).
-function snd_onWifiAlwaysOnChange(){
-  var always = document.getElementById('w-always-on');
-  var on = always ? always.checked : false;
-  var hint = document.getElementById('sb-wifi-auto-overridden-hint');
-  if(hint) hint.className = on ? '' : 'hidden';
-  ['w-auto-enable','w-auto-timeout'].forEach(function(id){
-    var el=document.getElementById(id);
-    if(el){ el.disabled=on; el.style.opacity = on ? '0.5' : '1'; }
-  });
-}
-function snd_saveWifi(){
-  var d={ ssid:gv('w-ssid'), pass:gv('w-pass'), ip:gv('w-ip'), device:gv('w-dev'),
-          wifi_always_on: document.getElementById('w-always-on').checked?1:0,
-          wifi_auto_enable: document.getElementById('w-auto-enable').checked?1:0,
-          wifi_auto_timeout: gi('w-auto-timeout') };
-  xpost('/api/sconfig',d,function(r){
-    try{var p=JSON.parse(r);if(p.ok){
-      if(cfg.wifi) cfg.wifi=Object.assign(cfg.wifi,{ssid:d.ssid,pass:d.pass,ip:d.ip,device:d.device,
-        always_on:d.wifi_always_on,auto_enable:d.wifi_auto_enable,auto_timeout:d.wifi_auto_timeout});
-      toast('WiFi gespeichert');return;}}catch(e){}
-    toast('Fehler',1);
-  });
-}
-// Manueller WLAN-Schalter (Karte "WLAN jetzt") - schaltet ueber
-// /api/wifi_enable sofort um, ohne die Konfiguration zu beruehren.
-function toggleWifiNow(){
-  var turnOn = !(dbg.wifi && dbg.wifi.active);
-  xpost('/api/wifi_enable',{on:turnOn},function(r){
-    try{
-      var d=JSON.parse(r);
-      dbg.wifi = dbg.wifi || {}; dbg.wifi.active = d.active;
-      renderWifiLiveStatus();
-      toast(d.active?'WLAN eingeschaltet':'WLAN ausgeschaltet');
-    }catch(e){ toast('Fehler',1); }
-  });
-}
-// Zeigt den aktuellen (Laufzeit-)WLAN-Zustand aus dbg.wifi (kommt ueber
-// /api/debug, siehe loadDebug() - wird beim Betreten des Tabs "WiFi" und
-// danach alle 2s aktualisiert, siehe snd_showTab()).
-function renderWifiLiveStatus(){
-  var active = !!(dbg.wifi && dbg.wifi.active);
-  var st=document.getElementById('wifi-status-now');
-  var btn=document.getElementById('wifi-toggle-btn');
-  if(st) st.textContent = active ? 'Ein' : 'Aus';
-  if(btn) btn.textContent = active ? 'WLAN jetzt ausschalten' : 'WLAN jetzt einschalten';
-}
 // S.Port Physical ID als Auswahl (Liste aus /rc_common.js), Wert = Poll-Byte hex
 function fillPid(id,cur){
   var el=document.getElementById(id); if(!el) return;
@@ -2869,13 +2428,12 @@ function saveLipo(){
 fillSel('m-src', srcGroups());
 fillSel('m-spd', spdGroups());
 fillSel('s-src', srcGroups());
-fillEkCh('ek-ch'); fillModAdr(); fillGroupAdr('mkan-adr0'); fillGroupAdr('mkan-adr1'); fillGroupAdr('mkan-adr2');
-fillEkCh('sbusgrp-ch0'); fillEkCh('sbusgrp-ch1'); fillEkCh('sbusgrp-ch2'); buildSndTabs();
+fillEkCh('ek-ch'); fillModAdr(); buildSndTabs();
 loadConfig();
 loadSoundFileStatus(); // Datei-Status initial laden (Tab "Motor" ist beim Start aktiv)
 </script>
 <script>
-// ── Zusammenfuehrung (nur Pruefstand): Reiter, Karten verschieben ──
+// ── Zusammenfuehrung: Reiter, Sound-Karten in die Reiter verschieben ──
 (function(){
   var TABS8=['overview','outputs','motor','sounds','store','rc','funk','wifi','lipo','debug'];   // v1.10: Funk
   window.showTab=function(t){
@@ -2911,9 +2469,7 @@ loadSoundFileStatus(); // Datei-Status initial laden (Tab "Motor" ist beim Start
   var rcT=document.getElementById('tab-rc');rcT.appendChild(document.getElementById('c-kombi'));
   // SD-Sicherung in den Reiter WiFi (hinter die Karte Konfiguration sichern)
   var sbBk=document.getElementById('c-cfgbackup');
-  if(sbBk){sbBk.querySelector('.card-title').textContent='Sicherung auf der SD-Karte';
-    Array.prototype.slice.call(sbBk.children).forEach(function(ch,i){if(i>0&&i<5)ch.remove();});
-    var cb=card('#tab-wifi','Konfiguration sichern');var w=wrap(sbBk);if(cb)cb.parentNode.insertBefore(w,cb.nextSibling);else document.getElementById('tab-wifi').appendChild(w);}
+  if(sbBk){var cb=card('#tab-wifi','Konfiguration sichern');var w=wrap(sbBk);if(cb)cb.parentNode.insertBefore(w,cb.nextSibling);else document.getElementById('tab-wifi').appendChild(w);}
   // Sound-Diagnose in den Reiter Debug
   ['BUS Kan','WAV Dateien','S.Port Diagnose'].forEach(function(t){var c=card('#stab-debug',t);if(c)document.getElementById('tab-debug').appendChild(wrap(c));});
   // v1.22: Platine; RC-Sound-SD ohne Ausgaenge und mit fester LED (IO21)

@@ -50,7 +50,6 @@ extern char          g_wifi_pass[64];
 extern char          g_wifi_ip[16];
 extern char          g_device_name[24];   // NEU V1.4
 extern const uint16_t Version;            // Firmware-Version (z.B. 140 = v1.4)
-extern const char*   AP_IP_STR;
 extern uint8_t       wm_prop_value[8];   // NEU v0.14
 extern void          storageSave();
 extern void          nvsSave();
