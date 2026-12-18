@@ -97,8 +97,8 @@
 // "Version", Version (Zahl) als CRSF "Parameter Version Number" und in der
 // Web-UI. Der static_assert verhindert, dass beide auseinanderlaufen
 // (bis v1.14 stand im Lua fest "v1.11").
-#define FW_VERSION "1.29"
-constexpr uint16_t Version = 129; // 1.29 - CRSF Parameter Version Number
+#define FW_VERSION "1.30"
+constexpr uint16_t Version = 130; // 1.30 - CRSF Parameter Version Number
 // v1.27: Soundausgabe auf den neuen I2S-Treiber (driver/i2s_std.h).
 // v1.25: Fix Lua-Puffer fuer lange Auswahlfelder (RC_Common 1.8.1).
 // v1.24: Failsafe je Ausgang (Aus/Halten/An/Blinken langsam/schnell/Blitz +

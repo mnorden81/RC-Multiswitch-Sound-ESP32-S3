@@ -1704,7 +1704,7 @@ async function pollDebug(){
     if(p.c_dup) ph2+='<b style="color:#c00">UART C aus: gleiche Rolle wie UART B</b><br>';
     if(p.sport){
       p.sport.forEach((s,i)=>{
-        ph2+=`LiPo ${i+1}: `+(s.online?`${s.cells}S, ${s.total.toFixed(2)} V, min. Zelle ${s.min.toFixed(2)} V`:'keine Antwort')+'<br>';
+        ph2+=`LiPo ${i+1}`+(s.id?` (ID ${s.id})`:'')+': '+(s.online?`${s.cells}S, ${s.total.toFixed(2)} V, min. Zelle ${s.min.toFixed(2)} V`:'keine Antwort')+'<br>';
       });
       ph2+=`S.Port Polls: ${p.sport_polls}, Bytes: ${p.sport_bytes}, Frames: ${p.sport_frames}, CRC-Fehler: ${p.sport_crc}<br>`;
     }
@@ -1952,6 +1952,19 @@ function renderDbg(){
     else if(s.valid_frames==0 && s.no_response>0) hint='Polls werden gesendet, aber es kommt nie ein gueltiges DATA_FRAME zurueck - passt die eingestellte Sensor-ID (Reiter LiPo) zu den tatsaechlich angeschlossenen FLVSS/MLVSS-Sensoren?';
     else if(s.crc_errors>s.valid_frames) hint='Viele CRC-Fehler im Verhaeltnis zu gueltigen Frames - deutet auf Stoerungen oder eine wacklige Verbindung hin.';
     if(hint) h+='<div style="font-size:11px;color:var(--sub);margin-top:8px">'+hint+'</div>';
+    // v1.30: erkannte Werte (GPS, Vario, FAS ...) und Bus-Scan, Zeilen aus /rc_common.js (RC_Common 1.9.3)
+    if(s.bus){
+      var L=rcSportBusRows(s.bus);
+      h+='<div style="margin-top:10px;font-weight:600">Telemetrie aus dem S.Port</div>';
+      if(!L.length)h+='<div style="font-size:12px;color:var(--sub)">Au&szlig;er LiPo-Zellen keine Werte erkannt.</div>';
+      L.forEach(function(r){h+='<div class="row"><span class="lbl">'+r[0]+'</span><span style="font-family:var(--mono)">'+r[1]+'</span></div>';});
+    }
+    if(s.scan){
+      h+='<div style="margin-top:10px;font-weight:600">Bus-Scan (alle 28 IDs, '+s.scan.polls+' Abfragen)</div>';
+      var R=rcSportScanRows(s.scan);
+      if(!R.length)h+='<div style="font-size:12px;color:var(--sub)">Noch keine Antwort. Ein Durchlauf dauert etwa 2,5 s.</div>';
+      R.forEach(function(r){h+='<div class="row"><span class="lbl">'+r[0]+'</span><span>'+r[1]+'</span></div>';});
+    }
     sd.innerHTML=h;
   }
 }
@@ -1966,7 +1979,7 @@ function renderLipo(){
   var sp=dbg.sport,h='';
   sp.packs.forEach(function(p,i){
     h+='<div style="margin-bottom:14px">';
-    h+='<div class="row"><span style="font-weight:700">Pack '+(i+1)+'</span>';
+    h+='<div class="row"><span style="font-weight:700">Pack '+(i+1)+(p.id?' (ID '+p.id+')':'')+'</span>';
     h+='<span class="badge '+(p.online?'bg-g':'bg-s')+'">'+(p.online?'online':'offline')+'</span></div>';
     if(p.online){
       h+='<div class="row"><span class="lbl">Gesamt</span><span style="font-weight:700">'+p.total.toFixed(2)+' V</span></div>';

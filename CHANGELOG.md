@@ -2,6 +2,14 @@
 
 Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben. v1.14 ist auf der Platine getestet (01.12.2026). Seit v1.17 entsteht das Release für den Web-Flasher automatisch, sobald eine neue Version oben in dieser Datei auf main landet (wie bei den anderen Modulen).
 
+## v1.30 (RC_Common 1.9.3)
+- **S.Port wie bei FrSky (aus der Sound-Basis v7.40–v7.43):** Das Modul pollt jede ID, die am S.Port-Bus antwortet, nicht mehr nur die zwei LiPo-IDs. Mehrere Sensoren an einer Leitung funktionieren wie an einem FrSky-Empfänger.
+- **Bis zu 6 LiPo-Sensoren:** „LiPo Sensor 1/2“ bleiben Pack 1/2, jeder weitere FLVSS mit eigener ID bekommt einen eigenen Pack mit eigener Zellen-Quelle (Basis + Pack-Nummer).
+- **Weitere Sensoren:** S.Port-GPS (Position, Höhe, Geschwindigkeit, Kurs, Satelliten; Vorrang vor einem NMEA-GPS), Vario, FAS (Spannung, Strom, Tank), Drehzahl, Temperatur T1/T2 (Quelle 10), Fahrtmesser. Telemetrie reihum, höchstens 2 Frames je 100 ms.
+- **Fix Lua-Menü (CRSF_ESP32 1.2.3):** Ordner werden in Chunks gesendet. Ein großer Ordner passte nicht ins 64-Byte-Paket und führte in der Sound-Basis zur Neustart-Schleife beim Laden des Lua.
+- Weboberfläche: Reiter LiPo und Debug zeigen alle erkannten Packs mit ID, die S.Port-Diagnose zeigt „Telemetrie aus dem S.Port“ und den Bus-Scan.
+- In der Sound-Basis auf Hardware getestet (2 FLVSS + GPS-Koordinator an einer Leitung). Im Multiswitch-Sound noch nicht auf Hardware getestet.
+
 ## v1.29
 - **Alte Reste der früheren Sound-Oberfläche entfernt.** Im Seitencode lag noch ein unsichtbarer Block der alten Sound-Seite, doppelt zum Schaltteil: zweite RC-System-Karte, MKan-/SBUS-Gruppenkarten des Soundteils, ein kompletter zweiter WLAN-Bereich (WiFi-Einstellungen, dauerhaft an, WLAN jetzt, automatisch), eine zweite OTA-Karte, Export/Import des Soundteils und die Debug-Karten GPS, CRSF und Konfiguration. Nichts davon war sichtbar, alles ist über die Reiter des Schaltteils weiter erreichbar.
 - Weiterhin in die Reiter verschoben werden nur noch die Sound-Karten, die gebraucht werden: Sound-Adresse bzw. Sound-Einkanal (RC-System), Sicherung auf der SD-Karte (WiFi), BUS Kanäle, WAV Dateien und S.Port Diagnose (Debug).

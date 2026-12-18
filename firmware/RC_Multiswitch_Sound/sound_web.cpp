@@ -682,10 +682,15 @@ static void handleDebug() {
     char lastPollHex[5];
     snprintf(lastPollHex, sizeof(lastPollHex), "0x%02X", sportGetLastPollId());
     j += "\"last_poll_id\":\"" + String(lastPollHex) + "\",";
+    j += "\"scan\":" + sportScanJson() + ",";   // v1.30: Bus-Scan (RC_Common 1.9.x)
+    j += "\"bus\":"  + sportBusJson()  + ",";   // v1.30: erkannte S.Port-Werte
     j += "\"packs\":[";
-    for (uint8_t i = 0; i < 2; i++) {
+    // v1.30: Pack 1/2 immer, Pack 3-6 nur wenn ein weiterer FLVSS erkannt wurde
+    for (uint8_t i = 0; i < SPORT_NUM_SENSORS; i++) {
+        if (i >= 2 && !sportPackPoll(i)) continue;
         if (i) j += ",";
-        j += "{\"online\":"  + String(lipoSensor[i].online ? "true" : "false") + ",";
+        j += "{\"id\":"      + String(sportPollToIndex(sportPackPoll(i)) + 1) + ",";
+        j += "\"online\":"  + String(lipoSensor[i].online ? "true" : "false") + ",";
         j += "\"cells\":"    + String(lipoSensor[i].cellCount)      + ",";
         j += "\"total\":"    + String(lipoSensor[i].totalVoltage, 2)+ ",";
         j += "\"min\":"      + String(lipoSensor[i].minCell, 3)     + ",";

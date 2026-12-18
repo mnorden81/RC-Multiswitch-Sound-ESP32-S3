@@ -35,6 +35,13 @@ PST.register('mock_ms_sound', function (variant, ctx) {
     d.wav = { loop: ok('loop'), shut: ok('shut'), start: ok('start'), s: d.wav.s.map(function (x, i) { return ok(String(i + 1)); }) };
     d.crsf_diag = { raw_bytes: Math.round(t * 1450) % 1e7, valid_frames: Math.round(t * 150) % 1e6, crc_errors: 0, device_pings: 3, param_reads: 41, param_writes: 2 };
     d.wifi = { active: apActive, bus_ok: true };
+    // v1.30: S.Port komplett (Beispiel: 2 FLVSS + GPS-Koordinator an einer Leitung)
+    if (d.sport) {
+      d.sport.bus = { gps: { lat: 51.2277, lon: 6.7735, alt: 38, kmh: 4.2, crs: 87.5 }, sats: 9 };
+      d.sport.scan = { polls: 900, ids: [{ id: 2, poll: 'A1', age: 40, frames: 310, d: [['0300', 310, '0C4D3122']] },
+        { id: 3, poll: '22', age: 70, frames: 305, d: [['0300', 305, '0C4A3122']] },
+        { id: 4, poll: '83', age: 90, frames: 120, d: [['0800', 60, '1E9F4B40'], ['0410', 15, '0000005B']] }] };
+    }
     return d;
   }
   // v1.20: Werkseinstellung fuer Schalt- und Soundteil, Sounds nur mit Haken.
