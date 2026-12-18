@@ -105,6 +105,11 @@ void soundLoadConfig() {
             sndDirty = true;
         }
     }
+    if (!isValidSpdSource(scfg.Source_Speed_Sound_0)) {   // v1.28: z. B. alter PWM-Pin 20-25
+        Serial.printf("Motor: ungueltige Speed-Quelle %d -> Deaktiviert (999)\n", scfg.Source_Speed_Sound_0);
+        scfg.Source_Speed_Sound_0 = 999;
+        sndDirty = true;
+    }
     defaultName(0, scfg.Sound_Name[0]);   // Motor behaelt seinen festen Namen
     Serial.println("Sound: Einstellungen aus NVS geladen.");
 }
@@ -293,28 +298,27 @@ void soundSetupLate() {
 }
 
 // ======== Typ-Mapping Quelle Motor/Sound EIN =========================
-// Typ: 0=BUS-L(0-15) 1=BUS-H(20-35) 2=PWM-L(40-45) 3=PWM-H(50-55)
-//      4=Pin(60-65) 5=Einkanal(70-77) 6=MKan(80-103) 7=Dauerbetrieb(200)
-//      8=Deaktiviert(999)
-// Diese Platine hat wie Hardware V3 der Sound-Basis keine PWM-/Pin-
-// Eingaenge: Typ 2-4 sind gueltige Werte (alte Sicherungen), schalten aber nie.
+// Typ: 0=BUS-L(0-15) 1=BUS-H(20-35) 5=Einkanal(70-77) 6=MKan(80-103)
+//      7=Dauerbetrieb(200) 8=Deaktiviert(999)
+// v1.28: nur Bus (SBUS oder CRSF), wie Sound Mini. Die Typen 2-4 (PWM-L
+// 40-45, PWM-H 50-55, Pin 60-65) der Sound-Basis entfallen; solche Werte aus
+// alten Sicherungen werden beim Laden/Import zu 999 (isValidEinSource()).
 static uint8_t einTyp(int c) {
     if(c==999)return 8; if(c==200)return 7;
     if(c>=MKAN_SRC_FIRST&&c<=MKAN_SRC_LAST)return 6; if(c>=70&&c<=77)return 5;
-    if(c>=60&&c<=65)return 4; if(c>=50&&c<=55)return 3;
-    if(c>=40&&c<=45)return 2; if(c>=20&&c<=35)return 1;
+    if(c>=20&&c<=35)return 1;
     if(c>=0&&c<=15)return 0; return 8;
 }
 bool isValidEinSource(int c) {
     return c==999 || c==200 ||
-           (c>=MKAN_SRC_FIRST&&c<=MKAN_SRC_LAST) || (c>=70&&c<=77) || (c>=60&&c<=65) ||
-           (c>=50&&c<=55) || (c>=40&&c<=45) || (c>=20&&c<=35) ||
-           (c>=0&&c<=15);
+           (c>=MKAN_SRC_FIRST&&c<=MKAN_SRC_LAST) || (c>=70&&c<=77) ||
+           (c>=20&&c<=35) || (c>=0&&c<=15);
 }
+// Quelle Speed: nur BUS-Kanal 0-15 oder Deaktiviert (999)
+bool isValidSpdSource(int c) { return c==999 || (c>=0&&c<=15); }
 static uint8_t einNr(int c) {
     if(c>=MKAN_SRC_FIRST&&c<=MKAN_SRC_LAST)return c-MKAN_SRC_FIRST+1; if(c>=70&&c<=77)return c-70+1;
-    if(c>=60&&c<=65)return c-60+1; if(c>=50&&c<=55)return c-50+1;
-    if(c>=40&&c<=45)return c-40+1; if(c>=20&&c<=35)return c-20+1;
+    if(c>=20&&c<=35)return c-20+1;
     if(c>=0&&c<=15)return c+1; return 1;
 }
 static int setEin(uint8_t t, uint8_t nr) {
@@ -330,16 +334,15 @@ static uint8_t einMaxNr(uint8_t t) {
 }
 
 // ── Typ-Mapping Quelle Speed: 0=BUS Kanal(0-15) 2=Deaktiviert(999) ─────
-static uint8_t spdTyp(int c) { if(c>=0&&c<=15)return 0; if(c>=20&&c<=25)return 1; return 2; }
-static uint8_t spdNr(int c)  { if(c>=0&&c<=15)return c+1; if(c>=20&&c<=25)return c-20+1; return 1; }
+static uint8_t spdTyp(int c) { return (c>=0&&c<=15) ? 0 : 2; }
+static uint8_t spdNr(int c)  { return (c>=0&&c<=15) ? c+1 : 1; }
 static int setSpd(uint8_t t, uint8_t nr) { uint8_t i=(nr>0)?nr-1:0; if(t==0)return min(i,(uint8_t)15); return 999; }
 
 // ======== Lua-Menue (Felder wie Sound-Basis v7.21, Hardware V3) ======
 static const char* EIN_SEL = "L;H;EK;MKan;Dauer;Aus";
 static uint8_t einSelVal(int cfg) {
     uint8_t t = einTyp(cfg);
-    // 0=L,1=H,5->2=EK,6->3=MKan,7->4=Dauer,8->5=Aus; PWM/Pin -> Aus
-    if (t == 2 || t == 3 || t == 4) return 5;
+    // 0=L,1=H,5->2=EK,6->3=MKan,7->4=Dauer,8->5=Aus
     if (t==5) return 2; if (t==6) return 3; if (t==7) return 4; if (t>=8) return 5;
     return t;
 }
@@ -408,9 +411,8 @@ static uint8_t luaGetSource(uint8_t s)              { return einSelVal(scfg.Sour
 static void    luaSetSource(uint8_t s, uint8_t v)   { scfg.Source_Start_Sound[s] = einSelWrite(v, scfg.Source_Start_Sound[s]); soundMarkDirty(); }
 static void luaShowChannel(uint8_t s, LuaView& v, char*) {
     uint8_t t = einTyp(scfg.Source_Start_Sound[s]);
-    bool noPin = (t == 2 || t == 3 || t == 4);
-    if (t == 7 || t == 8 || noPin) {
-        luaLockChannel(v);   // Dauerbetrieb/Aus/kein Pin: Kanal gesperrt
+    if (t == 7 || t == 8) {
+        luaLockChannel(v);   // Dauerbetrieb/Aus: Kanal gesperrt
     } else {
         v.max = einMaxNr(t);
     }
@@ -640,7 +642,7 @@ static void handleSound(uint8_t idx, XT_Wav_Class* snd) {
     }
 }
 
-// Quellen auswerten (Sound-Basis Config(), Hardware V3: keine PWM-/Pin-Eingaenge)
+// Quellen auswerten (Sound-Basis Config(), nur Bus: SBUS oder CRSF)
 static void evalSources() {
     for (int x=0; x<SND_NUM_SLOTS; x++) {
         int src = scfg.Source_Start_Sound[x];

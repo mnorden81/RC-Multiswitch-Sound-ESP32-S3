@@ -8,7 +8,9 @@
  *     Flash-Backup gehoeren dem Schaltteil (RC_Multiswitch_Sound.ino) und
  *     gelten fuer beide Teile gemeinsam.
  *   - Hardware V1/V2 (PWM- und Pin-Eingaenge), PWM-Skalierung, Port C als
- *     SoftwareSerial und der WifiPin (GPIO13) entfallen.
+ *     SoftwareSerial und der WifiPin (GPIO13) entfallen. Motor und Sounds
+ *     schalten nur ueber den Bus (SBUS oder CRSF); seit v1.28 auch ohne
+ *     Reste davon in Quellen-Listen und Weboberflaeche (wie Sound Mini).
  * Eigene Einstellungen des Soundteils: Motor, Sound 1-24 (Quelle, Lautstaerke,
  * Modus, Name), Sound-Adresse (CRSF), Einkanal Kanal/Mode (SBUS) und die
  * S.Port Poll-IDs. Gespeichert im NVS-Namensraum "snd".
@@ -102,6 +104,7 @@ void soundOnSbus(uint16_t ch);                       // SBUS, Kanal scfg.Einkana
 uint16_t soundEinkanalData();
 
 bool isValidEinSource(int c);
+bool isValidSpdSource(int c);   // v1.28: Quelle Speed nur BUS 0-15 oder 999
 bool soundEngineRunning();     // v1.07: Motor laeuft (Leerlauf-Schleife)
 
 // Lua-Menue: Motor (25-37) und Sound 1..count (ab 51), dahinter der Ordner

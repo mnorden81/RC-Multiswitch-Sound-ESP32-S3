@@ -17,7 +17,8 @@
  *     Schalt- und Soundteil, wie beim Export als Datei). Ohne Inhalt nur den
  *     Soundteil, wie bisher.
  *   - Die alten URL-Parameter (/?VolumenSound=... usw.) und die PWM-/Pin-
- *     Eingaenge der Hardware V1/V2 entfallen.
+ *     Eingaenge der Hardware V1/V2 entfallen. Motor und Sounds kommen nur
+ *     ueber den Bus (SBUS oder CRSF), v1.28 wie Sound Mini.
  */
 #include <Arduino.h>
 #include <WiFi.h>
@@ -154,9 +155,8 @@ static String buildSoundJson() {
     }
     j += "],";
 
-    // Einstellungen: Hardware wie V3 der Sound-Basis (keine PWM-/Pin-Eingaenge)
+    // Einstellungen (nur Bus, keine Hardware-Varianten, v1.28)
     j += "\"settings\":{";
-    j += "\"hw_config\":2,\"hw_config_pending\":2,\"restart_pending\":0,";
     j += "\"portb_role\":" + String(g_port_role[0]) + ",";
     j += "\"portb_baud\":" + String(g_port_baud[0]) + ",";
     j += "\"portb_options\":\"" + String(uartRoleOptions()) + "\",";
@@ -179,8 +179,7 @@ static String buildSoundJson() {
     j += "\"sbusgrp_mode1\":" + String(SBUS_Gruppen_Mode[1])    + ",";
     j += "\"mkan_adr2\":"     + String(EK_Gruppen_Adresse[2])   + ",";   // v1.18
     j += "\"sbusgrp_ch2\":"   + String(SBUS_Gruppen_Channel[2]) + ",";
-    j += "\"sbusgrp_mode2\":" + String(SBUS_Gruppen_Mode[2])    + ",";
-    j += "\"pwm_min\":1000,\"pwm_max\":2000},";
+    j += "\"sbusgrp_mode2\":" + String(SBUS_Gruppen_Mode[2])    + "},";
 
     char p0[4], p1[4];
     snprintf(p0, sizeof(p0), "%02X", scfg.sport_poll_id[0]);
@@ -659,10 +658,6 @@ static void handleDebug() {
     j += "\"channels\":[";
     for (int i = 0; i < 16; i++) { if (i) j += ","; j += String(channel_output[i]); }
     j += "],";
-    // Keine PWM-Eingaenge auf dieser Platine (Feld bleibt fuer die Seite)
-    j += "\"pwm\":[";
-    for (int i = 0; i < 6; i++) { if (i) j += ","; j += "{\"us\":0,\"pct\":0}"; }
-    j += "],";
     j += "\"wav\":{";
     j += "\"loop\":"  + String(Sound_loop.FileOK)  + ",";
     j += "\"shut\":"  + String(Sound_shut.FileOK)  + ",";
@@ -673,7 +668,6 @@ static void handleDebug() {
         j += String(Sounds[i] ? Sounds[i]->FileOK : 0);
     }
     j += "]},";
-    j += "\"hw_config\":2,";
     j += "\"portb_role\":" + String(g_ports[0].activeRole) + ",";
     j += "\"sport\":{";
     j += "\"total_v\":"  + String(sportGetTotalVoltage(), 2)      + ",";
@@ -759,7 +753,7 @@ static void handleSound() {
         changed = true;
     }
     if (id == 0) {
-        if (webJsonInt(body, "speed_src",  v)) { scfg.Source_Speed_Sound_0 = v;                     changed = true; }
+        if (webJsonInt(body, "speed_src",  v)) { scfg.Source_Speed_Sound_0 = isValidSpdSource(v) ? v : 999; changed = true; }
         if (webJsonInt(body, "motor_mode", v)) { scfg.throttle_mode        = constrain(v,0,1);     changed = true; }
         if (webJsonInt(body, "toggle",     v)) { scfg.engine_on_toggle     = constrain(v,0,1);     changed = true; }
         if (webJsonInt(body, "rpm_min",    v)) { scfg.Min_Speed_Sound_0    = constrain(v,0,200);   changed = true; }
