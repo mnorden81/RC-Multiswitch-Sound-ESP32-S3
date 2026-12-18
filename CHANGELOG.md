@@ -2,6 +2,15 @@
 
 Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben. v1.14 ist auf der Platine getestet (01.12.2026). Seit v1.17 entsteht das Release für den Web-Flasher automatisch, sobald eine neue Version oben in dieser Datei auf main landet (wie bei den anderen Modulen).
 
+## v1.28
+- **Motor und Sounds nur noch über den Bus (SBUS oder CRSF), wie beim Sound Mini.** Die PWM- und Pin-Eingänge der Sound-Basis hat diese Platine nie gehabt; ausgewertet wurden sie schon seit v1.00 nicht. Jetzt sind auch die Reste weg:
+  - Reiter Motor: Karte „Voreinstellungen“ (SBUS, PWM, PIN) entfernt. Die drei Knöpfe hatten in dieser Firmware keine Funktion.
+  - Quellen-Listen (Motor, Sounds, Motorspeed) sind fest: BUS Kanal Low/High, Einkanal, MKan, Dauerbetrieb, Deaktiviert. Beim Laden der Seite erscheinen keine PWM-/Pin-Einträge mehr.
+  - Alte Quellwerte PWM/Pin (40–65) und eine PWM-Speed-Quelle (20–25) aus früheren Einstellungen oder Sicherungen werden beim Start und beim Import zu „Deaktiviert“ (Meldung im seriellen Monitor).
+  - Versteckte Karten im Seitencode entfernt (Hardware Config V1/V2/V3, PWM Einstellungen, PWM Pins, alte Port-B/C-Karte mit den Pins der klassischen ESP32-Platine). `/api/sconfig` und `/api/debug` liefern keine Felder `hw_config`, `pwm_min`/`pwm_max` und `pwm` mehr.
+- Lua-Menü unverändert (gleiche Feld-Nummern). PWM der Ausgänge (Dimmen) ist davon nicht betroffen. Gilt auch für die Platine RC-Sound-SD.
+- Noch nicht auf Hardware getestet.
+
 ## v1.27
 - **Soundausgabe auf den neuen I2S-Treiber umgestellt** (`driver/i2s_std.h` statt `driver/i2s.h`). Espressif hat den alten Treiber mit ESP-IDF 5.0 abgekündigt und entfernt ihn in ESP-IDF 6.0 ganz, der kommende Arduino-Core 4.0 könnte die Firmware sonst nicht mehr bauen. Einstellungen unverändert: Philips-I2S, 16 Bit Stereo, 44,1 kHz, DMA 8 × 256, Stille bei Leerlauf. Nur `XT_I2S_Audio` geändert; Mischer, Ausblenden, Schleifen und SD-Nachladen sind gleich geblieben.
 - Kein MCLK-Ausgang mehr, auch nicht versehentlich auf GPIO0. MAX98357A und PCM5102A (SCK auf GND) brauchen keinen.

@@ -280,14 +280,6 @@ select.miss{border-color:var(--red)}
     <button class="btn btn-p" onclick="saveMotor()">Speichern</button>
     <button class="btn btn-s" onclick="loadConfig()">Zur&uuml;cksetzen</button>
   </div>
-  <div class="card" style="margin-top:10px">
-    <div class="card-title">Voreinstellungen</div>
-    <div class="g2">
-      <button class="btn btn-s" onclick="xget('/setsbus',0,function(){loadConfig();})">SBUS</button>
-      <button class="btn btn-s" onclick="xget('/setpwm',0,function(){loadConfig();})">PWM</button>
-    </div>
-    <button class="btn btn-s" style="margin-top:6px" onclick="xget('/setpin',0,function(){loadConfig();})">PIN</button>
-  </div>
   <!-- Loop-/Standgas-/Start-Sound-Dateien verwalten (Upload+Loeschen),
        analog zur Sound-Datei-Verwaltung im Tab "Sounds". -->
   <div class="card" style="margin-top:10px">
@@ -907,72 +899,6 @@ select.miss{border-color:var(--red)}
       RC-Kanaele, da SBUS keine adressierten Pakete kennt.
     </div>
   </div>
-  <hr>
-  <div class="card" id="c-pwm">
-    <div class="card-title">PWM Einstellungen</div>
-    <div class="row" style="margin-bottom:10px">
-      <span class="lbl">PWM min (&micro;s)</span>
-      <input type="number" id="pwm-min" min="0" max="4095" style="width:120px">
-    </div>
-    <div class="row">
-      <span class="lbl">PWM max (&micro;s)</span>
-      <input type="number" id="pwm-max" min="0" max="4095" style="width:120px">
-    </div>
-  </div>
-
-  <hr>
-  <div class="card">
-    <div class="card-title">Hardware Config</div>
-    <select id="hw-cfg" onchange="onHwCfg()">
-      <option value="0">V1 (GPIO 16,17,22,0,2,4)</option>
-      <option value="1">V2 (GPIO 16,17,14,27,32,33)</option>
-      <option value="2">V3 (nur BUS+Einkanal, + Port B/C)</option>
-    </select>
-    <!-- Zeigt "(Neustart noetig!)", sobald Hardware_Config_Pending vom aktiv
-         laufenden Hardware_Config abweicht (hardwareConfigRestartPending(),
-         siehe config.h) - derselbe Hinweis, den auch das CRSF/Lua-Menue am
-         Sender zeigt. Der Wert kommt ueber /api/config als "restart_pending"
-         im JSON. -->
-    <div id="hw-restart-hint" class="hidden" style="color:var(--yellow);font-size:12px;margin-top:8px">
-      &#9888; Neustart erforderlich, damit die neue Hardware Config aktiv wird.
-    </div>
-  </div>
-  <hr>
-  <!-- Port B (echter 2. Hardware-UART, GPIO32/33) und Port C (GPS,
-       SoftwareSerial GPIO27/14) sind unabhaengig von der Hardware-Version
-       waehlbar - nur sichtbar/wirksam auf Hardware V3 (siehe onHwCfg()), da
-       V1/V2 diese Pins fuer PWM-Eingaenge brauchen. -->
-  <div class="card" id="c-portbc">
-    <div class="card-title">Port B / Port C</div>
-    <div class="row" style="margin-bottom:10px">
-      <span class="lbl">Port B Rolle (GPIO32/33)</span>
-      <!-- Optionen kommen zur Laufzeit vom Geraet (s.portb_options in
-           /api/config, siehe fillSelFlat() weiter unten) - dieselbe Liste
-           wie im CRSF/Lua-Menue und in allen anderen Modulen (RC_Common,
-           uart_roles.h). -->
-      <select id="portb-mode" onchange="onPortBMode()"></select>
-    </div>
-    <div class="row" id="row-portb-baud" style="margin-bottom:10px">
-      <span class="lbl">Port B Baudrate</span>
-      <!-- v7.21: Liste aus /rc_common.js mit "Auto" (GPS sucht die Baudrate
-           selbst), ein eigener Wert aus einer Sicherung bleibt erhalten -->
-      <select id="portb-baud"></select>
-    </div>
-    <div class="row">
-      <span class="lbl">Port C (GPS, GPIO27/14)</span>
-      <select id="portc-gps">
-        <option value="0">Aus</option>
-        <option value="1">An</option>
-      </select>
-    </div>
-    <div style="color:var(--yellow);font-size:12px;margin-top:8px">
-      &#9888; Aenderungen an Port B/C wirken erst nach einem Neustart des Moduls.
-      Port C (GPS) kollidiert mit SBUS (GPIO27 wird von beiden belegt) - fuer
-      GPS bitte Einkanal/RC-System auf CRSF stellen oder GPS auf Port B legen.
-      Steht Port B auf GPS, bleibt Port C aus (nur ein GPS). Port C laeuft per
-      SoftwareSerial und kann deshalb nur GPS (kein CRSF, kein S.Port).
-    </div>
-  </div>
   <button class="btn btn-p" onclick="saveSettings()">Speichern</button>
 
   <!-- Konfiguration Export/Import: komplette Geraetekonfiguration (Sounds,
@@ -1139,10 +1065,6 @@ select.miss{border-color:var(--red)}
       <button class="btn btn-s" style="width:auto;padding:4px 12px;margin:0;font-size:11px" onclick="loadDebug()">&#8635; Aktualisieren</button>
     </div>
     <div class="dbg-grid" id="dbg-ch"></div>
-  </div>
-  <div class="card">
-    <div class="card-title">PWM Pins</div>
-    <div id="dbg-pwm"></div>
   </div>
   <div class="card">
     <div class="card-title">WAV Dateien</div>
@@ -2107,33 +2029,20 @@ function xpost(url,data,cb){
 // Dropdown-Gruppen – aufgeteilt damit V3/V4 filtern kann
 var G_BUS_LOW ={l:'BUS Kanal Low', o:function(){var a=[];for(var i=0;i<16;i++)a.push([i,'BUS Kanal Low '+(i<9?'0':'')+(i+1)]);return a;}()};
 var G_BUS_HIGH={l:'BUS Kanal High',o:function(){var a=[];for(var i=0;i<16;i++)a.push([20+i,'BUS Kanal High '+(i<9?'0':'')+(i+1)]);return a;}()};
-var G_PWM_LOW ={l:'PWM Pin Low',   o:function(){var a=[];for(var i=0;i<6;i++)a.push([40+i,'PWM Pin Low '+(i+1)]);return a;}()};
-var G_PWM_HIGH={l:'PWM Pin High',  o:function(){var a=[];for(var i=0;i<6;i++)a.push([50+i,'PWM Pin High '+(i+1)]);return a;}()};
-var G_PIN     ={l:'Eingang Pin',   o:function(){var a=[];for(var i=0;i<6;i++)a.push([60+i,'Eingang Pin '+(i+1)]);return a;}()};
 var G_EK      ={l:'Einkanal',      o:function(){var a=[];for(var i=0;i<8;i++)a.push([70+i,'Einkanal '+(i<9?'0':'')+(i+1)]);return a;}()};
 // "MKan" 80-103 (v1.18: 3 Gruppenadressen x 8 Einzelschalter, siehe
 // ESP32-RC-Sound.ino) - eine der Quellgruppen fuer Sound 1-24.
 var G_MKAN    ={l:'Mehrfachkanal (MKan)', o:function(){var a=[];for(var i=0;i<24;i++)a.push([80+i,'MKan '+(i<9?'0':'')+(i+1)]);return a;}()};
 var G_OPT     ={l:'Optionen',      o:[[200,'Dauerbetrieb an'],[999,'Deaktiviert']]};
 var G_OPT_D   ={l:'Optionen',      o:[[999,'Deaktiviert']]};
-var G_PWM_SPD ={l:'PWM Pin',       o:function(){var a=[];for(var i=0;i<6;i++)a.push([20+i,'PWM Pin '+(i+1)]);return a;}()};
 var G_BUS_SPD ={l:'BUS Kanal',     o:function(){var a=[];for(var i=0;i<16;i++)a.push([i,'BUS Kanal '+(i<9?'0':'')+(i+1)]);return a;}()};
 
-// Gruppen je nach HW-Config zusammenstellen
-// hw < 2 (V1/V2): alle; hw >= 2 (V3/V4): nur BUS + Einkanal
-function srcGroups(hw) {
-  var g = [G_BUS_LOW, G_BUS_HIGH];
-  if (hw < 2) { g.push(G_PWM_LOW, G_PWM_HIGH, G_PIN); }
-  g.push(G_EK);
-  g.push(G_MKAN);
-  g.push(G_OPT);
-  return g;
+// v1.28: feste Quellen wie Sound Mini - nur Bus (SBUS/CRSF), keine PWM-/Pin-Eingaenge
+function srcGroups() {
+  return [G_BUS_LOW, G_BUS_HIGH, G_EK, G_MKAN, G_OPT];
 }
-function spdGroups(hw) {
-  var g = [G_BUS_SPD];
-  if (hw < 2) g.push(G_PWM_SPD);
-  g.push(G_OPT_D);
-  return g;
+function spdGroups() {
+  return [G_BUS_SPD, G_OPT_D];
 }
 
 function fillSel(id,groups){
@@ -2202,34 +2111,6 @@ function onRcSys(){
   document.getElementById('c-mkan').className='card'+(crsf?'':' hidden');
   document.getElementById('c-sbusgrp').className='card'+(crsf?' hidden':'');
 }
-function onHwCfg(){
-  var hw = gi('hw-cfg');
-  document.getElementById('c-pwm').className = 'card'+(hw<2?'':' hidden');
-  // Port B/C nur auf Hardware V3 sichtbar (V1/V2 brauchen GPIO32/33/27/14
-  // fuer die PWM-Einkanal-Eingaenge, siehe config.h).
-  var pbc=document.getElementById('c-portbc');
-  if(pbc) pbc.className = 'card'+(hw>=2?'':' hidden');
-  // Quell-Dropdowns neu befüllen – V3/V4 ohne PWM/Pin-Gruppen
-  var curMSrc = gv('m-src');
-  var curMSpd = gv('m-spd');
-  var curSSrc = gv('s-src');
-  fillSel('m-src', srcGroups(hw)); sv('m-src', curMSrc);
-  fillSel('m-spd', spdGroups(hw));       sv('m-spd', curMSpd);
-  fillSel('s-src', srcGroups(hw)); sv('s-src', curSSrc);
-}
-// Baudrate beim Wechsel der Port-B-Rolle auf den protokolltypischen Standard
-// vorbelegen, bei GPS "Auto". Die Standardwerte kommen vom Geraet
-// (s.portb_baud_defaults in /api/config, siehe uartRoleDefaultBaud() in
-// RC_Common/uart_roles.h), die Liste aus /rc_common.js (rcFillBaud) -
-// loadConfig() befuellt PORTB_BAUD_DEFAULTS unten.
-var PORTB_BAUD_DEFAULTS = {};
-function onPortBMode(){
-  var m = gi('portb-mode');
-  if (PORTB_BAUD_DEFAULTS[m] !== undefined && PORTB_BAUD_DEFAULTS[m] !== 0 && m !== 4) rcFillBaud(document.getElementById('portb-baud'), PORTB_BAUD_DEFAULTS[m]);
-  var row = document.getElementById('row-portb-baud');
-  if (row) row.className = 'row'+(m===0?' hidden':'');
-}
-
 // ─── Sound-Tabs ──────────────────────────────────────────────────────────
 // NEU: eigener Name je Sound (max. 16 Zeichen), Nummer bleibt davor
 function sndName(n){var s=cfg.sounds&&cfg.sounds[n-1];return s&&s.name&&s.name!=='Sound '+n?s.name:'';}
@@ -2289,18 +2170,7 @@ function loadConfig(){
     sv('sbusgrp-ch0',s.sbusgrp_ch0); sv('sbusgrp-mode0',s.sbusgrp_mode0);
     sv('sbusgrp-ch1',s.sbusgrp_ch1); sv('sbusgrp-mode1',s.sbusgrp_mode1);
     sv('mkan-adr2',s.mkan_adr2); sv('sbusgrp-ch2',s.sbusgrp_ch2); sv('sbusgrp-mode2',s.sbusgrp_mode2);
-    sv('pwm-min',s.pwm_min); sv('pwm-max',s.pwm_max);
-    sv('hw-cfg',s.hw_config_pending);
-    var rh=document.getElementById('hw-restart-hint');
-    if(rh) rh.className = s.restart_pending ? '' : 'hidden';
-    // Port B/C laden: Options-Liste und Baudraten-Standardwerte kommen vom
-    // Geraet (s.portb_options/s.portb_baud_defaults) - Dropdown wird deshalb
-    // ERST befuellt, dann erst der gespeicherte Wert gesetzt.
-    fillSelFlat('portb-mode', s.portb_options);
-    PORTB_BAUD_DEFAULTS = s.portb_baud_defaults || {};
-    sv('portb-mode', s.portb_role); rcFillBaud(document.getElementById('portb-baud'), s.portb_baud); sv('portc-gps', s.portc_gps);
-    onPortBMode();
-    onRcSys(); onHwCfg();
+    onRcSys();
     var w=cfg.wifi;
     sv('w-ssid',w.ssid); sv('w-pass',w.pass||'');
     sv('w-ip',w.ip); sv('w-dev',w.device);
@@ -2331,13 +2201,6 @@ function renderDbg(){
     ch.innerHTML='';
     dbg.channels.forEach(function(v,i){
       ch.innerHTML+='<div class="dbg-item"><div class="dbg-k">K'+(i+1)+'</div><div class="dbg-v">'+v+'</div></div>';
-    });
-  }
-  var pw=document.getElementById('dbg-pwm');
-  if(pw&&dbg.pwm){
-    pw.innerHTML='';
-    dbg.pwm.forEach(function(p,i){
-      pw.innerHTML+='<div class="row"><span class="lbl">PWM '+(i+1)+'</span><span style="font-size:13px;font-family:var(--mono)">'+p.us+' &micro;s &rarr; '+p.pct+' %</span></div>';
     });
   }
   var wv=document.getElementById('dbg-wav');
@@ -2400,7 +2263,7 @@ function renderDbg(){
   if(dc&&cfg.motor&&cfg.settings){
     var m=cfg.motor,s=cfg.settings;
     dc.innerHTML=
-      'HW:'+s.hw_config+' RC-Sys:'+s.rc_system+' EK-Ch:'+s.ek_channel+'<br>'+
+      'RC-Sys:'+s.rc_system+' EK-Ch:'+s.ek_channel+'<br>'+
       'Motor-Start:'+m.source+' Speed:'+m.speed_src+'<br>'+
       'Rampe:'+m.ramp+' Totband:'+m.deadband+'<br>'+
       'S.Port:0x'+(cfg.sport?cfg.sport.poll_id0:'?')+'/0x'+(cfg.sport?cfg.sport.poll_id1:'?');
@@ -2732,15 +2595,11 @@ function saveSettings(){
   var d={
     rc_system:gi('rc-sys'),   ek_channel:gi('ek-ch'),
     ek_mode:gi('ek-mode'),    modul_adr:gi('mod-adr'),
-    hw_config_pending:gi('hw-cfg'),
     mkan_adr0:gi('mkan-adr0'), mkan_adr1:gi('mkan-adr1'),
     sbusgrp_ch0:gi('sbusgrp-ch0'), sbusgrp_mode0:gi('sbusgrp-mode0'),
     sbusgrp_ch1:gi('sbusgrp-ch1'), sbusgrp_mode1:gi('sbusgrp-mode1'),
-    mkan_adr2:gi('mkan-adr2'), sbusgrp_ch2:gi('sbusgrp-ch2'), sbusgrp_mode2:gi('sbusgrp-mode2'),
-    portb_role:gi('portb-mode'), portb_baud:gi('portb-baud'), portc_gps:gi('portc-gps')
+    mkan_adr2:gi('mkan-adr2'), sbusgrp_ch2:gi('sbusgrp-ch2'), sbusgrp_mode2:gi('sbusgrp-mode2')
   };
-  // PWM nur bei V1/V2 senden (bei V3/V4 nicht vorhanden)
-  if(gi('hw-cfg')<2){d.pwm_min=gi('pwm-min');d.pwm_max=gi('pwm-max');}
   xpost('/api/sconfig',d,function(r){
     // Kein zusaetzliches /save noetig - handleApiConfigPost() markiert die
     // Konfiguration serverseitig als "dirty", der eigentliche NVS-Schreib-
@@ -2831,7 +2690,6 @@ function snd_importConfigData(data,done){
     sbusgrp_ch0:s.sbusgrp_ch0, sbusgrp_mode0:s.sbusgrp_mode0,
     sbusgrp_ch1:s.sbusgrp_ch1, sbusgrp_mode1:s.sbusgrp_mode1,
     mkan_adr2:s.mkan_adr2, sbusgrp_ch2:s.sbusgrp_ch2, sbusgrp_mode2:s.sbusgrp_mode2,
-    hw_config_pending:s.hw_config_pending, pwm_min:s.pwm_min, pwm_max:s.pwm_max,
     // portb_mode: Sicherungen bis v7.20 (alte Nummern, Geraet rechnet um)
     portb_role:s.portb_role, portb_mode:(s.portb_role===undefined?s.portb_mode:undefined),
     portb_baud:s.portb_baud, portc_gps:s.portc_gps,
@@ -3008,10 +2866,9 @@ function saveLipo(){
 }
 
 // ─── Init ────────────────────────────────────────────────────────────────
-// Dropdowns initial mit hw=0 befüllen; nach loadConfig() mit echtem hw-Wert neu befüllen
-fillSel('m-src', srcGroups(0, false));
-fillSel('m-spd', spdGroups(0));
-fillSel('s-src', srcGroups(0));
+fillSel('m-src', srcGroups());
+fillSel('m-spd', spdGroups());
+fillSel('s-src', srcGroups());
 fillEkCh('ek-ch'); fillModAdr(); fillGroupAdr('mkan-adr0'); fillGroupAdr('mkan-adr1'); fillGroupAdr('mkan-adr2');
 fillEkCh('sbusgrp-ch0'); fillEkCh('sbusgrp-ch1'); fillEkCh('sbusgrp-ch2'); buildSndTabs();
 loadConfig();
