@@ -2,6 +2,13 @@
 
 Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben. v1.14 ist auf der Platine getestet (01.12.2026). Seit v1.17 entsteht das Release für den Web-Flasher automatisch, sobald eine neue Version oben in dieser Datei auf main landet (wie bei den anderen Modulen).
 
+## v1.29
+- **Alte Reste der früheren Sound-Oberfläche entfernt.** Im Seitencode lag noch ein unsichtbarer Block der alten Sound-Seite, doppelt zum Schaltteil: zweite RC-System-Karte, MKan-/SBUS-Gruppenkarten des Soundteils, ein kompletter zweiter WLAN-Bereich (WiFi-Einstellungen, dauerhaft an, WLAN jetzt, automatisch), eine zweite OTA-Karte, Export/Import des Soundteils und die Debug-Karten GPS, CRSF und Konfiguration. Nichts davon war sichtbar, alles ist über die Reiter des Schaltteils weiter erreichbar.
+- Weiterhin in die Reiter verschoben werden nur noch die Sound-Karten, die gebraucht werden: Sound-Adresse bzw. Sound-Einkanal (RC-System), Sicherung auf der SD-Karte (WiFi), BUS Kanäle, WAV Dateien und S.Port Diagnose (Debug).
+- Unbenutzte Funktionen entfernt (u. a. `fillSelFlat`, leeres `saveRc`, alter IP-Alias `AP_IP_STR`).
+- Kartentitel ohne alte Versionshinweise („NEU v2.00“, „NEU v2.02“, „v4.06:“), Platine ohne „NEU“-Schild. Hinweis in der S.Port-Diagnose zeigt auf den Reiter LiPo statt auf „Seite 12“.
+- Funktion, API und Lua-Menü unverändert. Noch nicht auf Hardware getestet.
+
 ## v1.28
 - **Motor und Sounds nur noch über den Bus (SBUS oder CRSF), wie beim Sound Mini.** Die PWM- und Pin-Eingänge der Sound-Basis hat diese Platine nie gehabt; ausgewertet wurden sie schon seit v1.00 nicht. Jetzt sind auch die Reste weg:
   - Reiter Motor: Karte „Voreinstellungen“ (SBUS, PWM, PIN) entfernt. Die drei Knöpfe hatten in dieser Firmware keine Funktion.

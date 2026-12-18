@@ -97,8 +97,8 @@
 // "Version", Version (Zahl) als CRSF "Parameter Version Number" und in der
 // Web-UI. Der static_assert verhindert, dass beide auseinanderlaufen
 // (bis v1.14 stand im Lua fest "v1.11").
-#define FW_VERSION "1.28"
-constexpr uint16_t Version = 128; // 1.28 - CRSF Parameter Version Number
+#define FW_VERSION "1.29"
+constexpr uint16_t Version = 129; // 1.29 - CRSF Parameter Version Number
 // v1.27: Soundausgabe auf den neuen I2S-Treiber (driver/i2s_std.h).
 // v1.25: Fix Lua-Puffer fuer lange Auswahlfelder (RC_Common 1.8.1).
 // v1.24: Failsafe je Ausgang (Aus/Halten/An/Blinken langsam/schnell/Blitz +
@@ -304,7 +304,6 @@ uint16_t Data                = 0;
 char        g_wifi_ssid[33]     = "MultiSwitch";
 char        g_wifi_pass[64]     = "123456789";
 char        g_wifi_ip[16]       = "192.168.1.1";   // konfigurierbare AP-IP
-const char* AP_IP_STR           = g_wifi_ip;        // Alias fuer Abwaertskompatibilitaet
 char        g_device_name[24]   = "MS-Sound S3";    // Geraetename im TBS Agent / LUA
 
 // ======== WLAN-Auto-Failsafe (NEU v2.00, Default AN seit v2.01) ========
@@ -1539,7 +1538,7 @@ void setup() {
 
     Serial.printf("RC-Multiswitch-Sound %s v%d.%02d\n", BOARD_NAME, Version / 100, Version % 100);
     Serial.printf("SSID: %s\n", g_wifi_ssid);
-    Serial.printf("IP:   %s\n", AP_IP_STR);
+    Serial.printf("IP:   %s\n", g_wifi_ip);
 }
 
 // ======== Loop ==================================================
