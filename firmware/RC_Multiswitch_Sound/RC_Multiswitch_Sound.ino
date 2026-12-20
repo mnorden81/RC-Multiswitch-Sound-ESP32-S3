@@ -79,7 +79,7 @@
 #include "src/RC_Common/CRSF_ESP32/crsf_esp32.h"
 #include "src/RC_Common/uart_roles.h"
 #include "src/RC_Common/uart_ports.h"
-#include "src/RC_Common/sport_lipo.h"
+#include "src/RC_Common/sport_bus.h"
 #include "src/RC_Common/gps_speed.h"
 #include "src/RC_Common/lua_menu.h"
 #include "src/RC_Common/settings_common.h"
@@ -97,8 +97,8 @@
 // "Version", Version (Zahl) als CRSF "Parameter Version Number" und in der
 // Web-UI. Der static_assert verhindert, dass beide auseinanderlaufen
 // (bis v1.14 stand im Lua fest "v1.11").
-#define FW_VERSION "1.31"
-constexpr uint16_t Version = 131; // 1.31 - CRSF Parameter Version Number
+#define FW_VERSION "1.32"
+constexpr uint16_t Version = 132; // 1.32 - CRSF Parameter Version Number
 // v1.27: Soundausgabe auf den neuen I2S-Treiber (driver/i2s_std.h).
 // v1.25: Fix Lua-Puffer fuer lange Auswahlfelder (RC_Common 1.8.1).
 // v1.24: Failsafe je Ausgang (Aus/Halten/An/Blinken langsam/schnell/Blitz +
