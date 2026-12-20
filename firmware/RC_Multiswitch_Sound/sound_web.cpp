@@ -32,7 +32,7 @@
 #include "src/RC_Common/CRSF_ESP32/crsf_esp32.h"
 #include "src/RC_Common/uart_roles.h"
 #include "src/RC_Common/uart_ports.h"
-#include "src/RC_Common/sport_lipo.h"
+#include "src/RC_Common/sport_bus.h"
 #include "src/RC_Common/gps_speed.h"
 #include "src/RC_Common/web_common.h"
 
