@@ -58,6 +58,8 @@ Board: ESP32-S3-DevKitC-1 N16R8 (oder Clone)
 - J11 TPA3118-Modul (HW-327), wird auf die Platine geloetet: Pad 1 IN, 2 GND, 3 PWR+ (VLOAD), 4 PWR- (GND), 5 OUT+ und 6 OUT- (zu CN4); die MUTE-Pads bleiben offen
 - J9 microSD-Modul (6 Pins, VCC an 3V3 des ESP32-Boards, eigener Footprint mit Befestigungsloechern)
 
+**Anleitung S.Port-Kabel (LiPo-Sensor FLVSS):** Pinbild, Kabel mit Diode 1N4148 und 10 kΩ nach GND, Einstellung in Lua und WebUI: [Anleitung öffnen](https://raw.githack.com/mnorden81/RC-Multiswitch-Sound-ESP32-S3/main/docs/sport-kabel.html) (Datei [`docs/sport-kabel.html`](docs/sport-kabel.html)).
+
 ### Hinweise
 - Gesperrte GPIOs: IO0/3/45/46 (Strapping), IO19/20 (USB), IO26-37 (Flash/PSRAM), IO43/44 (UART0). IO38/48 je nach Board an der RGB-LED.
 - Footprint ESP32-S3-DevKitC-1_THT mit Reihenabstand 25,4 mm. Vor dem Layout am echten Board nachmessen. Eigene Footprints fuer PCM5102A, microSD-Modul und TPA3118-Modul liegen in hardware/footprints.pretty; die Masse sind aus Fotos geschaetzt und vor dem Layout nachzumessen.
