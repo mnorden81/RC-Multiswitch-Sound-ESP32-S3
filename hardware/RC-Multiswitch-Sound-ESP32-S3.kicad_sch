@@ -6,9 +6,9 @@
 	(paper "A3")
 	(title_block
 		(title "RC Multiswitch + Sound ESP32-S3 (TBD62083APG, I2S, microSD)")
-		(date "2026-11-17")
-		(rev "v0.10")
-		(comment 1 "Entwurf - vor Layout/Bestellung pruefen")
+		(date "2026-12-22")
+		(rev "v0.11")
+		(comment 1 "v0.11: ESP-5V aus VLOAD (U3 TSR 1-2450), 470R in allen UART-RX/TX (R17-R22), CN1-5V nur ueber JP1, CN1-GND ueber Polyfuse F1, CN2 = XT30")
 		(comment 2 "v0.2: TPA3118 (HW-327, mono) statt TPA3116D2, Mono-Mix R18/R19, J10/J11")
 		(comment 3 "v0.3: MAX98357A (J3, J4, R17, AMP_SD, GAIN_SEL) entfernt")
 		(comment 4 "v0.4: Setup-Taster J7 und SD-Jumper J8 entfernt, microSD-Modul fest an 3V3 des ESP32-Boards; IO8/IO9 unbeschaltet (no-connect)")
@@ -4724,7 +4724,446 @@
 			)
 			(embedded_fonts no)
 		)
-	)
+			(symbol "Converter_DCDC:TSR_1-2450"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "U"
+				(at -7.62 6.35 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "TSR_1-2450"
+				(at -1.27 6.35 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Converter_DCDC:Converter_DCDC_TRACO_TSR-1_THT"
+				(at 0 -3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "http://www.tracopower.com/products/tsr1.pdf"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "1A step-down regulator module, fixed 5V output voltage, 5-36V input voltage, -40°C to +85°C temperature range, TO-220 compatible LM78xx replacement"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "dc-dc traco buck"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "Converter*DCDC*TRACO*TSR?1*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "TSR_1-2450_0_1"
+				(rectangle
+					(start -7.62 5.08)
+					(end 7.62 -2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "TSR_1-2450_1_1"
+				(pin power_in line
+					(at -10.16 2.54 0)
+					(length 2.54)
+					(name "Vin"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 -5.08 90)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_out line
+					(at 10.16 2.54 180)
+					(length 2.54)
+					(name "Vout"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Device:Polyfuse"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "F"
+				(at -2.54 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Polyfuse"
+				(at 2.54 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 1.27 -5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Resettable fuse, polymeric positive temperature coefficient"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "resettable fuse PTC PPTC polyfuse polyswitch"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "*polyfuse* *PTC*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "Polyfuse_0_1"
+				(polyline
+					(pts
+						(xy -1.524 2.54) (xy -1.524 1.524) (xy 1.524 -1.524) (xy 1.524 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -0.762 2.54)
+					(end 0.762 -2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54) (xy 0 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "Polyfuse_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Jumper:Jumper_2_Open"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "JP"
+				(at 0 2.794 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Jumper_2_Open"
+				(at 0 -2.286 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Jumper, 2-pole, open"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "Jumper SPST"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "Jumper* TestPoint*2Pads* TestPoint*Bridge*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "Jumper_2_Open_0_0"
+				(circle
+					(center -2.032 0)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.032 0)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "Jumper_2_Open_0_1"
+				(arc
+					(start -1.524 1.27)
+					(mid 0 1.778)
+					(end 1.524 1.27)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "Jumper_2_Open_1_1"
+				(pin passive line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 2.54)
+					(name "B"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+)
 	(text "D1: TVS Anode GND, Kathode VLOAD"
 		(exclude_from_sim no)
 		(at 30 66 0)
@@ -4736,7 +5175,7 @@
 		)
 		(uuid "089dd7cf-168b-473f-b0c7-984cbf752786")
 	)
-	(text "Versorgung 3S LiPo (9-12,6 V), max. 500mA je Kanal. ESP32 aus +5V von CN1. TPA3118-Modul direkt aus VLOAD (J11), Lautsprecher an CN4. Audio: PCM5102A + TPA3118."
+	(text "Versorgung 3S LiPo (9-12,6 V), max. 500mA je Kanal. ESP32 + 5V-Ports aus VLOAD ueber U3 (TSR 1-2450, ab v0.11). TPA3118-Modul direkt aus VLOAD (J11), Lautsprecher an CN4. Audio: PCM5102A + TPA3118."
 		(exclude_from_sim no)
 		(at 15 21 0)
 		(effects
@@ -4868,7 +5307,7 @@
 		)
 		(uuid "a1409140-4449-4c0e-b4ef-834cdafbe649")
 	)
-	(text "Lastversorgung 3S LiPo 9-12,6 V (VLOAD)"
+	(text "Lastversorgung 3S LiPo 9-12,6 V (VLOAD) ueber XT30-Stecker CN2"
 		(exclude_from_sim no)
 		(at 15 40 0)
 		(effects
@@ -5775,16 +6214,6 @@
 	)
 	(wire
 		(pts
-			(xy 149.86 48.26) (xy 162.56 48.26)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8cce970b-a701-482e-9d83-6fe16718d783")
-	)
-	(wire
-		(pts
 			(xy 250.19 111.76) (xy 247.65 111.76)
 		)
 		(stroke
@@ -6443,7 +6872,7 @@
 		)
 		(uuid "09ab1192-bc7c-4543-804c-9804193094f8")
 	)
-	(label "UC_RX"
+	(label "UC_RX_EXT"
 		(at 152.4 170.18 180)
 		(effects
 			(font
@@ -6583,7 +7012,7 @@
 		)
 		(uuid "287bc409-4b8d-44a4-bc03-fd2bb417a0d9")
 	)
-	(label "UC_TX"
+	(label "UC_TX_EXT"
 		(at 152.4 167.64 180)
 		(effects
 			(font
@@ -6863,7 +7292,7 @@
 		)
 		(uuid "86417996-f228-487d-b744-8885817ea1c6")
 	)
-	(label "UB_TX"
+	(label "UB_TX_EXT"
 		(at 86.36 167.64 180)
 		(effects
 			(font
@@ -6893,7 +7322,7 @@
 		)
 		(uuid "9426d2c4-0505-4a54-b567-c8f0ec74b9cc")
 	)
-	(label "UA_RX"
+	(label "UA_RX_EXT"
 		(at 22.86 167.64 180)
 		(effects
 			(font
@@ -7173,7 +7602,7 @@
 		)
 		(uuid "d9561a69-a744-4cba-9222-adbc7530591d")
 	)
-	(label "UB_RX"
+	(label "UB_RX_EXT"
 		(at 86.36 170.18 180)
 		(effects
 			(font
@@ -7273,7 +7702,7 @@
 		)
 		(uuid "f5603a00-9280-482a-b8fd-a327ae96b74a")
 	)
-	(label "UA_TX"
+	(label "UA_TX_EXT"
 		(at 22.86 170.18 180)
 		(effects
 			(font
@@ -8269,70 +8698,6 @@
 			(project "RC-Multiswitch-Sound-ESP32-S3"
 				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
 					(reference "U2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 149.86 48.26 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "1f7c9b2d-de4c-4cf5-8681-7255aef13ea5")
-		(property "Reference" "#FLG10"
-			(at 149.86 48.26 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 149.86 45.26 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 149.86 48.26 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 149.86 48.26 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 149.86 48.26 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "adf8ffe0-3811-4035-8bf0-596e1aaaf7e3")
-		)
-		(instances
-			(project "RC-Multiswitch-Sound-ESP32-S3"
-				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
-					(reference "#FLG10")
 					(unit 1)
 				)
 			)
@@ -9613,70 +9978,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 12.7 162.56 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "708eca19-a091-43f9-8503-6d6849a0321b")
-		(property "Reference" "#PWR23"
-			(at 12.7 162.56 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 12.7 165.56 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 12.7 162.56 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 12.7 162.56 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 12.7 162.56 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "ded1818f-98ca-417a-9bcd-b8b533012c16")
-		)
-		(instances
-			(project "RC-Multiswitch-Sound-ESP32-S3"
-				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
-					(reference "#PWR23")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:+5V")
 		(at 5.08 208.28 0)
 		(unit 1)
@@ -9962,7 +10263,7 @@
 				)
 			)
 		)
-		(property "Value" "3S"
+		(property "Value" "XT30 3S"
 			(at 35.56 59.38 0)
 			(effects
 				(font
@@ -9970,7 +10271,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal"
+		(property "Footprint" "Connector_AMASS:AMASS_XT30PW-M_1x02_P2.50mm_Horizontal"
 			(at 35.56 53.34 0)
 			(effects
 				(font
@@ -11805,134 +12106,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:+5V")
-		(at 17.78 165.1 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "eb1c17ed-6c9e-431d-93e6-90a0aef4ec07")
-		(property "Reference" "#PWR24"
-			(at 17.78 165.1 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "+5V"
-			(at 17.78 162.1 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 17.78 165.1 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 17.78 165.1 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 17.78 165.1 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "906d0302-cd44-4fd0-ac6a-ec384ba85685")
-		)
-		(instances
-			(project "RC-Multiswitch-Sound-ESP32-S3"
-				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
-					(reference "#PWR24")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+5V")
-		(at 162.56 48.26 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "eb7a79b7-738f-460a-80c7-77a859e99b65")
-		(property "Reference" "#PWR11"
-			(at 162.56 48.26 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "+5V"
-			(at 162.56 45.26 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 162.56 48.26 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 162.56 48.26 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 162.56 48.26 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "44ae5814-eb95-436f-ab74-3ef56b942385")
-		)
-		(instances
-			(project "RC-Multiswitch-Sound-ESP32-S3"
-				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
-					(reference "#PWR11")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:R")
 		(at 124.46 99.06 90)
 		(unit 1)
@@ -12587,6 +12760,1261 @@
 			(justify left bottom)
 		)
 		(uuid "ff35970a-7dc9-49f3-aa40-bbfb4a8e8bd9")
+	)
+	(label "UA_GND"
+		(at 12.7 162.56 180)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right bottom)
+			)
+		(uuid "843d28c8-103e-4004-9fb7-6854f25bb79f")
+	)
+	(label "UA_5V"
+		(at 17.78 165.1 180)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right bottom)
+			)
+		(uuid "6910b96a-11f3-4a9a-a0c4-a4a41d5d3701")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 193.04 177.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "38d5eb13-17cf-4946-8ae2-01363b2b68f7")
+		(property "Reference" "R17"
+			(at 196.85 176.53 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "470"
+			(at 196.85 179.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical"
+			(at 193.04 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 193.04 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 193.04 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "b251415c-e5c5-4e3f-a660-57fc0f9e6442")
+		)
+		(pin "2"
+			(uuid "d7f3618f-2a20-4c26-8140-deee5e575cf1")
+		)
+		(instances
+			(project "RC-Multiswitch-Sound-ESP32-S3"
+				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
+					(reference "R17")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "UA_RX"
+		(at 193.04 173.99 90)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		(uuid "58cdf6cf-1650-440a-be3a-1d23325140ea")
+	)
+	(label "UA_RX_EXT"
+		(at 193.04 181.61 270)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right bottom)
+			)
+		(uuid "569d3f00-eefd-45c5-9661-cbd19b3c61b4")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 200.66 177.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "5d2cd661-ac2f-4a76-9f91-0b21896baa8a")
+		(property "Reference" "R18"
+			(at 204.47 176.53 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "470"
+			(at 204.47 179.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical"
+			(at 200.66 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 200.66 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 200.66 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "dcd100a3-daec-4e96-a9f8-eb616f3e0fff")
+		)
+		(pin "2"
+			(uuid "f1d151f1-c450-4784-89ab-1565761cbfa4")
+		)
+		(instances
+			(project "RC-Multiswitch-Sound-ESP32-S3"
+				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
+					(reference "R18")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "UA_TX"
+		(at 200.66 173.99 90)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		(uuid "ee8383f0-0848-4518-9064-9a31733825c1")
+	)
+	(label "UA_TX_EXT"
+		(at 200.66 181.61 270)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right bottom)
+			)
+		(uuid "206e6615-d0cb-4a91-b6cc-0d2506259848")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 208.28 177.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "63b8ec18-34e8-46b0-b41a-f66ee044c852")
+		(property "Reference" "R19"
+			(at 212.09 176.53 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "470"
+			(at 212.09 179.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical"
+			(at 208.28 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 208.28 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 208.28 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "f98f7e50-ed9a-45e5-8605-88df91fcadf0")
+		)
+		(pin "2"
+			(uuid "3eecfe2c-d56e-494b-a618-0a7ffbaab70c")
+		)
+		(instances
+			(project "RC-Multiswitch-Sound-ESP32-S3"
+				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
+					(reference "R19")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "UB_RX"
+		(at 208.28 173.99 90)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		(uuid "e4752848-1488-4947-878e-6bf135008459")
+	)
+	(label "UB_RX_EXT"
+		(at 208.28 181.61 270)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right bottom)
+			)
+		(uuid "34cced7f-4cda-4ad0-b965-1de01fddb803")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 215.9 177.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "054458c4-1735-4b14-9481-8c3ada440901")
+		(property "Reference" "R20"
+			(at 219.71 176.53 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "470"
+			(at 219.71 179.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical"
+			(at 215.9 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 215.9 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 215.9 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "04c83774-be5c-49bc-9843-01c6b417cfbd")
+		)
+		(pin "2"
+			(uuid "eedbf034-735c-4c15-867d-d82d04302451")
+		)
+		(instances
+			(project "RC-Multiswitch-Sound-ESP32-S3"
+				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
+					(reference "R20")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "UB_TX"
+		(at 215.9 173.99 90)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		(uuid "9ab17693-712e-4803-bcdf-4755b711ae4d")
+	)
+	(label "UB_TX_EXT"
+		(at 215.9 181.61 270)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right bottom)
+			)
+		(uuid "2f281e7e-c67d-4d4c-8606-deee0cb20ee5")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 223.52 177.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "282aa78d-fa4d-4059-a63e-aaf2c9e7939b")
+		(property "Reference" "R21"
+			(at 227.33 176.53 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "470"
+			(at 227.33 179.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical"
+			(at 223.52 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 223.52 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 223.52 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "311f4a14-a46d-4c9c-9dc6-4a9a0ce78ce8")
+		)
+		(pin "2"
+			(uuid "0b18fecb-7e4e-49bc-87ff-3cd9eb42f16b")
+		)
+		(instances
+			(project "RC-Multiswitch-Sound-ESP32-S3"
+				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
+					(reference "R21")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "UC_RX"
+		(at 223.52 173.99 90)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		(uuid "c4a007c7-32da-4a96-beb5-80665f76ae05")
+	)
+	(label "UC_RX_EXT"
+		(at 223.52 181.61 270)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right bottom)
+			)
+		(uuid "e0f47d0d-4534-45c1-b6b4-ed58b0d9e4de")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 231.14 177.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "6a9e48bc-a23f-403e-b661-d9ce64eb40b9")
+		(property "Reference" "R22"
+			(at 234.95 176.53 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "470"
+			(at 234.95 179.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical"
+			(at 231.14 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 231.14 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 231.14 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "c87f090b-360e-49ec-86a5-8cf2c774e726")
+		)
+		(pin "2"
+			(uuid "db3f08a7-b109-4d84-9a76-4ed399231617")
+		)
+		(instances
+			(project "RC-Multiswitch-Sound-ESP32-S3"
+				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
+					(reference "R22")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "UC_TX"
+		(at 231.14 173.99 90)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		(uuid "e1e815a6-5742-421f-bea2-7e019ee59251")
+	)
+	(label "UC_TX_EXT"
+		(at 231.14 181.61 270)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right bottom)
+			)
+		(uuid "7d08fac9-4104-44b3-ac95-d766c685eb8e")
+	)
+	(symbol
+		(lib_id "Converter_DCDC:TSR_1-2450")
+		(at 254 185.42 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "54c54378-4142-4088-9096-f21ba2b5c95e")
+		(property "Reference" "U3"
+			(at 254 175.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "TSR 1-2450"
+			(at 254 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Converter_DCDC:Converter_DCDC_TRACO_TSR-1_THT"
+			(at 254 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 254 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 254 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "43537aff-d94f-4713-ac7c-9bc6967e3c0f")
+		)
+		(pin "2"
+			(uuid "df35be05-fd0e-4166-a40b-7b0e73efe6ea")
+		)
+		(pin "3"
+			(uuid "5b3bfcf1-19d6-4561-bdc4-bdcbc7ac547e")
+		)
+		(instances
+			(project "RC-Multiswitch-Sound-ESP32-S3"
+				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
+					(reference "U3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VLOAD"
+		(at 243.84 182.88 180)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right bottom)
+			)
+		(uuid "bcfaecb4-67df-4fc7-b627-9923bd478357")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 254 190.5 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f4397523-9d25-4320-b0ba-6d53fb378f2d")
+		(property "Reference" "#PWR106"
+			(at 254 190.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 254 194.31 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 254 190.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 254 190.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 254 190.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "3af58062-7281-4ad9-b2a3-b0cf64dcc6e9")
+		)
+		(instances
+			(project "RC-Multiswitch-Sound-ESP32-S3"
+				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
+					(reference "#PWR106")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 264.16 182.88 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "ade21b13-1a59-4e80-a80f-a30c7c894c0f")
+		(property "Reference" "#PWR107"
+			(at 264.16 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+5V"
+			(at 264.16 179.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 264.16 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 264.16 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 264.16 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "bb832fda-aa86-4abc-8fa3-2953740f003b")
+		)
+		(instances
+			(project "RC-Multiswitch-Sound-ESP32-S3"
+				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
+					(reference "#PWR107")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C_Polarized")
+		(at 270.51 186.69 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "b215799b-aaee-4544-ab71-e5528a0ee3e9")
+		(property "Reference" "C2"
+			(at 275.59 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "22u/16V"
+			(at 275.59 187.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
+			(at 270.51 186.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 270.51 186.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 270.51 186.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "a5216b51-7880-43c3-9641-0e66262ad87e")
+		)
+		(pin "2"
+			(uuid "b3c60b3a-dfb4-4e75-8604-4e0ab93a2828")
+		)
+		(instances
+			(project "RC-Multiswitch-Sound-ESP32-S3"
+				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
+					(reference "C2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 270.51 182.88 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "997c107c-3efd-43d9-b142-454ce18beea7")
+		(property "Reference" "#PWR108"
+			(at 270.51 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+5V"
+			(at 270.51 179.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 270.51 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 270.51 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 270.51 182.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "ad01baf7-4cda-4f4a-a624-0d84eb1f88c5")
+		)
+		(instances
+			(project "RC-Multiswitch-Sound-ESP32-S3"
+				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
+					(reference "#PWR108")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 270.51 190.5 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "1a1fcf90-5976-4e3e-92d0-49dbedec4cef")
+		(property "Reference" "#PWR109"
+			(at 270.51 190.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 270.51 194.31 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 270.51 190.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 270.51 190.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 270.51 190.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "fbec0cf1-0bd0-445a-aa1b-27fc9fb81ec5")
+		)
+		(instances
+			(project "RC-Multiswitch-Sound-ESP32-S3"
+				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
+					(reference "#PWR109")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:Polyfuse")
+		(at 200.66 205.74 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "be7598b3-f6a6-4d9a-a60b-22083befd154")
+		(property "Reference" "F1"
+			(at 205.74 204.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MF-R050 (0,5A)"
+			(at 212.09 207.01 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Fuse:Fuse_Bourns_MF-RHT050"
+			(at 200.66 205.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 200.66 205.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 200.66 205.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "49d69e38-d872-47f8-98e2-4e6be70190e1")
+		)
+		(pin "2"
+			(uuid "86831451-0d33-4a5e-809d-1741faad7c55")
+		)
+		(instances
+			(project "RC-Multiswitch-Sound-ESP32-S3"
+				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
+					(reference "F1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "UA_GND"
+		(at 200.66 201.93 90)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		(uuid "e9b5eb57-b6b2-4753-b71a-c420d3efd83e")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 200.66 209.55 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d839f7e6-a415-4454-92da-5f2baf462b77")
+		(property "Reference" "#PWR110"
+			(at 200.66 209.55 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 200.66 213.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 200.66 209.55 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 200.66 209.55 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 200.66 209.55 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "304d0880-261a-455d-9188-656a787a66d2")
+		)
+		(instances
+			(project "RC-Multiswitch-Sound-ESP32-S3"
+				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
+					(reference "#PWR110")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Jumper:Jumper_2_Open")
+		(at 226.06 205.74 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "a696d374-3238-4674-a64a-70c8e03751d0")
+		(property "Reference" "JP1"
+			(at 226.06 201.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "5V an CN1 (offen)"
+			(at 226.06 209.55 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+			(at 226.06 205.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 226.06 205.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 226.06 205.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "f24a2298-41be-431f-9d38-47cfca36bc7c")
+		)
+		(pin "2"
+			(uuid "534b70d2-9c1e-4e2a-af86-15de1ca6cef9")
+		)
+		(instances
+			(project "RC-Multiswitch-Sound-ESP32-S3"
+				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
+					(reference "JP1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "UA_5V"
+		(at 220.98 205.74 180)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right bottom)
+			)
+		(uuid "5428fa41-f9d2-46d3-a90e-aeda592ab8d5")
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 231.14 205.74 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "b6a5aa27-8048-42a1-8e28-c045f9532cd3")
+		(property "Reference" "#PWR111"
+			(at 231.14 205.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+5V"
+			(at 231.14 201.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 231.14 205.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 231.14 205.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 231.14 205.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "d4b978b3-8f69-40b0-a20c-e6d7c080e821")
+		)
+		(instances
+			(project "RC-Multiswitch-Sound-ESP32-S3"
+				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
+					(reference "#PWR111")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(text "Schutz und 5V-Versorgung (ab v0.11)\n470R in RX/TX aller UART-Ports begrenzen den Strom bei Masse- oder Steckfehlern.\nU3 erzeugt +5V fuer ESP32, PCM5102A und J5/J6 aus VLOAD (TSR 1-2450 oder R-78E5.0-1.0, Pinbelegung wie 7805).\nCN1 +5V nur mit Jumper JP1 (Standard offen: Empfaenger und Modul nicht parallel speisen).\nCN1 GND ueber Polyfuse F1: loest bei Massefehlern zwischen Empfaenger- und Modulakku aus."
+		(exclude_from_sim no)
+		(at 187.96 162.56 0)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		(uuid "7238978a-8374-4837-935a-c26c58dddd32")
+	)
+	(text "Achtung: Akku-Minus von Empfaenger-BEC und VLOAD muessen dasselbe Potential haben.\nF1/R17-R22 begrenzen nur den Schaden."
+		(exclude_from_sim no)
+		(at 187.96 228.6 0)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		(uuid "d71362f6-4f0b-4ef1-8cc6-47d5b4fc1ced")
 	)
 	(sheet_instances
 		(path "/"
