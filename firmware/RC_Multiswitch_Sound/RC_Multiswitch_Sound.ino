@@ -27,7 +27,9 @@
    4 = CRSF (ExpressLRS / TBS CrossFire, bidirektional)
  5 = CRSF + Funk senden (Zentrale, v1.10)
    6 = CRSF aus Funk      (Teilnehmer, v1.10, UART A bleibt frei)
- Lua-Konfiguration und Modulkette gibt es nur bei CRSF (4-6).
+   7 = CRSF aus WM-Master (v1.34: Teilnehmer am ESP-NOW-Master von
+       Wilhelm Meiers ELRS-Fork, Protokoll v5, Bindephrase im WebUI)
+ Lua-Konfiguration und Modulkette gibt es nur bei CRSF (4-7).
 
  Funk (v1.10, wie RC-Multiswitch v5.04): Module per ESP-NOW verbinden. Die
  Zentrale haengt am Empfaenger und funkt CRSF weiter, Teilnehmer bekommen
@@ -97,8 +99,8 @@
 // "Version", Version (Zahl) als CRSF "Parameter Version Number" und in der
 // Web-UI. Der static_assert verhindert, dass beide auseinanderlaufen
 // (bis v1.14 stand im Lua fest "v1.11").
-#define FW_VERSION "1.33"
-constexpr uint16_t Version = 133; // 1.33 - CRSF Parameter Version Number
+#define FW_VERSION "1.34"
+constexpr uint16_t Version = 134; // 1.34 - CRSF Parameter Version Number
 // v1.27: Soundausgabe auf den neuen I2S-Treiber (driver/i2s_std.h).
 // v1.25: Fix Lua-Puffer fuer lange Auswahlfelder (RC_Common 1.8.1).
 // v1.24: Failsafe je Ausgang (Aus/Halten/An/Blinken langsam/schnell/Blitz +
@@ -197,7 +199,7 @@ void boardSave() {
 FunkLink   funk;
 FunkConfig g_funk;   // NVS fkid/fkch/fkpwr/fkrate/fkback
 void applyModulAddress();
-static inline bool rcIsCrsf(int rc) { return rc >= 4 && rc <= 6; }
+static inline bool rcIsCrsf(int rc) { return rc >= 4 && rc <= 7; }   // v1.34: 7 = WM-Master
 
 bfs::SbusRx*  sbus_rx = nullptr;   // v4.00: SBUS auf UART A (wie CRSF); v1.22: Pins je Platine, angelegt in setup()
 bfs::SbusData sbus_data;
@@ -879,8 +881,8 @@ static void luaHideSbusOnly(uint8_t, LuaView& v, char*) {
 }
 
 // ── Ordner "Funk" (v1.10, wie RC-Multiswitch v5.04), wirkt nach Neustart ──
-static uint8_t luaGetFunkMode(uint8_t)            { return RC_System >= 5 && RC_System <= 6 ? RC_System - 4 : 0; }
-static void    luaSetFunkMode(uint8_t, uint8_t v) { RC_System = 4 + (v > 2 ? 2 : v); nvsSave(); }
+static uint8_t luaGetFunkMode(uint8_t)            { return RC_System >= 5 && RC_System <= 7 ? RC_System - 4 : 0; }
+static void    luaSetFunkMode(uint8_t, uint8_t v) { RC_System = 4 + (v > 3 ? 3 : v); nvsSave(); }   // v1.34: 3 = WM-Master
 static uint8_t luaGetFunk(uint8_t i) {
     switch (i) {
         case 0: return g_funk.id;
@@ -909,9 +911,24 @@ static void luaShowFunkFolder(uint8_t, LuaView& v, char* buf) {
 }
 static void luaViewFunkSet(uint8_t, LuaView& v, char*)  { if (RC_System < 5) v.hidden = true; }
 static void luaViewFunkRate(uint8_t, LuaView& v, char*) { if (RC_System != 5) v.hidden = true; }
-static void luaViewFunkBack(uint8_t, LuaView& v, char*) { if (RC_System != 6) v.hidden = true; }
+// v1.34: beim WM-Master gilt die Bindephrase statt der Kennung, der Kanal ist nur der Startkanal der Suche
+static void luaViewFunkId(uint8_t, LuaView& v, char*) { if (RC_System < 5 || RC_System == 7) v.hidden = true; }
+static void luaViewFunkCh(uint8_t, LuaView& v, char*) {
+    if (RC_System < 5) v.hidden = true;
+    else if (RC_System == 7) v.name = "Startkanal (Neustart)";
+}
+static void luaViewFunkBack(uint8_t, LuaView& v, char*) { if (RC_System != 6 && RC_System != 7) v.hidden = true; }
 static void luaViewFunkInfo(uint8_t, LuaView& v, char* buf) {
+    if (RC_System_boot == 7 && !g_funk.uidSet) { v.text = "Bindephrase fehlt (WebUI)"; return; }
     if (!funk.active()) { v.text = "Funk aus"; return; }
+    if (funk.role() == FUNK_WM) {   // v1.34
+        if (!funk.wmMasterFound()) { snprintf(buf, LUA_VIEW_BUF, "suche Master, K%u", (unsigned)funk.channel()); v.text = buf; return; }
+        if (funk.wmSlot() == WM_NO_SLOT) { v.text = "melde an..."; return; }
+        snprintf(buf, LUA_VIEW_BUF, "Platz %u K%u %s", (unsigned)funk.wmSlot() + 1, (unsigned)funk.channel(),
+                 funk.wmChannelsValid() ? "ok" : "ELRS weg");
+        v.text = buf;
+        return;
+    }
     if (funk.conflict()) { v.text = "2. Zentrale!"; return; }
     if (!funk.connected()) { v.text = "keine Gegenstelle"; return; }
     snprintf(buf, LUA_VIEW_BUF, "%u Gegenst. %.1f%% %ddBm",
@@ -1079,17 +1096,17 @@ static void    luaSetWifiAlways(uint8_t, uint8_t v) { g_wifi_always_on = (v != 0
 // v1.00: Ordner "Einstellungen" (ab v1.11: 38-49), gemeinsame Werte aus der
 // Sound-Basis (dort Felder 161, 168/169, 174, 177-180)
 static const char* const RC_SYS_NAMES[] = {"FrSky", "FlySky", "ELRS SBUS", "Hott", "ELRS CRSF",
-                                           "CRSF + Funk", "CRSF aus Funk"};   // v1.10: 5/6
+                                           "CRSF + Funk", "CRSF aus Funk", "CRSF aus WM"};   // v1.10: 5/6, v1.34: 7
 // v1.05: RC-System im Ordnernamen. Gespeicherter Wert, wirkt nach Neustart.
 static void luaShowSettingsFolder(uint8_t, LuaView& v, char* buf) {
-    snprintf(buf, LUA_VIEW_BUF, "Einstellungen (%s)", RC_SYS_NAMES[constrain(RC_System, 0, 6)]);
+    snprintf(buf, LUA_VIEW_BUF, "Einstellungen (%s)", RC_SYS_NAMES[constrain(RC_System, 0, 7)]);
     v.name = buf;
 }
 // v1.06: RC-System im Lua nur noch als Anzeige. Umstellen auf SBUS per Lua
 // haette das Lua selbst abgeschaltet (Lua gibt es nur bei CRSF), zurueck
 // ging es dann nur ueber die Web-UI. Umstellen jetzt nur in der Web-UI.
 static void luaShowRcSystem(uint8_t, LuaView& v, char* buf) {
-    snprintf(buf, LUA_VIEW_BUF, "%s (Web aendern)", RC_SYS_NAMES[constrain(RC_System, 0, 6)]);
+    snprintf(buf, LUA_VIEW_BUF, "%s (Web aendern)", RC_SYS_NAMES[constrain(RC_System, 0, 7)]);
     v.text = buf;
 }
 static uint8_t luaGetGroupAdr(uint8_t a)            { return (uint8_t)constrain(EK_Gruppen_Adresse[a], 0, 255); }
@@ -1220,9 +1237,9 @@ static void buildLuaMenu() {
                   "Lua-Feldnummern nicht lueckenlos");
     const uint8_t F = FUNK_FI;
     m.folder(F, 0, "Funk")->view = luaShowFunkFolder;
-    m.select(F + 1, F, "Betrieb (Neustart)", "Kabel;Kabel + Funk (Zentrale);Funk (Teilnehmer)", luaGetFunkMode, luaSetFunkMode);
-    m.u8(F + 2, F, "Kennung (Neustart)", 1, 255, "", luaGetFunk, luaSetFunk, 0)->view = luaViewFunkSet;
-    m.u8(F + 3, F, "Kanal (Neustart)", 1, 13, "", luaGetFunk, luaSetFunk, 1)->view = luaViewFunkSet;
+    m.select(F + 1, F, "Betrieb (Neustart)", "Kabel;Kabel + Funk (Zentrale);Funk (Teilnehmer);Funk (WM-Master)", luaGetFunkMode, luaSetFunkMode);
+    m.u8(F + 2, F, "Kennung (Neustart)", 1, 255, "", luaGetFunk, luaSetFunk, 0)->view = luaViewFunkId;
+    m.u8(F + 3, F, "Kanal (Neustart)", 1, 13, "", luaGetFunk, luaSetFunk, 1)->view = luaViewFunkCh;
     m.select(F + 4, F, "Leistung (Neustart)", FUNK_PWR_OPTIONS, luaGetFunk, luaSetFunk, 2)->view = luaViewFunkSet;
     m.select(F + 5, F, "Kanaele alle (Neustart)", FUNK_RATE_OPTIONS, luaGetFunk, luaSetFunk, 3)->view = luaViewFunkRate;
     m.select(F + 6, F, "Rueckkanal (Neustart)", "Aus;An", luaGetFunk, luaSetFunk, 4)->view = luaViewFunkBack;
@@ -1482,6 +1499,13 @@ void setup() {
         crsf.attach_stream(&funk);
         crsf.setDeviceAddress(crsfAddrFromWM());
         Serial.printf("CRSF aus Funk (Teilnehmer)  Geraeteadresse 0x%02X\n", crsfAddrFromWM());
+    } else if (RC_System_boot == 7) {
+        // v1.34: Teilnehmer am ESP-NOW-Master von Wilhelm Meier (ELRS-Fork, v5)
+        if (!funk.begin(FUNK_WM, g_funk, g_device_name, crsfAddrFromWM()))
+            Serial.println("WM-Master: Funk nicht gestartet (Bindephrase im WebUI eintragen)");
+        crsf.attach_stream(&funk);
+        crsf.setDeviceAddress(crsfAddrFromWM());
+        Serial.printf("CRSF aus WM-Master  Geraeteadresse 0x%02X\n", crsfAddrFromWM());
     } else if (rcIsCrsf(RC_System_boot)) {
         // v4.00: CRSF auf UART A (UART0), Pins siehe board_config.h
         crsf.init_crsf(&UART_A_SERIAL, UART_A_RX, UART_A_TX);
