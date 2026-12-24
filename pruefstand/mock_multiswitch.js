@@ -5,7 +5,7 @@
 PST.register('mock_multiswitch', function (variant, ctx) {
   var K = ctx.variant.consts || {};
   var chip = variant === 'v2' ? 'esp32' : variant;   // 's3' | 'c3' | 'esp32' | 'v2' (MultiSwitch_ESP32 V2)
-  var RC_NAMES = ['FrSky', 'FlySky', 'ELRS SBUS', 'Hott', 'ELRS CRSF', 'CRSF + Funk', 'CRSF aus Funk'];
+  var RC_NAMES = ['FrSky', 'FlySky', 'ELRS SBUS', 'Hott', 'ELRS CRSF', 'CRSF + Funk', 'CRSF aus Funk', 'CRSF aus WM-Master'];
   var names = (K.Ausgang_Name || []).slice();
   for (var n = names.length; n < 8; n++) names.push('Ausgang ' + (n + 1));
   function fresh() {
@@ -16,7 +16,7 @@ PST.register('mock_multiswitch', function (variant, ctx) {
       dnam: 'MultiSwitch', ssid: 'MultiSwitch', pass: '123456789', ip: '192.168.4.1',
       wifi_auto: true, wifi_auto_timeout: 60, wifi_always_on: true,
       portb_role: 1, portc_role: 1, portb_baud: 420000, portc_baud: 420000,
-      board: 0, funk_id: 1, funk_ch: 1, funk_pwr: 20, funk_rate: 10, funk_back: true,
+      board: 0, funk_id: 1, funk_ch: 1, funk_pwr: 20, funk_rate: 10, funk_back: true, funk_uid: '',
       led_rgb: true,
       sport_poll0: 0xA1, sport_poll1: 0x22, sport_src: 0,   // v5.06
       leak_mode: 0, leak_sec: 3, leak_tid: 5, leak_thr: 4,   // Leckagesensor (RC_Common 1.8.0)
@@ -54,7 +54,8 @@ PST.register('mock_multiswitch', function (variant, ctx) {
   function verText() { return 'v' + ctx.variant.version + (variant === 'v2' ? '' : ' ' + boardName()); }
   var common = PST.common({
     name: function () { return c.dnam; }, addr: function () { return c.modul_adress; },
-    funkRole: function () { return boot.rc === 5 ? 'Zentrale' : (boot.rc === 6 ? 'Teilnehmer' : null); },
+    funkRole: function () { return boot.rc === 5 ? 'Zentrale' : (boot.rc === 6 ? 'Teilnehmer' : (boot.rc === 7 ? 'WM-Teilnehmer' : null)); },
+    funkUid: function () { return c.funk_uid; },   // WM-Master
     funkCfg: function () { return { id: c.funk_id, ch: c.funk_ch, pwr: c.funk_pwr, rate: c.funk_rate, back: c.funk_back }; },
     backupData: function () { return config(); }
   });
@@ -72,6 +73,7 @@ PST.register('mock_multiswitch', function (variant, ctx) {
     j.leak_mode = c.leak_mode; j.leak_sec = c.leak_sec; j.leak_tid = c.leak_tid; j.leak_thr = c.leak_thr;   // Leckagesensor
     j.leak_run = c.leak_run;   // v1.24
     j.funk_id = c.funk_id; j.funk_ch = c.funk_ch; j.funk_pwr = c.funk_pwr; j.funk_rate = c.funk_rate; j.funk_back = c.funk_back;
+    j.funk_uid = c.funk_uid;   // WM-Master
     return j;
   }
   function status() {
@@ -84,7 +86,7 @@ PST.register('mock_multiswitch', function (variant, ctx) {
         kanal2: o.kanal2, pwm2: o.pwm2, mode2: o.mode2, kanal3: o.kanal3, pwm3: o.pwm3, mode3: o.mode3,
         fs_mode: o.fs_mode, fs_pwm: o.fs_pwm, lk_mode: o.lk_mode, lk_pwm: o.lk_pwm };   // v1.24
     });
-    var j = { version: verText(), bus_ok: boot.rc !== 6, rc_system: boot.rc, rc_system_name: RC_NAMES[boot.rc] || '?', rc_system_boot: boot.rc,
+    var j = { version: verText(), bus_ok: boot.rc < 6, rc_system: boot.rc, rc_system_name: RC_NAMES[boot.rc] || '?', rc_system_boot: boot.rc,
       einkanal_data_hex: ('0' + ekData.toString(16).toUpperCase()).slice(-2), outputs: outs,
       leak_role: leakSel(), leak_run: c.leak_run, leak_act: false,   // v1.24
       channels: ch, wm_prop: [0, 0, 0, 0, 0, 0, 0, 0],
@@ -120,6 +122,11 @@ PST.register('mock_multiswitch', function (variant, ctx) {
       var d = body(b);
       NUMKEYS.forEach(function (k) { if (d[k] != null) c[k] = parseInt(d[k], 10); });
       if (d.leak_test != null) leak.test(+d.leak_test);   // Leckagesensor
+      if (d.funk_phrase) {   // WM-Master: im Modul MD5 wie ELRS; hier nur fuer das Beispiel
+        var h = 0; for (var i = 0; i < d.funk_phrase.length; i++) h = (h * 31 + d.funk_phrase.charCodeAt(i)) >>> 0;
+        c.funk_uid = d.funk_phrase === 'Meine Bindphrase' ? '8f:34:b8:30:45:7a'
+          : [h >>> 24, (h >>> 16) & 255, (h >>> 8) & 255, h & 255, 0x45, 0x7a].map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join(':');
+      }
       ['wifi_auto', 'wifi_always_on', 'funk_back'].forEach(function (k) { if (d[k] != null) c[k] = d[k] === true || d[k] === 'true' || d[k] === 1; });
       ['dnam', 'ssid', 'pass', 'ip'].forEach(function (k) { if (d[k] != null) c[k] = String(d[k]); });
       return PST.json({ ok: true });
@@ -229,7 +236,7 @@ PST.register('mock_multiswitch', function (variant, ctx) {
       luaViewBaud: function (it, v) { if (!(it.arg ? c.portc_role : c.portb_role)) v.hidden = true; },
       luaViewSport: function (it, v) { if (!hasB || !(c.portb_role === 2 || (hasC && c.portc_role === 2))) v.hidden = true; }
     }
-  }, factory.lua, leak.lua, PST.funkLua(funkCfg, function () { return c.rc_system >= 5 ? c.rc_system - 4 : 0; }, function (v) { c.rc_system = 4 + Math.min(v, 2); }));
+  }, factory.lua, leak.lua, PST.funkLua(funkCfg, function () { return c.rc_system >= 5 ? c.rc_system - 4 : 0; }, function (v) { c.rc_system = 4 + Math.min(v, 3); }));
   return {
     handle: handle, get: lua.get, set: lua.set, views: lua.views, factory: fdef,
     deviceName: function () { return c.dnam + '@' + c.modul_adress; },

@@ -102,7 +102,7 @@ PST.register('mock_ms_sound', function (variant, ctx) {
   }
   // ── Lua: Schaltteil aus mock_multiswitch.js, Motor/Sounds/Zuordnung aus
   // PST.soundCore, dazu der Ordner Einstellungen des Soundteils ──
-  var RC_NAMES = ['FrSky', 'FlySky', 'ELRS SBUS', 'Hott', 'ELRS CRSF', 'CRSF + Funk', 'CRSF aus Funk'];
+  var RC_NAMES = ['FrSky', 'FlySky', 'ELRS SBUS', 'Hott', 'ELRS CRSF', 'CRSF + Funk', 'CRSF aus Funk', 'CRSF aus WM'] ;
   function swSet(k, v) { var o = {}; o[k] = v; sw.handle('POST', '/api/config', {}, JSON.stringify(o)); }
   var lua = PST.mergeLua({ get: {}, set: {}, views: {} }, { get: sw.get, set: sw.set, views: sw.views }, snd.lua, factory.lua, {
     get: {
@@ -126,8 +126,8 @@ PST.register('mock_ms_sound', function (variant, ctx) {
     },
     views: {
       luaShowSndName: function (it, v) { var s = C.sounds[lua.get.luaGetSndNr()]; v.text = (s && s.name || '').slice(0, 20); v.max = 0; v.value = 0; },
-      luaShowSettingsFolder: function (it, v) { v.name = 'Einstellungen (' + RC_NAMES[Math.min(swCfg().rc_system, 6)] + ')'; },
-      luaShowRcSystem: function (it, v) { v.text = RC_NAMES[Math.min(swCfg().rc_system, 6)] + ' (Web aendern)'; },
+      luaShowSettingsFolder: function (it, v) { v.name = 'Einstellungen (' + RC_NAMES[Math.min(swCfg().rc_system, 7)] + ')'; },
+      luaShowRcSystem: function (it, v) { v.text = RC_NAMES[Math.min(swCfg().rc_system, 7)] + ' (Web aendern)'; },
       luaShowDeviceName: function (it, v) { v.text = swCfg().dnam + ' (Web aendern)'; },
       // v1.22: RC-Sound-SD ohne Ausgaenge
       luaHideNoOutputs: function (it, v) { if (M.get('/api/config').has_outputs === false) v.hidden = true; }
