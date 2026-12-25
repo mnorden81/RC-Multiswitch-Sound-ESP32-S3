@@ -1,0 +1,18 @@
+** Drc report for RC-Multiswitch-Sound-ESP32-S3.kicad_pcb **
+** Created on 2026-12-09T13:36:07+0100 **
+
+** Found 2 DRC violations **
+[courtyards_overlap]: Abstandsflächenüberschneidung
+    Regel: Einschränkungen aus Platinenkonfiguration zur Abstandsfläche; error
+    @(178,3000 mm, 87,6500 mm): Footprint J2
+    @(186,9300 mm, 94,8000 mm): Footprint U1
+[courtyards_overlap]: Abstandsflächenüberschneidung
+    Regel: Einschränkungen aus Platinenkonfiguration zur Abstandsfläche; error
+    @(168,3000 mm, 100,3800 mm): Footprint J9
+    @(186,9300 mm, 94,8000 mm): Footprint U1
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **

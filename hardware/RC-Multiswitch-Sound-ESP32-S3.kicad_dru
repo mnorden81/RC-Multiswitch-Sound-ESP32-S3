@@ -10,3 +10,9 @@
 (rule "Kanal Mindestbreite"
 	(condition "A.NetClass == 'Kanal'")
 	(constraint track_width (min 0.4mm)))
+
+# v0.11: 1 mm Abstand zwischen der Lastversorgung (VLOAD, 12 V) und allen
+# Logik-Netzen (+5V, UART, ESP-Signale), damit 12 V nicht auf RX/TX/+5V kommen.
+(rule "VLOAD Abstand Logik"
+	(condition "A.NetName == '/VLOAD' && B.NetName != '' && (B.NetClass == 'Default' || B.NetClass == '5V')")
+	(constraint clearance (min 1.0mm)))

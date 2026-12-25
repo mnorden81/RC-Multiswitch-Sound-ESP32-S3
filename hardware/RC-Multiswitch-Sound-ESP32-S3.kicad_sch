@@ -6,9 +6,9 @@
 	(paper "A3")
 	(title_block
 		(title "RC Multiswitch + Sound ESP32-S3 (TBD62083APG, I2S, microSD)")
-		(date "2026-11-17")
-		(rev "v0.10")
-		(comment 1 "Entwurf - vor Layout/Bestellung pruefen")
+		(date "2026-12-23")
+		(rev "v0.11")
+		(comment 1 "v0.11: 470R in RX/TX aller UART-Ports (R17-R22, unter dem ESP32), PCM5102A 5 mm nach links, CN2 = XT30")
 		(comment 2 "v0.2: TPA3118 (HW-327, mono) statt TPA3116D2, Mono-Mix R18/R19, J10/J11")
 		(comment 3 "v0.3: MAX98357A (J3, J4, R17, AMP_SD, GAIN_SEL) entfernt")
 		(comment 4 "v0.4: Setup-Taster J7 und SD-Jumper J8 entfernt, microSD-Modul fest an 3V3 des ESP32-Boards; IO8/IO9 unbeschaltet (no-connect)")
@@ -4868,7 +4868,7 @@
 		)
 		(uuid "a1409140-4449-4c0e-b4ef-834cdafbe649")
 	)
-	(text "Lastversorgung 3S LiPo 9-12,6 V (VLOAD)"
+	(text "Lastversorgung 3S LiPo 9-12,6 V (VLOAD) ueber XT30-Stecker CN2"
 		(exclude_from_sim no)
 		(at 15 40 0)
 		(effects
@@ -6443,7 +6443,7 @@
 		)
 		(uuid "09ab1192-bc7c-4543-804c-9804193094f8")
 	)
-	(label "UC_RX"
+	(label "UC_RX_EXT"
 		(at 152.4 170.18 180)
 		(effects
 			(font
@@ -6583,7 +6583,7 @@
 		)
 		(uuid "287bc409-4b8d-44a4-bc03-fd2bb417a0d9")
 	)
-	(label "UC_TX"
+	(label "UC_TX_EXT"
 		(at 152.4 167.64 180)
 		(effects
 			(font
@@ -6863,7 +6863,7 @@
 		)
 		(uuid "86417996-f228-487d-b744-8885817ea1c6")
 	)
-	(label "UB_TX"
+	(label "UB_TX_EXT"
 		(at 86.36 167.64 180)
 		(effects
 			(font
@@ -6893,7 +6893,7 @@
 		)
 		(uuid "9426d2c4-0505-4a54-b567-c8f0ec74b9cc")
 	)
-	(label "UA_RX"
+	(label "UA_RX_EXT"
 		(at 22.86 167.64 180)
 		(effects
 			(font
@@ -7173,7 +7173,7 @@
 		)
 		(uuid "d9561a69-a744-4cba-9222-adbc7530591d")
 	)
-	(label "UB_RX"
+	(label "UB_RX_EXT"
 		(at 86.36 170.18 180)
 		(effects
 			(font
@@ -7273,7 +7273,7 @@
 		)
 		(uuid "f5603a00-9280-482a-b8fd-a327ae96b74a")
 	)
-	(label "UA_TX"
+	(label "UA_TX_EXT"
 		(at 22.86 170.18 180)
 		(effects
 			(font
@@ -9962,7 +9962,7 @@
 				)
 			)
 		)
-		(property "Value" "3S"
+		(property "Value" "XT30 3S"
 			(at 35.56 59.38 0)
 			(effects
 				(font
@@ -9970,7 +9970,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal"
+		(property "Footprint" "Connector_AMASS:AMASS_XT30PW-M_1x02_P2.50mm_Horizontal"
 			(at 35.56 53.34 0)
 			(effects
 				(font
@@ -12587,6 +12587,539 @@
 			(justify left bottom)
 		)
 		(uuid "ff35970a-7dc9-49f3-aa40-bbfb4a8e8bd9")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 193.04 177.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "5272856e-673a-4b6f-b812-6237d88c1259")
+		(property "Reference" "R17"
+			(at 196.85 176.53 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "470"
+			(at 196.85 179.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
+			(at 193.04 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 193.04 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 193.04 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "6ff1b616-2689-4240-88ad-1c664e8b476d")
+		)
+		(pin "2"
+			(uuid "25017359-55dc-4a78-aa8c-9a0905a04066")
+		)
+		(instances
+			(project "RC-Multiswitch-Sound-ESP32-S3"
+				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
+					(reference "R17")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "UA_RX"
+		(at 193.04 173.99 90)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		(uuid "3f66306d-056e-4316-b8d9-8de72d1a9573")
+	)
+	(label "UA_RX_EXT"
+		(at 193.04 181.61 270)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right bottom)
+			)
+		(uuid "a0753b79-5e89-45bc-be97-fcf6d7754cea")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 200.66 177.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "a7eefdaf-e46e-4cd9-a451-318f729d8ac6")
+		(property "Reference" "R18"
+			(at 204.47 176.53 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "470"
+			(at 204.47 179.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
+			(at 200.66 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 200.66 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 200.66 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "538daa7c-775e-4239-9fe9-3f052debc43c")
+		)
+		(pin "2"
+			(uuid "c0040299-70f4-436f-9ba1-ab4a7c83daf6")
+		)
+		(instances
+			(project "RC-Multiswitch-Sound-ESP32-S3"
+				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
+					(reference "R18")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "UA_TX"
+		(at 200.66 173.99 90)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		(uuid "e3e84ffd-c83a-487f-b43f-3f199e6c7b8b")
+	)
+	(label "UA_TX_EXT"
+		(at 200.66 181.61 270)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right bottom)
+			)
+		(uuid "b9366bc6-1cb9-4886-b186-8b0831a052db")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 208.28 177.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "0a8f6305-05e3-4b67-8ed6-72f56830f7e4")
+		(property "Reference" "R19"
+			(at 212.09 176.53 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "470"
+			(at 212.09 179.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
+			(at 208.28 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 208.28 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 208.28 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "8c4f6cf7-04b2-4174-8044-be3e290a73c7")
+		)
+		(pin "2"
+			(uuid "2be6cb00-b02d-493a-8590-8f8dc22a6896")
+		)
+		(instances
+			(project "RC-Multiswitch-Sound-ESP32-S3"
+				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
+					(reference "R19")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "UB_RX"
+		(at 208.28 173.99 90)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		(uuid "4aedd62e-6ce4-4283-a1a1-00f87b00298f")
+	)
+	(label "UB_RX_EXT"
+		(at 208.28 181.61 270)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right bottom)
+			)
+		(uuid "7c95bca6-ec89-44f2-9a38-0a9c894b4653")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 215.9 177.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "fe63bdcc-df41-41ab-8016-db9b7e58d453")
+		(property "Reference" "R20"
+			(at 219.71 176.53 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "470"
+			(at 219.71 179.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
+			(at 215.9 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 215.9 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 215.9 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "9c2c9380-9f62-46ec-965d-60a5d57ba4fe")
+		)
+		(pin "2"
+			(uuid "d2ab69e6-be77-4a5d-99a3-4737f41003c4")
+		)
+		(instances
+			(project "RC-Multiswitch-Sound-ESP32-S3"
+				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
+					(reference "R20")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "UB_TX"
+		(at 215.9 173.99 90)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		(uuid "d8bf99c0-0870-41ae-9d18-a07d25c63fdf")
+	)
+	(label "UB_TX_EXT"
+		(at 215.9 181.61 270)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right bottom)
+			)
+		(uuid "559546c3-e8ee-40ee-816c-b5b495f5059a")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 223.52 177.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "565f7f2d-af88-46d0-87c0-e6c381011e4b")
+		(property "Reference" "R21"
+			(at 227.33 176.53 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "470"
+			(at 227.33 179.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
+			(at 223.52 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 223.52 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 223.52 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "d1e1e048-64f4-423a-8a7b-b7112333d754")
+		)
+		(pin "2"
+			(uuid "5804212d-08a1-436e-80ee-3f7d44a2c1a7")
+		)
+		(instances
+			(project "RC-Multiswitch-Sound-ESP32-S3"
+				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
+					(reference "R21")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "UC_RX"
+		(at 223.52 173.99 90)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		(uuid "d6effaa4-1a19-4b99-9c7d-a04b8f871830")
+	)
+	(label "UC_RX_EXT"
+		(at 223.52 181.61 270)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right bottom)
+			)
+		(uuid "211226d0-462c-49c8-95c2-4b507ab6e7b1")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 231.14 177.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "ab6472d6-f31e-414e-ba92-8bf3e6a1d9f9")
+		(property "Reference" "R22"
+			(at 234.95 176.53 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "470"
+			(at 234.95 179.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
+			(at 231.14 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 231.14 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 231.14 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "6541c8ee-4eba-4a80-9805-29d0c440c1cf")
+		)
+		(pin "2"
+			(uuid "f32ae486-8b61-4f61-a476-72bdc79ac5b9")
+		)
+		(instances
+			(project "RC-Multiswitch-Sound-ESP32-S3"
+				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
+					(reference "R22")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "UC_TX"
+		(at 231.14 173.99 90)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		(uuid "6e1af2a7-e61e-4700-bcd8-230c53a4891e")
+	)
+	(label "UC_TX_EXT"
+		(at 231.14 181.61 270)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right bottom)
+			)
+		(uuid "837e44bd-33a4-4fc2-9513-110ae82c7ac3")
+	)
+	(text "UART-Schutzwiderstaende (ab v0.11)\n470R in RX/TX aller UART-Ports (R17-R22, Platz unter dem ESP32).\nBegrenzen den Strom bei Steckfehlern (z. B. 12 V auf RX) oder vertauschtem RX/TX auf ca. 20 mA.\nDer Empfaenger selbst wird dadurch nicht geschuetzt."
+		(exclude_from_sim no)
+		(at 187.96 162.56 0)
+		(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		(uuid "a2fc4f60-ecef-4889-a3a7-38def58d09b0")
 	)
 	(sheet_instances
 		(path "/"

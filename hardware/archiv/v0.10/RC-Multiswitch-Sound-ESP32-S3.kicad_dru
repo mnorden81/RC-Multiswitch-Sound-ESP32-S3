@@ -1,0 +1,12 @@
+(version 1)
+
+# Mindestbreiten fuer Strom fuehrende Leitungen (Netzklassen siehe Projekteinstellungen)
+# GND ist in der Klasse Power (Standardbreite 1,5 mm), darf aber duenner sein,
+# z. B. an den Kontroll-LEDs. Breite GND-Wege (TPA3118, CN2) bitte von Hand pruefen.
+(rule "Power Mindestbreite"
+	(condition "A.NetClass == 'Power' && A.NetName != 'GND'")
+	(constraint track_width (min 1.0mm)))
+
+(rule "Kanal Mindestbreite"
+	(condition "A.NetClass == 'Kanal'")
+	(constraint track_width (min 0.4mm)))
