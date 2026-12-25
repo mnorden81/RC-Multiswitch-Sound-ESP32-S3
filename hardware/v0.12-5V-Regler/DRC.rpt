@@ -1,8 +1,8 @@
 ** Drc report for RC-Multiswitch-Sound-ESP32-S3.kicad_pcb **
-** Created on 2026-12-25T18:31:44+0000 **
+** Created on 2026-12-25T19:45:48+0000 **
 ** Report includes: Errors, Warnings **
 
-** Found 96 DRC violations **
+** Found 93 DRC violations **
 [courtyards_overlap]: Courtyards overlap
     Rule: board setup constraints courtyard; error
     @(173.3000 mm, 87.6500 mm): Footprint J2
@@ -103,9 +103,6 @@
 [lib_footprint_issues]: The current configuration does not include the footprint library 'Resistor_THT'.
     Local override; warning
     @(212.4000 mm, 95.6000 mm): Footprint R22
-[lib_footprint_issues]: The current configuration does not include the footprint library 'Converter_DCDC'.
-    Local override; warning
-    @(176.6550 mm, 124.5950 mm): Footprint U3
 [lib_footprint_issues]: The current configuration does not include the footprint library 'Resistor_THT'.
     Local override; warning
     @(244.3300 mm, 129.9500 mm): Footprint R12
@@ -162,13 +159,10 @@
     @(158.1500 mm, 127.2000 mm): Footprint CN1
 [lib_footprint_issues]: The current configuration does not include the footprint library 'Capacitor_THT'.
     Local override; warning
-    @(166.4823 mm, 127.8500 mm): Footprint C1
+    @(162.8323 mm, 130.3500 mm): Footprint C1
 [lib_footprint_issues]: The current configuration does not include the footprint library 'Resistor_THT'.
     Local override; warning
     @(241.3300 mm, 129.9500 mm): Footprint R13
-[text_height]: Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)
-    Rule: board setup constraints silk text height; warning
-    @(178.3000 mm, 135.4000 mm): PCB text 'Lautsprecher' on F.Silkscreen
 [text_height]: Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)
     Rule: board setup constraints silk text height; warning
     @(176.3000 mm, 100.3500 mm): Footprint text of J2 (VIN)
@@ -205,6 +199,9 @@
 [text_height]: Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)
     Rule: board setup constraints silk text height; warning
     @(165.9000 mm, 95.3000 mm): Footprint text of J9 (MOSI)
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(171.6000 mm, 137.1000 mm): PCB text 'RX' on F.Silkscreen
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
     @(214.0000 mm, 102.0500 mm): PCB text 'ESP32-S3 (N16R8)
@@ -250,40 +247,27 @@
     @(250.1500 mm, 140.3700 mm): Segment of J1 on F.Silkscreen
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
-    @(176.6550 mm, 120.8450 mm): Segment of U3 on F.Silkscreen
-    @(175.6820 mm, 121.6000 mm): PCB text '470u/35V' on F.Silkscreen
+    @(213.7700 mm, 96.1400 mm): Segment of R22 on F.Silkscreen
+    @(214.0000 mm, 102.0500 mm): PCB text 'ESP32-S3 (N16R8)
+' on F.Silkscreen
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
-    @(174.5350 mm, 121.1750 mm): Segment of U3 on F.Silkscreen
-    @(175.6820 mm, 121.6000 mm): PCB text '470u/35V' on F.Silkscreen
+    @(211.5700 mm, 99.4100 mm): Reference field of R21
+    @(211.0300 mm, 96.1400 mm): Segment of R22 on F.Silkscreen
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
-    @(151.7900 mm, 135.2600 mm): Segment of CN1 on F.Silkscreen
-    @(156.9000 mm, 135.4000 mm): PCB text 'PORT B' on F.Silkscreen
+    @(207.8300 mm, 96.1400 mm): Segment of R21 on F.Silkscreen
+    @(208.3700 mm, 99.4100 mm): Reference field of R20
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
-    @(177.8000 mm, 145.6600 mm): Segment of CN4 on F.Silkscreen
-    @(178.3000 mm, 142.9000 mm): Reference field of CN4
+    @(213.7700 mm, 84.9400 mm): Segment of R19 on F.Silkscreen
+    @(214.0000 mm, 102.0500 mm): PCB text 'ESP32-S3 (N16R8)
+' on F.Silkscreen
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
-    @(176.0000 mm, 141.8000 mm): Rectangle of CN4 on F.Silkscreen
-    @(178.3000 mm, 142.9000 mm): Reference field of CN4
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; warning
-    @(178.3000 mm, 142.9000 mm): Reference field of CN4
-    @(179.6000 mm, 141.8000 mm): Rectangle of CN4 on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; warning
-    @(228.6700 mm, 145.5800 mm): Rectangle of J11 on F.Silkscreen
-    @(175.6820 mm, 121.6000 mm): PCB text '470u/35V' on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; warning
-    @(228.6700 mm, 145.5800 mm): Rectangle of J11 on F.Silkscreen
-    @(205.5100 mm, 145.7000 mm): Reference field of J11
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; warning
-    @(168.9823 mm, 127.8500 mm): Circle of C1 on F.Silkscreen
-    @(163.2000 mm, 129.2000 mm): PCB text 'PORT A (CRSF)' on F.Silkscreen
+    @(214.7700 mm, 88.2100 mm): Reference field of R19
+    @(214.0000 mm, 102.0500 mm): PCB text 'ESP32-S3 (N16R8)
+' on F.Silkscreen
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
     @(221.9300 mm, 80.7000 mm): Rectangle of U1 on F.Silkscreen
@@ -294,20 +278,21 @@
     @(221.9900 mm, 97.2000 mm): Reference field of U1
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
-    @(207.8300 mm, 84.9400 mm): Segment of R18 on F.Silkscreen
-    @(208.3700 mm, 88.2100 mm): Reference field of R17
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; warning
     @(211.0300 mm, 84.9400 mm): Segment of R19 on F.Silkscreen
     @(211.5700 mm, 88.2100 mm): Reference field of R18
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
-    @(207.8300 mm, 96.1400 mm): Segment of R21 on F.Silkscreen
-    @(208.3700 mm, 99.4100 mm): Reference field of R20
+    @(207.8300 mm, 84.9400 mm): Segment of R18 on F.Silkscreen
+    @(208.3700 mm, 88.2100 mm): Reference field of R17
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
-    @(211.5700 mm, 99.4100 mm): Reference field of R21
-    @(211.0300 mm, 96.1400 mm): Segment of R22 on F.Silkscreen
+    @(228.6700 mm, 145.5800 mm): Rectangle of J11 on F.Silkscreen
+    @(205.5100 mm, 145.7000 mm): Reference field of J11
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(213.4400 mm, 96.1400 mm): Segment of R22 on F.Silkscreen
+    @(214.0000 mm, 102.0500 mm): PCB text 'ESP32-S3 (N16R8)
+' on F.Silkscreen
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
     @(222.3112 mm, 90.8966 mm): Polygon of G*** on F.Silkscreen
@@ -319,24 +304,28 @@
 ' on F.Silkscreen
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
-    @(213.7700 mm, 96.1400 mm): Segment of R22 on F.Silkscreen
-    @(214.0000 mm, 102.0500 mm): PCB text 'ESP32-S3 (N16R8)
-' on F.Silkscreen
+    @(165.3323 mm, 130.3500 mm): Circle of C1 on F.Silkscreen
+    @(158.9000 mm, 131.2000 mm): PCB text 'RX' on F.Silkscreen
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
-    @(213.4400 mm, 96.1400 mm): Segment of R22 on F.Silkscreen
-    @(214.0000 mm, 102.0500 mm): PCB text 'ESP32-S3 (N16R8)
-' on F.Silkscreen
+    @(176.0000 mm, 141.8000 mm): Rectangle of CN4 on F.Silkscreen
+    @(178.3000 mm, 142.9000 mm): Reference field of CN4
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
-    @(213.7700 mm, 84.9400 mm): Segment of R19 on F.Silkscreen
-    @(214.0000 mm, 102.0500 mm): PCB text 'ESP32-S3 (N16R8)
-' on F.Silkscreen
+    @(177.8000 mm, 145.6600 mm): Segment of CN4 on F.Silkscreen
+    @(178.3000 mm, 142.9000 mm): Reference field of CN4
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
-    @(214.7700 mm, 88.2100 mm): Reference field of R19
-    @(214.0000 mm, 102.0500 mm): PCB text 'ESP32-S3 (N16R8)
-' on F.Silkscreen
+    @(178.3000 mm, 142.9000 mm): Reference field of CN4
+    @(179.6000 mm, 141.8000 mm): Rectangle of CN4 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(171.6000 mm, 137.1000 mm): PCB text 'RX' on F.Silkscreen
+    @(170.5450 mm, 119.6450 mm): Rectangle of U3 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(177.3000 mm, 137.1000 mm): PCB text '+' on F.Silkscreen
+    @(170.5450 mm, 119.6450 mm): Rectangle of U3 on F.Silkscreen
 
 ** Found 0 unconnected pads **
 

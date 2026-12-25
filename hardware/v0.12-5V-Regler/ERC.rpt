@@ -1,4 +1,4 @@
-ERC report (2026-12-25T18:27:13+0000, Encoding UTF8)
+ERC report (2026-12-25T19:45:29+0000, Encoding UTF8)
 Report includes: Errors, Warnings
 
 ***** Sheet /
@@ -236,15 +236,18 @@ Report includes: Errors, Warnings
 [lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
     ; warning
     @(231.14 mm, 177.80 mm): Symbol R22 [R]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Converter_DCDC'
-    ; warning
-    @(254.00 mm, 185.42 mm): Symbol U3 [TSR_1-2450]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'power'
     ; warning
-    @(254.00 mm, 190.50 mm): Symbol #PWR200 [GND]
+    @(246.38 mm, 187.96 mm): Symbol #PWR200 [GND]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'local'
+    ; warning
+    @(254.00 mm, 185.42 mm): Symbol U3 [DCDC_5V_Modul]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'power'
     ; warning
-    @(264.16 mm, 182.88 mm): Symbol #PWR201 [+5V]
+    @(261.62 mm, 182.88 mm): Symbol #PWR201 [+5V]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    ; warning
+    @(261.62 mm, 187.96 mm): Symbol #PWR202 [GND]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'power'
     ; warning
     @(274.32 mm, 220.98 mm): Symbol #PWR38 [GND]
@@ -255,4 +258,4 @@ Report includes: Errors, Warnings
     ; warning
     @(304.80 mm, 213.36 mm): Symbol J9 [Mod_microSD]
 
- ** ERC messages: 84  Errors 0  Warnings 84
+ ** ERC messages: 85  Errors 0  Warnings 85

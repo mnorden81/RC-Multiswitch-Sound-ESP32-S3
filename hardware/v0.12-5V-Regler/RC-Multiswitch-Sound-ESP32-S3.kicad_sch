@@ -8,7 +8,7 @@
 		(title "RC Multiswitch + Sound ESP32-S3 (TBD62083APG, I2S, microSD)")
 		(date "2026-12-23")
 		(rev "v0.12")
-		(comment 1 "v0.12: wie v0.11 + 5V aus VLOAD ueber U3 (TSR 1-2450), CN1 ohne +5V")
+		(comment 1 "v0.12: wie v0.11 + 5V aus VLOAD ueber U3 (5V-Modul), CN1 ohne +5V")
 		(comment 2 "v0.2: TPA3118 (HW-327, mono) statt TPA3116D2, Mono-Mix R18/R19, J10/J11")
 		(comment 3 "v0.3: MAX98357A (J3, J4, R17, AMP_SD, GAIN_SEL) entfernt")
 		(comment 4 "v0.4: Setup-Taster J7 und SD-Jumper J8 entfernt, microSD-Modul fest an 3V3 des ESP32-Boards; IO8/IO9 unbeschaltet (no-connect)")
@@ -4724,147 +4724,28 @@
 			)
 			(embedded_fonts no)
 		)
-			(symbol "Converter_DCDC:TSR_1-2450"
+			(symbol "local:DCDC_5V_Modul"
+			(pin_names (offset 1.016))
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
-			(property "Reference" "U"
-				(at -7.62 6.35 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
+			(property "Reference" "U" (at 0 6.35 0) (effects (font (size 1.27 1.27))))
+			(property "Value" "DCDC_5V_Modul" (at 0 -6.35 0) (effects (font (size 1.27 1.27))))
+			(property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+			(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+			(property "Description" "Step-down-Modul 5-30 V -> 5 V fest" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+			(symbol "DCDC_5V_Modul_0_1"
+				(rectangle (start -5.08 5.08) (end 5.08 -5.08) (stroke (width 0.254) (type default)) (fill (type background)))
 			)
-			(property "Value" "TSR_1-2450"
-				(at -1.27 6.35 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Footprint" "Converter_DCDC:Converter_DCDC_TRACO_TSR-1_THT"
-				(at 0 -3.81 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-						(italic yes)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "http://www.tracopower.com/products/tsr1.pdf"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "1A step-down regulator module, fixed 5V output voltage, 5-36V input voltage, -40°C to +85°C temperature range, TO-220 compatible LM78xx replacement"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_keywords" "dc-dc traco buck"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_fp_filters" "Converter*DCDC*TRACO*TSR?1*"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "TSR_1-2450_0_1"
-				(rectangle
-					(start -7.62 5.08)
-					(end 7.62 -2.54)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-			)
-			(symbol "TSR_1-2450_1_1"
-				(pin power_in line
-					(at -10.16 2.54 0)
-					(length 2.54)
-					(name "Vin"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at 0 -5.08 90)
-					(length 2.54)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_out line
-					(at 10.16 2.54 180)
-					(length 2.54)
-					(name "Vout"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
+			(symbol "DCDC_5V_Modul_1_1"
+				(pin power_in line (at -7.62 2.54 0) (length 2.54) (name "IN+" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
+				(pin power_in line (at -7.62 -2.54 0) (length 2.54) (name "IN-" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
+				(pin power_out line (at 7.62 2.54 180) (length 2.54) (name "OUT+" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27)))))
+				(pin passive line (at 7.62 -2.54 180) (length 2.54) (name "OUT-" (effects (font (size 1.27 1.27)))) (number "4" (effects (font (size 1.27 1.27)))))
 			)
 			(embedded_fonts no)
 		)
-)
+	)
 	(text "D1: TVS Anode GND, Kathode VLOAD"
 		(exclude_from_sim no)
 		(at 30 66 0)
@@ -13051,26 +12932,18 @@
 	)
 	(no_connect
 		(at 25.4 165.1)
-		(uuid "8162c330-68a4-4b1e-ba82-5c238506e9da")
+		(uuid "ef0f8c70-e269-40c4-aca9-b29c2c83c2e7")
 	)
 	(symbol
-		(lib_id "Converter_DCDC:TSR_1-2450")
+		(lib_id "local:DCDC_5V_Modul")
 		(at 254 185.42 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "0c2b829d-0751-4aba-861d-4048e86d991a")
+		(uuid "1ac8efe9-758c-4126-bfa7-5edea7f2019b")
 		(property "Reference" "U3"
-			(at 254 175.26 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "TSR 1-2450"
 			(at 254 177.8 0)
 			(effects
 				(font
@@ -13078,7 +12951,15 @@
 				)
 			)
 		)
-		(property "Footprint" "Converter_DCDC:Converter_DCDC_TRACO_TSR-1_THT"
+		(property "Value" "DCDC 5V"
+			(at 254 193.04 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "ESP32-S3-DevKitC-1_THT:Mod_DCDC_5V_Mini_17.5x12_THT"
 			(at 254 185.42 0)
 			(effects
 				(font
@@ -13106,13 +12987,16 @@
 			)
 		)
 		(pin "1"
-			(uuid "3da11873-d40e-4695-9296-09404e77b28b")
+			(uuid "9892ce9f-f56c-48e8-aee9-77c59a69a3b8")
 		)
 		(pin "2"
-			(uuid "2aac04e5-3afa-48d2-a1a7-44fb886ccf16")
+			(uuid "514385e6-e48c-4c3e-b092-03b42f699f17")
 		)
 		(pin "3"
-			(uuid "ee60327a-44fa-4359-b8d8-6cd3dfa8fc58")
+			(uuid "8dc98a2c-b19b-4624-baec-d89ce1ce7aa9")
+		)
+		(pin "4"
+			(uuid "2ae1f585-2526-432a-85e6-547e75032542")
 		)
 		(instances
 			(project "RC-Multiswitch-Sound-ESP32-S3"
@@ -13124,26 +13008,26 @@
 		)
 	)
 	(label "VLOAD"
-		(at 243.84 182.88 180)
+		(at 246.38 182.88 180)
 		(effects
 				(font
 					(size 1.27 1.27)
 				)
 				(justify right bottom)
 			)
-		(uuid "9d34a220-96ec-4e8d-87f4-d39a602b0071")
+		(uuid "c9b8993b-a30e-4020-8a01-4958ee983d74")
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 254 190.5 0)
+		(at 246.38 187.96 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "31b51b8a-b6f2-4d1a-99aa-ae6e21fe9de8")
+		(uuid "4648b00a-f2e4-46ae-8bd0-74c44e12d1bc")
 		(property "Reference" "#PWR200"
-			(at 254 190.5 0)
+			(at 246.38 187.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13152,7 +13036,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 254 194.31 0)
+			(at 246.38 191.77 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13160,7 +13044,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 254 190.5 0)
+			(at 246.38 187.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13169,7 +13053,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 254 190.5 0)
+			(at 246.38 187.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13178,7 +13062,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 254 190.5 0)
+			(at 246.38 187.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13187,7 +13071,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "2b836311-bcaa-47d3-b08c-070721b9399a")
+			(uuid "8cec2d57-73ca-41ac-bbc5-55892dc2c987")
 		)
 		(instances
 			(project "RC-Multiswitch-Sound-ESP32-S3"
@@ -13200,15 +13084,15 @@
 	)
 	(symbol
 		(lib_id "power:+5V")
-		(at 264.16 182.88 0)
+		(at 261.62 182.88 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "46c00eba-44d8-4ff9-9857-930adf4741ff")
+		(uuid "3b481743-2dfb-4e0e-b1ac-d2544633532b")
 		(property "Reference" "#PWR201"
-			(at 264.16 182.88 0)
+			(at 261.62 182.88 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13217,7 +13101,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 264.16 179.07 0)
+			(at 261.62 179.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13225,7 +13109,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 264.16 182.88 0)
+			(at 261.62 182.88 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13234,7 +13118,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 264.16 182.88 0)
+			(at 261.62 182.88 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13243,7 +13127,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 264.16 182.88 0)
+			(at 261.62 182.88 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13252,7 +13136,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "9f401509-9dd7-46c7-bee3-8a07af842b8e")
+			(uuid "30ed51d9-b31f-425d-8e60-9d3b02838c60")
 		)
 		(instances
 			(project "RC-Multiswitch-Sound-ESP32-S3"
@@ -13263,7 +13147,72 @@
 			)
 		)
 	)
-	(text "5V-Versorgung (v0.12)\nU3 erzeugt +5V fuer ESP32, PCM5102A und J5/J6 aus VLOAD.\nTraco TSR 1-2450 (6,5-36 V, 1 A) oder pinkompatibel Recom R-78K5.0-1.0.\nCN1 Pin 2 (+5V vom Empfaenger) ist NICHT angeschlossen: Empfaenger und Modul nie parallel speisen.\nFuer 4S-6S (bis 25,2 V): D1 gegen P6KE30A tauschen, Verstaerkermodul fuer 24 V pruefen."
+	(symbol
+		(lib_id "power:GND")
+		(at 261.62 187.96 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "04076e3f-d236-47cd-bec5-732376d42fb3")
+		(property "Reference" "#PWR202"
+			(at 261.62 187.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 261.62 191.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 261.62 187.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 261.62 187.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 261.62 187.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "a26bcbcc-a601-4898-885d-50a3eb584e97")
+		)
+		(instances
+			(project "RC-Multiswitch-Sound-ESP32-S3"
+				(path "/e2fadea6-822e-490b-9be0-b4a472d338fa"
+					(reference "#PWR202")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(text "5V-Versorgung (v0.12)\nU3 erzeugt +5V fuer ESP32, PCM5102A und J5/J6 aus VLOAD.\nU3 = fertiges Step-down-Modul 5-30 V -> 5 V fest (Podazz, 17,5 x 12 mm, max. 28 V empfohlen), flach aufgeloetet.\nCN1 Pin 2 (+5V vom Empfaenger) ist NICHT angeschlossen: Empfaenger und Modul nie parallel speisen.\nFuer 4S-6S (bis 25,2 V): D1 gegen P6KE30A tauschen, Verstaerkermodul fuer 24 V pruefen."
 		(exclude_from_sim no)
 		(at 187.96 200.66 0)
 		(effects
@@ -13272,7 +13221,7 @@
 				)
 				(justify left bottom)
 			)
-		(uuid "e3e8babf-3b0c-4fa2-929d-c8ecb678ddcb")
+		(uuid "1987794b-4021-4475-8e03-56b72fa3f4a5")
 	)
 	(sheet_instances
 		(path "/"
