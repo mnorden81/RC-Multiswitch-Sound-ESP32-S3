@@ -1,0 +1,18 @@
+(version 1)
+
+# Mindestbreiten fuer Strom fuehrende Leitungen (Netzklassen siehe Projekteinstellungen)
+# GND ist in der Klasse Power (Standardbreite 1,5 mm), darf aber duenner sein,
+# z. B. an den Kontroll-LEDs. Breite GND-Wege (TPA3118, CN2) bitte von Hand pruefen.
+(rule "Power Mindestbreite"
+	(condition "A.NetClass == 'Power' && A.NetName != 'GND'")
+	(constraint track_width (min 1.0mm)))
+
+(rule "Kanal Mindestbreite"
+	(condition "A.NetClass == 'Kanal'")
+	(constraint track_width (min 0.4mm)))
+
+# v0.11: 1 mm Abstand zwischen der Lastversorgung (VLOAD, 12 V) und allen
+# Logik-Netzen (+5V, UART, ESP-Signale), damit 12 V nicht auf RX/TX/+5V kommen.
+(rule "VLOAD Abstand Logik"
+	(condition "A.NetName == '/VLOAD' && B.NetName != '' && (B.NetClass == 'Default' || B.NetClass == '5V')")
+	(constraint clearance (min 1.0mm)))
