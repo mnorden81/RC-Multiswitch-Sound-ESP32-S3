@@ -99,8 +99,8 @@
 // "Version", Version (Zahl) als CRSF "Parameter Version Number" und in der
 // Web-UI. Der static_assert verhindert, dass beide auseinanderlaufen
 // (bis v1.14 stand im Lua fest "v1.11").
-#define FW_VERSION "1.38"
-constexpr uint16_t Version = 138; // 1.38 - CRSF Parameter Version Number
+#define FW_VERSION "1.40"
+constexpr uint16_t Version = 140; // 1.40 - CRSF Parameter Version Number
 // v1.36: RC-System 3 (HoTT SBUS) entfernt (Einkanal rechnete bei HoTT nicht
 //        um). Gespeicherte 3 wird beim Laden zu 0 (FrSky).
 // v1.27: Soundausgabe auf den neuen I2S-Treiber (driver/i2s_std.h).
@@ -1496,6 +1496,11 @@ void setup() {
     soundLoadConfig();   // v1.00: Soundteil (NVS "snd")
     rcFactoryBegin(FACTORY_CFG);   // v1.20
 
+    // v1.39: SD-Karte, Motor-Dateien und Sound-Puffer ganz am Anfang, vor Funk
+    // und WLAN (wie Sound-Basis v7.52): Der Funk startete mit 20 dBm vor dem
+    // Einbinden der Karte, und die Puffer liegen so in grossen Bloecken.
+    soundSetupEarly();
+
     RC_System_boot = RC_System;
 
     if (RC_System_boot == 6) {
@@ -1565,9 +1570,8 @@ void setup() {
     statusLed.begin(BOARD_LED_FIXED >= 0 ? BOARD_LED_FIXED : g_led_pin, true, STATUS_LED_BRIGHTNESS);   // v1.00: IO48 oder IO38, v1.22: S3-Zero IO21
     pinMode(BOOT_BTN_PIN, INPUT_PULLUP);   // v4.01: BOOT-Taster fuer den WLAN-AP
 
-    // v1.00: Reihenfolge wie Sound-Basis: SD-Karte und Motor-Dateien vor dem
-    // WLAN-Start, SD-Lese-Task und Sample-Puffer danach
-    soundSetupEarly();
+    // v1.39: soundSetupEarly() laeuft schon am Anfang von setup() (vor dem Funk),
+    // der SD-Lese-Task startet weiter erst nach dem WLAN
     webui_init();
     soundSetupLate();
     usbDriveBegin();     // v1.04: SD-Karte als USB-Laufwerk
