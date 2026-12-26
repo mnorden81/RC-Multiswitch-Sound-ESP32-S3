@@ -102,7 +102,7 @@ PST.register('mock_ms_sound', function (variant, ctx) {
   }
   // ── Lua: Schaltteil aus mock_multiswitch.js, Motor/Sounds/Zuordnung aus
   // PST.soundCore, dazu der Ordner Einstellungen des Soundteils ──
-  var RC_NAMES = ['FrSky', 'FlySky', 'ELRS SBUS', 'Hott', 'ELRS CRSF', 'CRSF + Funk', 'CRSF aus Funk', 'CRSF aus WM'] ;
+  var RC_NAMES = ['FrSky', 'FlySky', 'ELRS SBUS', '(frei)', 'ELRS CRSF', 'CRSF + Funk', 'CRSF aus Funk', 'CRSF aus WM'] ;
   function swSet(k, v) { var o = {}; o[k] = v; sw.handle('POST', '/api/config', {}, JSON.stringify(o)); }
   var lua = PST.mergeLua({ get: {}, set: {}, views: {} }, { get: sw.get, set: sw.set, views: sw.views }, snd.lua, factory.lua, {
     get: {
