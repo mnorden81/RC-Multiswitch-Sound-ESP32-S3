@@ -350,6 +350,8 @@ static void handleConfig() {
         wmUidFromPhrase(phrase.c_str(), u);
         if (!fc.uidSet || memcmp(u, fc.uid, 6)) { memcpy(fc.uid, u, 6); fc.uidSet = true; }
       }
+      bool clr;   // v1.35: Bindephrase loeschen -> wieder Kennung (Zentrale/Teilnehmer)
+      if (webJsonBool(body, "funk_phrase_clear", clr) && clr) { memset(fc.uid, 0, 6); fc.uidSet = false; }
       if (fc.id != g_funk.id || fc.ch != g_funk.ch || fc.pwr != g_funk.pwr ||
           fc.rateMs != g_funk.rateMs || fc.back != g_funk.back ||
           fc.uidSet != g_funk.uidSet || memcmp(fc.uid, g_funk.uid, 6)) { g_funk = fc; changed = true; }
