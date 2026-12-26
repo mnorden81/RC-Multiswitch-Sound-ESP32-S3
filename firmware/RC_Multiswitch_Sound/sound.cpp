@@ -15,6 +15,10 @@
 #include "sound_map.h"
 #include "src/RC_Common/uart_roles.h"   // v1.17: sportSourceClamp()
 #include <new>
+#include "src/RC_Common/CRSF_ESP32/crsf_esp32.h"   // v1.37: getParamReadChunk()
+
+extern CRSF crsf;                 // RC_Multiswitch_Sound.ino
+bool soundLuaInWrite = false;     // v1.37: loop() setzt es um luaMenu.write() + Antwort
 
 // ── Gemeinsame Werte aus dem Schaltteil (RC_Multiswitch_Sound.ino) ──────
 extern uint16_t channel_output[16];
@@ -514,10 +518,10 @@ void soundLuaSounds(LuaMenu& m) {
 // behaelt die alte Liste, darum muss jede Datei auf ihrer Position bleiben
 // (bis v1.13/v0.15/v7.26 stand die aktuelle Datei vorne, nach der Auswahl
 // zeigte der Sender dann den alten Namen). Fehlt die aktuelle Datei oder
-// passt sie nicht mehr in die Liste, steht sie ganz hinten. Die Liste wird
-// bei jedem Abruf neu gelesen; get/set rechnen mit derselben Liste, solange
-// sich zwischen Anzeige und Schreiben nichts an den Dateien aendert. Neue
-// Dateien erscheinen am Sender nach erneutem Oeffnen des Menues. Das ELRS-
+// passt sie nicht mehr in die Liste, steht sie ganz hinten. Die Dateien
+// werden gemerkt (seit v1.37, siehe luaReadLib()); Anzeige und Schreiben
+// rechnen mit derselben Liste. Neue Dateien erscheinen am Sender nach
+// erneutem Oeffnen des Menues. Das ELRS-
 // Lua laedt "Datei" und "Groesse" neu, wenn "Platz" geaendert wird.
 static uint8_t luaMapSlot = 3;   // Sound 1
 static char    luaSlotOpts[240];   // 27 Plaetze, ca. 227 Zeichen
@@ -535,11 +539,44 @@ static void luaShortName(const char* name, char* out, size_t outLen) {
     else         snprintf(out, outLen, "%.*s", (int)nl, name);
 }
 
-static void luaBuildFileList() {
+// v1.37: Die Dateiliste wird nur noch selten gelesen und gemerkt
+// (luaLib*). Vorher las jedes Stueck (Chunk) der Auswahlliste und jedes
+// Schreiben das Verzeichnis neu. Scheiterte eines dieser Lesevorgaenge
+// (wenig Speicher bei WLAN, Speicher kurz belegt), war die Liste leer: der
+// Sender bekam eine gemischte Liste, oder die Auswahl landete auf einer
+// anderen Datei. Jetzt gilt:
+//  - neu gelesen wird nur, wenn "Platz" geaendert wurde, beim ersten Stueck
+//    einer Abfrage, wenn das letzte Lesen >= 2 s her ist (Menue neu
+//    geoeffnet), und nie beim Schreiben;
+//  - ein gescheitertes Lesen ersetzt die gemerkte Liste nie;
+//  - alle Stuecke und das Schreiben rechnen mit derselben gemerkten Liste.
+static constexpr uint32_t LUA_LIB_MAX_AGE_MS = 2000;
+static char     luaLibNames[LUA_FILE_MAX][SND_FILE_LEN];   // erste Dateien, alphabetisch
+static uint8_t  luaLibCount = 0;
+static bool     luaLibValid = false;
+static uint32_t luaLibMs    = 0;
+
+static void luaReadLib() {
     // Liste nur kurz auf dem Heap (statisch waeren es 2,5 KB dauerhaft weniger
     // Heap fuer den WLAN-Start)
     SoundFileInfo* files = new (std::nothrow) SoundFileInfo[SND_LIST_MAX];
-    int n = files ? soundListFiles(files, SND_LIST_MAX) : 0;
+    if (!files) return;
+    bool ok = false;
+    int n = soundListFiles(files, SND_LIST_MAX, &ok);
+    if (ok) {
+        luaLibCount = 0;
+        for (int i = 0; i < n && luaLibCount < LUA_FILE_MAX; i++)
+            snprintf(luaLibNames[luaLibCount++], SND_FILE_LEN, "%s", files[i].name);
+        luaLibValid = true;
+        luaLibMs    = millis();
+    }
+    delete[] files;
+}
+
+static void luaBuildFileList() {
+    if (!luaLibValid ||
+        (!soundLuaInWrite && crsf.getParamReadChunk() == 0 && millis() - luaLibMs >= LUA_LIB_MAX_AGE_MS))
+        luaReadLib();
     const char* cur = scfg.Sound_File[luaMapSlot];
     luaFileCount = 0;
     luaFileCur   = 0;
@@ -561,18 +598,17 @@ static void luaBuildFileList() {
     };
     // Bei der ersten Datei, die nicht mehr passt, aufhoeren (keine Luecken,
     // sonst verschieben sich spaeter die Positionen)
-    for (int i = 0; i < n; i++) {
-        bool isCur = cur[0] && strcasecmp(files[i].name, cur) == 0;
+    for (int i = 0; i < luaLibCount; i++) {
+        bool isCur = cur[0] && strcasecmp(luaLibNames[i], cur) == 0;
         if (isCur && luaFileCur) continue;   // doppelt (Gross-/Kleinschreibung)
-        if (!add(files[i].name, cur[0] && !luaFileCur && !isCur)) break;
+        if (!add(luaLibNames[i], cur[0] && !luaFileCur && !isCur)) break;
         if (isCur) luaFileCur = luaFileCount;
     }
     // aktuelle Datei fehlt auf dem Speicher oder passte nicht: ganz hinten
     if (cur[0] && !luaFileCur && add(cur, false)) luaFileCur = luaFileCount;
-    delete[] files;
 }
 static uint8_t luaGetMapSlot(uint8_t)               { return luaMapSlot; }
-static void    luaSetMapSlot(uint8_t, uint8_t v)    { if (v < SND_FILE_SLOTS) luaMapSlot = v; }
+static void    luaSetMapSlot(uint8_t, uint8_t v)    { if (v < SND_FILE_SLOTS) { luaMapSlot = v; luaLibValid = false; } }
 static void luaViewMapFile(uint8_t, LuaView& v, char*) {
     luaBuildFileList();
     v.text = luaFileOpts;
@@ -584,6 +620,9 @@ static void    luaSetMapFile(uint8_t, uint8_t v) {
     luaBuildFileList();
     if (v == 0) soundMapSet(luaMapSlot, "");
     else if (v <= luaFileCount) soundMapSet(luaMapSlot, luaFileNames[v - 1]);
+    // Der Sender behaelt seine Liste und liest nur den Wert neu: die
+    // gemerkte Liste gilt weiter, auch fuer die Abfrage gleich danach
+    luaLibMs = millis();
 }
 static uint8_t luaGetZero(uint8_t)                  { return 0; }
 static void luaShowMapSize(uint8_t, LuaView& v, char* buf) {

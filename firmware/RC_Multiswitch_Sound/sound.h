@@ -78,6 +78,8 @@ extern SoundConfig scfg;
 // Speichern: wie in der Sound-Basis 500 ms nach der letzten Aenderung,
 // zurueckgehalten solange nach einer SD-Schreibaktion der Cooldown laeuft.
 void soundMarkDirty();
+// v1.37: true waehrend loop() einen Lua-Schreibbefehl ausfuehrt (sound.cpp)
+extern bool soundLuaInWrite;
 void soundLoadConfig();
 void soundSaveNow();           // sofort (Neustart, /api/save)
 void soundSavePending();       // aus loop()
