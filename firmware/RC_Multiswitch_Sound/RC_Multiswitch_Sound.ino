@@ -99,8 +99,8 @@
 // "Version", Version (Zahl) als CRSF "Parameter Version Number" und in der
 // Web-UI. Der static_assert verhindert, dass beide auseinanderlaufen
 // (bis v1.14 stand im Lua fest "v1.11").
-#define FW_VERSION "1.36"
-constexpr uint16_t Version = 136; // 1.36 - CRSF Parameter Version Number
+#define FW_VERSION "1.37"
+constexpr uint16_t Version = 137; // 1.37 - CRSF Parameter Version Number
 // v1.36: RC-System 3 (HoTT SBUS) entfernt (Einkanal rechnete bei HoTT nicht
 //        um). Gespeicherte 3 wird beim Laden zu 0 (FrSky).
 // v1.27: Soundausgabe auf den neuen I2S-Treiber (driver/i2s_std.h).
@@ -1636,9 +1636,11 @@ void loop() {
             uint8_t widx = crsf.getParamWriteIndex();
             uint8_t wval = crsf.getParamWriteValue();
             crsf.setDeviceWriteReplyPending(false);
+            soundLuaInWrite = true;   // v1.37: Sound-Zuordnung liest beim Schreiben nicht neu
             luaMenu.write(widx, wval);
             // Read-Back: geschriebenen Parameter direkt zuruecksenden
             luaMenu.send(crsf, widx);
+            soundLuaInWrite = false;
         }
         // WM-Protokoll Befehle
         if (crsf.getDeviceCommandReplyPending()) {

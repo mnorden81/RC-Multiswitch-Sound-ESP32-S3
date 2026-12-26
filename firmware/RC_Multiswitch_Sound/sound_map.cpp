@@ -140,8 +140,9 @@ void soundMapClearUsers(const char* name) {
 static const char* SD_ROOT = "/sd";
 static bool sdReady() { return SD.cardType() != CARD_NONE; }
 
-int soundListFiles(SoundFileInfo* out, int max) {
+int soundListFiles(SoundFileInfo* out, int max, bool* ok) {
     int n = 0;
+    if (ok) *ok = false;
     if (!sdReady() || !sdMutexTake(500)) return 0;
     String root = SD_ROOT;
     DIR* d = opendir(root.c_str());
@@ -159,6 +160,7 @@ int soundListFiles(SoundFileInfo* out, int max) {
     }
     closedir(d);
     sdMutexGive();
+    if (ok) *ok = true;
     // alphabetisch (Gross-/Kleinschreibung egal), einfaches Einfuegesortieren
     for (int i = 1; i < n; i++) {
         SoundFileInfo t = out[i];

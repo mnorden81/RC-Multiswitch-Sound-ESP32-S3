@@ -2,6 +2,10 @@
 
 Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben. v1.14 ist auf der Platine getestet (01.12.2026). Seit v1.17 entsteht das Release für den Web-Flasher automatisch, sobald eine neue Version oben in dieser Datei auf main landet (wie bei den anderen Modulen).
 
+## v1.37 (RC_Common 1.12.0)
+- **Lua „Sound-Zuordnung“: Dateiliste wird gemerkt.** Bisher las das Modul für jedes Stück der Auswahlliste „Datei“ und beim Auswählen das Verzeichnis neu. Scheiterte eines dieser Lesevorgänge (wenig Speicher bei WLAN, SD kurz belegt), war die Liste leer: am Sender erschien eine gemischte Liste, die Auswahl wurde ignoriert oder landete auf einer anderen Datei. Betrifft auch RC-Sound-SD (gleiche Firmware). Jetzt wird die Liste nur beim Öffnen des Menüs und beim Wechsel von „Platz“ gelesen, ein gescheitertes Lesen ersetzt die gemerkte Liste nie, und Anzeige und Schreiben rechnen mit derselben Liste. Weniger Speicherzugriffe, solange das Lua offen ist.
+- Noch nicht auf Hardware getestet.
+
 ## v1.36 (RC_Common 1.12.0)
 - **RC-System „HoTT (SBUS)“ entfernt.** Bei HoTT fehlte die Umrechnung des Kanalwerts im Einkanal-Betrieb (Schaltteil Modus „Normal“, Soundteil Modi 1 bis 9), Ausgänge und Sounds schalteten dadurch falsch. Da niemand HoTT nutzt und der genaue HoTT-Wertebereich nicht bekannt ist, fällt die Auswahl weg. FrSky, FlySky und ELRS (SBUS) sowie CRSF bleiben.
 - War HoTT gespeichert, startet das Modul mit FrSky (SBUS). Die Nummern der anderen RC-Systeme bleiben gleich.
