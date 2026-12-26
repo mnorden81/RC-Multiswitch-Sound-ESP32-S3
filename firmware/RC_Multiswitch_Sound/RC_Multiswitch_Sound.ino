@@ -99,8 +99,8 @@
 // "Version", Version (Zahl) als CRSF "Parameter Version Number" und in der
 // Web-UI. Der static_assert verhindert, dass beide auseinanderlaufen
 // (bis v1.14 stand im Lua fest "v1.11").
-#define FW_VERSION "1.37"
-constexpr uint16_t Version = 137; // 1.37 - CRSF Parameter Version Number
+#define FW_VERSION "1.38"
+constexpr uint16_t Version = 138; // 1.38 - CRSF Parameter Version Number
 // v1.36: RC-System 3 (HoTT SBUS) entfernt (Einkanal rechnete bei HoTT nicht
 //        um). Gespeicherte 3 wird beim Laden zu 0 (FrSky).
 // v1.27: Soundausgabe auf den neuen I2S-Treiber (driver/i2s_std.h).
@@ -916,7 +916,7 @@ static void luaViewFunkRate(uint8_t, LuaView& v, char*) { if (RC_System != 5) v.
 // v1.35: mit Bindephrase (WebUI) zaehlt bei Zentrale/Teilnehmer die UID, die Kennung ist dann ohne Wirkung
 static void luaViewFunkId(uint8_t, LuaView& v, char*) {
     if (RC_System < 5 || RC_System == 7) v.hidden = true;
-    else if (g_funk.uidSet) v.name = "Kennung (Phrase gilt)";
+    else if (g_funk.ownUidSet) v.name = "Kennung (Phrase gilt)";
 }
 static void luaViewFunkCh(uint8_t, LuaView& v, char*) {
     if (RC_System < 5) v.hidden = true;
@@ -1504,6 +1504,13 @@ void setup() {
         crsf.attach_stream(&funk);
         crsf.setDeviceAddress(crsfAddrFromWM());
         Serial.printf("CRSF aus Funk (Teilnehmer)  Geraeteadresse 0x%02X\n", crsfAddrFromWM());
+    } else if (RC_System_boot == 7 && !g_funk.uidSet) {
+        // v1.38: WM-Master ohne Bindephrase -> kein Funk (spart ~47 KB fuer
+        // WLAN-Client + ESP-NOW), CRSF ueber das Kabel, damit Lua und WebUI
+        // erreichbar bleiben (wie Sound-Basis v7.52)
+        Serial.println("WM-Master ohne Bindephrase: Funk aus, CRSF ueber Kabel (Bindephrase im WebUI eintragen)");
+        crsf.init_crsf(&UART_A_SERIAL, UART_A_RX, UART_A_TX);
+        crsf.setDeviceAddress(crsfAddrFromWM());
     } else if (RC_System_boot == 7) {
         // v1.34: Teilnehmer am ESP-NOW-Master von Wilhelm Meier (ELRS-Fork, v5/v6)
         if (!funk.begin(FUNK_WM, g_funk, g_device_name, crsfAddrFromWM()))
