@@ -7,7 +7,8 @@ Gleiche Platine wie v0.11 (Ordner `hardware/`: XT30-Stecker CN2, 470-Ohm-Widerst
   **IN+ oben links, IN- oben rechts, OUT+ unten links, OUT- unten rechts** (Bauteilseite des Moduls nach oben).
   Der Lochabstand **8,6 x 14,9 mm ist aus dem Produktfoto geschaetzt: vor der Bestellung mit dem Messschieber nachmessen** und im Footprint korrigieren.
   Montage: Modul flach auflegen und an den 4 Ecken mit kurzen Draht- oder Stiftleistenstuecken durchloeten.
-- U3 sitzt rechts neben C1 (C1 dafuer 5,15 mm nach links und 2,5 mm nach unten). Die 12-V-Leitung zum Verstaerker laeuft auf der Unterseite (1,5 mm) zwischen D1 und dem Modul.
+- U3 sitzt rechts neben C1, D1 direkt darueber (2026-12-26: D1 und U3 2 mm Richtung ESP, C1 1 mm nach oben, damit die Port-Beschriftungen von J5/J6/CN4 frei lesbar sind). Die 12-V-Leitung zum Verstaerker laeuft auf der Unterseite (1,5 mm) zwischen D1 und dem Modul.
+- CN1-Beschriftung: "- nc RX TX" (Pin 2 ist in v0.12 nicht belegt). Das Pluszeichen von C1 wurde entfernt, damit es nicht mit der CN1-Reihenfolge verwechselt wird; Plus von C1 = eckiges Pad, Minus = gefuellte Haelfte.
 - **+5V kommt jetzt aus VLOAD** (XT30) und versorgt ESP32, PCM5102A und die +5V-Pins von Port B/C (J5/J6).
 - **CN1 Pin 2 (+5V vom Empfaenger) ist nicht angeschlossen.** Empfaenger-BEC und Modul werden nie parallel gespeist. An CN1 werden nur noch GND, RX und TX gebraucht.
 - Platinengroesse unveraendert, vollstaendig geroutet, DRC: 0 offene Verbindungen, keine Abstandsfehler (Regel "VLOAD Abstand Logik": mindestens 1 mm zwischen VLOAD und Logik-Netzen). ERC: keine echten Fehler.
