@@ -215,17 +215,29 @@ XT_Wav_Class* Sounds[SND_NUM_SLOTS] = {
 static void SDCardInit() {
     pinMode(SD_CS, OUTPUT); digitalWrite(SD_CS, HIGH);
     SPI.begin(SD_SCK, SD_MISO, SD_MOSI, SD_CS);
-    if (!SD.begin(SD_CS, SPI)) Serial.println("FEHLER: SD!");
+    // v1.39: bis zu 3 Versuche. Manche Karten brauchen nach dem Einschalten
+    // etwas Zeit und melden beim ersten Mal "f_mount failed (3)" (Sound-Basis v7.52).
+    for (int i = 1; i <= 3; i++) {
+        if (SD.begin(SD_CS, SPI)) {
+            if (i > 1) Serial.printf("SD-Karte beim %d. Versuch eingebunden\n", i);
+            return;
+        }
+        SD.end();
+        Serial.printf("SD-Karte: Versuch %d fehlgeschlagen\n", i);
+        delay(250);
+    }
+    Serial.println("FEHLER: SD!");
 }
 static void LoadFiles() { Sound_loop.LoadWavFile(); Sound_shut.LoadWavFile(); Sound_start.LoadWavFile(); }
 
-// Sample-Puffer aller Sound-Objekte erst NACH dem WLAN-Start vom Heap holen
-// (siehe XT_I2S_Audio.h), damit WiFi.softAP() auf einem freien Heap laeuft.
+// v1.39: Motor-Puffer + Vorrat fuer 8 gleichzeitig spielende Sounds (16 KB in
+// einem Block statt 48 KB verstreut), geholt in soundSetupEarly() VOR Funk und
+// WLAN, solange der Speicher noch nicht zerstueckelt ist (siehe XT_I2S_Audio.h).
 static void AllocateSoundBuffers() {
     Sound_loop.AllocateBuffers();
     Sound_shut.AllocateBuffers();
     Sound_start.AllocateBuffers();
-    for (int i = 1; i < SND_NUM_SLOTS; i++) if (Sounds[i]) Sounds[i]->AllocateBuffers();
+    XT_Wav_Class::InitBufferPool(8);
 }
 
 // v1.22: I2S-Pins der gewaehlten Platine setzen. Ganz am Anfang von setup()
@@ -239,6 +251,7 @@ void soundSetupEarly() {
     SDCardInit();
     soundMapApplyAll();   // v1.07: Dateinamen je Platz aus der Konfiguration
     LoadFiles();
+    AllocateSoundBuffers();   // v1.39: vor Funk und WLAN
 }
 
 // ======== v1.04: SD-Karte als USB-Laufwerk (usb_drive.cpp) ===========
@@ -296,9 +309,9 @@ void soundStorageReload() {
 }
 
 void soundSetupLate() {
-    // SD-Lese-Task und Puffer bewusst erst nach dem WLAN-AP-Start (Sound-Basis)
+    // SD-Lese-Task bewusst erst nach dem WLAN-AP-Start (Sound-Basis).
+    // v1.39: die Puffer holt schon soundSetupEarly().
     I2SAudio.StartSdReaderTask();
-    AllocateSoundBuffers();
 }
 
 // ======== Typ-Mapping Quelle Motor/Sound EIN =========================

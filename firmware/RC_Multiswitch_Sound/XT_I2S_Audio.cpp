@@ -201,6 +201,81 @@ void XT_Wav_Class::AllocateBuffers()
     }
 }
 
+// ── v1.39: Puffer-Vorrat (siehe XT_I2S_Audio.h bei InitBufferPool) ──────
+static constexpr uint8_t SOUND_POOL_MAX = 16;
+static uint8_t *s_poolMem = nullptr;
+static uint8_t s_poolSlots = 0;
+static XT_Wav_Class *s_poolOwner[SOUND_POOL_MAX] = {};
+
+bool XT_Wav_Class::InitBufferPool(uint8_t slots)
+{
+    if (s_poolMem) return true;
+    if (slots > SOUND_POOL_MAX) slots = SOUND_POOL_MAX;
+    s_poolMem = (uint8_t *)malloc((size_t)slots * 2 * NUM_BYTES_TO_READ_FROM_FILE);
+    if (!s_poolMem)
+    {
+        Serial.println("!!! FEHLER: Sound-Puffervorrat - kein Speicher, Sounds holen eigene Puffer !!!");
+        return false;
+    }
+    s_poolSlots = slots;
+    Serial.printf("Sound-Puffervorrat: %u Sounds gleichzeitig (%u Bytes)\n",
+                  (unsigned)slots, (unsigned)(slots * 2 * NUM_BYTES_TO_READ_FROM_FILE));
+    return true;
+}
+
+// Aufgerufen aus XT_I2S_Class::Play() unter dem Playlist-Schloss.
+bool XT_Wav_Class::PrepareBuffers(XT_I2S_Class *i2s)
+{
+    if (Samples && BackSamples) return true;   // eigene Puffer (Motor) oder Platz noch frei
+    if (!s_poolMem)                            // kein Vorrat: wie bisher eigene Puffer
+    {
+        AllocateBuffers();
+        return Samples && BackSamples;
+    }
+    int slot = -1;
+    for (uint8_t i = 0; i < s_poolSlots; i++)
+        if (!s_poolOwner[i]) { slot = i; break; }
+    if (slot < 0)
+    {
+        // Platz eines Sounds uebernehmen, der gerade nicht spielt. Unter dem
+        // SD-Schloss, damit der SD-Lese-Task nicht gerade in dessen Puffer
+        // schreibt; danach sieht er nullptr und liest nichts mehr hinein.
+        for (uint8_t i = 0; i < s_poolSlots && slot < 0; i++)
+        {
+            XT_Wav_Class *o = s_poolOwner[i];
+            if (o == this || i2s->AlreadyPlaying(o)) continue;
+            if (!sdMutexTake(50)) break;
+            o->Samples = nullptr;
+            o->BackSamples = nullptr;
+            o->BackReady = false;
+            o->BackRequested = false;
+            o->SamplesBufferIsEmpty = true;
+            o->PoolSlot = -1;
+            sdMutexGive();
+            s_poolOwner[i] = nullptr;
+            slot = i;
+        }
+    }
+    if (slot < 0)
+    {
+        static uint32_t lastMsg = 0;
+        if (millis() - lastMsg > 5000)
+        {
+            lastMsg = millis();
+            Serial.printf("Sound-Puffer: alle %u Plaetze spielen gerade, %s ausgelassen\n",
+                          (unsigned)s_poolSlots, FileName.c_str());
+        }
+        return false;
+    }
+    s_poolOwner[slot] = this;
+    PoolSlot = (int8_t)slot;
+    Samples = s_poolMem + (size_t)slot * 2 * NUM_BYTES_TO_READ_FROM_FILE;
+    BackSamples = Samples + NUM_BYTES_TO_READ_FROM_FILE;
+    BackReady = false;
+    BackRequested = false;
+    return true;
+}
+
 /****** WAV helper methods (improved checks) ****************************************/
 
 bool XT_Wav_Class::ValidWavData(WavHeader_Struct *Wav)
@@ -993,6 +1068,11 @@ void XT_I2S_Class::Play(XT_PlayListItem_Class *Sound, bool Mix, int16_t TheVolum
         RemoveFromPlayList(Sound);
     if (Mix == false)
         StopAllSounds();
+    if (!Sound->PrepareBuffers(this)) // v1.39: Puffer aus dem Vorrat
+    {
+        Sound->Playing = false;
+        return;
+    }
 
     Sound->NewSound = true;
     Sound->Stopping = false; // v1.26: evtl. laufendes Ausblenden abbrechen

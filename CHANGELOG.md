@@ -2,6 +2,11 @@
 
 Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben. v1.14 ist auf der Platine getestet (01.12.2026). Seit v1.17 entsteht das Release für den Web-Flasher automatisch, sobald eine neue Version oben in dieser Datei auf main landet (wie bei den anderen Modulen).
 
+## v1.39 (RC_Common 1.12.0)
+- **SD-Karte fiel sporadisch aus („FEHLER: SD!“, Sounds fehlen nach dem Einschalten).** Wie bei der Sound-Basis v7.52: Manche Karten melden direkt nach dem Einschalten „f_mount failed (3)“, und es gab nur einen Versuch. Außerdem startete der Funk (20 dBm) vor dem Einbinden der Karte. Jetzt werden SD-Karte, Motor-Dateien und Sound-Puffer ganz am Anfang eingebunden, vor Funk und WLAN, mit bis zu 3 Versuchen. Gilt auch für RC-Sound-SD.
+- **Puffer-Vorrat für Sounds:** Die Sounds 1–24 teilen sich einen Block für 8 gleichzeitig spielende Sounds (16 KB) statt je zwei eigener Puffer (48 KB, über den Speicher verstreut). Das gibt rund 32 KB mehr freien Speicher und größere zusammenhängende Blöcke für WLAN und Webseite. Spielen schon 8 Sounds, wird ein neunter ausgelassen; die Motorsounds haben weiter eigene Puffer.
+- Noch nicht auf Hardware getestet.
+
 ## v1.37 (RC_Common 1.12.0)
 - **Lua „Sound-Zuordnung“: Dateiliste wird gemerkt.** Bisher las das Modul für jedes Stück der Auswahlliste „Datei“ und beim Auswählen das Verzeichnis neu. Scheiterte eines dieser Lesevorgänge (wenig Speicher bei WLAN, SD kurz belegt), war die Liste leer: am Sender erschien eine gemischte Liste, die Auswahl wurde ignoriert oder landete auf einer anderen Datei. Betrifft auch RC-Sound-SD (gleiche Firmware). Jetzt wird die Liste nur beim Öffnen des Menüs und beim Wechsel von „Platz“ gelesen, ein gescheitertes Lesen ersetzt die gemerkte Liste nie, und Anzeige und Schreiben rechnen mit derselben Liste. Weniger Speicherzugriffe, solange das Lua offen ist.
 - Noch nicht auf Hardware getestet.
