@@ -23,7 +23,7 @@
  Siehe board_config.h und README.md.
 
  RC-System Werte (wie V3 und Sound-Basis):
-   0 = FrSky   1 = FlySky   2 = ELRS normiert (SBUS)   3 = HoTT (SBUS)
+   0 = FrSky   1 = FlySky   2 = ELRS normiert (SBUS)   (3 = frei, bis v1.35 HoTT)
    4 = CRSF (ExpressLRS / TBS CrossFire, bidirektional)
  5 = CRSF + Funk senden (Zentrale, v1.10)
    6 = CRSF aus Funk      (Teilnehmer, v1.10, UART A bleibt frei)
@@ -99,8 +99,10 @@
 // "Version", Version (Zahl) als CRSF "Parameter Version Number" und in der
 // Web-UI. Der static_assert verhindert, dass beide auseinanderlaufen
 // (bis v1.14 stand im Lua fest "v1.11").
-#define FW_VERSION "1.35"
-constexpr uint16_t Version = 135; // 1.35 - CRSF Parameter Version Number
+#define FW_VERSION "1.36"
+constexpr uint16_t Version = 136; // 1.36 - CRSF Parameter Version Number
+// v1.36: RC-System 3 (HoTT SBUS) entfernt (Einkanal rechnete bei HoTT nicht
+//        um). Gespeicherte 3 wird beim Laden zu 0 (FrSky).
 // v1.27: Soundausgabe auf den neuen I2S-Treiber (driver/i2s_std.h).
 // v1.25: Fix Lua-Puffer fuer lange Auswahlfelder (RC_Common 1.8.1).
 // v1.24: Failsafe je Ausgang (Aus/Halten/An/Blinken langsam/schnell/Blitz +
@@ -455,6 +457,7 @@ static void nvsLoad() {
     p.begin("msw", true);
     if (!p.isKey("rc_sys")) { p.end(); return; }
     RC_System     = p.getInt("rc_sys",  0);
+    if (RC_System == 3) RC_System = 0;   // v1.36: HoTT entfernt -> FrSky
     CRSF_Channel  = p.getInt("crsf_ch", 4);
     einkanal_mode = p.getInt("ek_mode", 0);
     g_led_pin     = clampLedPin(p.getInt("ledpin", STATUS_LED_PIN_DEFAULT));
@@ -716,7 +719,6 @@ static void einkanalFunctionSBUS(uint16_t channel) {
             case 0: n = (channel >= 172) ? (channel - 172 + 1) : 0; break;
             case 1: n = (channel >= 220) ? (channel - 220)     : 0; n += (n >> 6); break;
             case 2: n = (channel >= 172) ? (channel - 172)     : 0; break;
-            case 3: n = (channel >= 205) ? (channel - 205)     : 0; break;
         }
         uint8_t v       = (uint8_t)(n >> 4);
         uint8_t address = (v >> 4) & 0b11;
@@ -751,7 +753,6 @@ static void einkanalFunctionSBUSGroup(uint8_t g, uint16_t channel) {
             case 0: n = (channel >= 172) ? (channel - 172 + 1) : 0; break;
             case 1: n = (channel >= 220) ? (channel - 220)     : 0; n += (n >> 6); break;
             case 2: n = (channel >= 172) ? (channel - 172)     : 0; break;
-            case 3: n = (channel >= 205) ? (channel - 205)     : 0; break;
         }
         uint8_t v       = (uint8_t)(n >> 4);
         uint8_t address = (v >> 4) & 0b11;
@@ -1099,7 +1100,7 @@ static void    luaSetWifiAlways(uint8_t, uint8_t v) { g_wifi_always_on = (v != 0
 
 // v1.00: Ordner "Einstellungen" (ab v1.11: 38-49), gemeinsame Werte aus der
 // Sound-Basis (dort Felder 161, 168/169, 174, 177-180)
-static const char* const RC_SYS_NAMES[] = {"FrSky", "FlySky", "ELRS SBUS", "Hott", "ELRS CRSF",
+static const char* const RC_SYS_NAMES[] = {"FrSky", "FlySky", "ELRS SBUS", "-", "ELRS CRSF",
                                            "CRSF + Funk", "CRSF aus Funk", "CRSF aus WM"};   // v1.10: 5/6, v1.34: 7
 // v1.05: RC-System im Ordnernamen. Gespeicherter Wert, wirkt nach Neustart.
 static void luaShowSettingsFolder(uint8_t, LuaView& v, char* buf) {

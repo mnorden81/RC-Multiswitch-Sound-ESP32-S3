@@ -19,7 +19,7 @@
 // ── Gemeinsame Werte aus dem Schaltteil (RC_Multiswitch_Sound.ino) ──────
 extern uint16_t channel_output[16];
 extern bool     BUS_OK;
-extern int      RC_System;        // 0=FrSky,1=FlySky,2=ELRS SBUS,3=Hott,4=CRSF
+extern int      RC_System;        // 0=FrSky,1=FlySky,2=ELRS SBUS,(3 frei),4=CRSF
 extern uint32_t einkanal_Flat24;  // v1.18: MKan-Gruppen 1-3 (gemeinsam), Quelle 80-103
 
 SoundConfig   scfg;
@@ -716,7 +716,6 @@ static void decodeSbusWm(uint16_t ch, uint8_t &addr, uint8_t &sw, uint8_t &st) {
         case 0:n=(ch>=172)?(ch-172+1):0;v=(uint8_t)(n>>4);break;
         case 1:n=(ch>=220)?(ch-220):0;v=(uint8_t)((n+(n>>6))>>4);break;
         case 2:n=(ch>=172)?(ch-172):0;v=(uint8_t)(n>>4);break;
-        case 3:n=(ch>=205)?(ch-205):0;v=(uint8_t)(n>>4);break;
     }
     addr=(v>>4)&0b11; sw=(v>>1)&0b111; st=v&0b1;
 }

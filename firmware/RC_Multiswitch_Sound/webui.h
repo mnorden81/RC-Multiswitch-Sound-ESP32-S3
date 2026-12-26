@@ -124,7 +124,6 @@ static const char* rcName(int sys) {
         case 0: return "FrSky SBUS";
         case 1: return "FlySky SBUS";
         case 2: return "ELRS SBUS";
-        case 3: return "HoTT SBUS";
         case 4: return "CRSF";
         case 5: return "CRSF + Funk (Zentrale)";   // v1.10
         case 6: return "CRSF aus Funk (Teilnehmer)";
@@ -332,6 +331,7 @@ static void handleConfig() {
     int v = 0;
     if (webJsonInt(body, "rc_system", v)) {
       v = constrain(v, 0, 7);   // v1.10: 5 = Funk-Zentrale, 6 = Funk-Teilnehmer, v1.34: 7 = WM-Master
+      if (v == 3) v = 0;        // v1.36: HoTT entfernt
       if (v != RC_System) { RC_System = v; changed = true; }
     }
     // v1.10: Funk-Einstellungen (wirken nach Neustart)

@@ -441,7 +441,6 @@ select.miss{border-color:var(--red)}
           <option value="0">FrSky (SBUS)</option>
           <option value="1">FlySky (SBUS)</option>
           <option value="2">ELRS normiert (SBUS)</option>
-          <option value="3">HoTT (SBUS)</option>
           <option value="4">CRSF (ELRS/TBS)</option>
           <option value="5">CRSF + Funk senden (Zentrale)</option>
           <option value="6">CRSF aus Funk (Teilnehmer)</option>
