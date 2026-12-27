@@ -680,6 +680,7 @@ select.miss{border-color:var(--red)}
         <select id="sel-portc-baud" onchange="onPortChange()"></select>
       </div>
       <div id="leak-rows" style="display:none"></div><!-- v1.23: Leckagesensor, Zeilen aus rc_common.js (rcLeakRows) -->
+      <div id="leak-rows2" style="display:none"></div><!-- v1.42: zweiter Leckagesensor an UART C -->
       <span style="color:var(--yellow);font-size:12px;display:none;margin-top:6px" id="portc-dup">UART C ist aus: S.Port, GPS und Raw laufen nur auf einem Port.</span>
       <span style="color:var(--sub);font-size:12px;display:block;margin-top:6px">CRSF = Modulkette zum naechsten Modul. S.Port = FrSky LiPo-Sensoren (FLVSS/MLVSS), GPS = NMEA-Empfaenger, Raw = UART offen ohne Auswertung. Beim Wechsel der Rolle wird die passende Baudrate vorgeschlagen. Bei CRSF gehen Zellspannungen und GPS als Telemetrie an den Sender. Wirkt nach einem Neustart.</span>
       <span style="font-size:12px;display:block;margin-top:6px" id="port-hint"></span>
@@ -1370,10 +1371,13 @@ async function fetchConfig(){
   $('row-portc').style.display=d.has_portc?'':'none';
   // v1.23: Leckagesensor (RC_Common rcLeak*), Status jede Sekunde
   if(!$('leak-rows')._leak){
-    rcLeakRows($('leak-rows'),{post:onLeakChange});
+    rcLeakRows($('leak-rows'),{title:'Leck UART B',post:onLeakChange});   // v1.42: je UART ein Fuehler
+    rcLeakRows($('leak-rows2'),{title:'Leck UART C',pre:'leak2_',post:onLeakChange});
     rcLeakPoll($('leak-rows'),'/api/status',st=>st.ports&&st.ports.leak);
+    rcLeakPoll($('leak-rows2'),'/api/status',st=>st.ports&&st.ports.leak2);
   }
   rcLeakFill($('leak-rows'),d);
+  rcLeakFill($('leak-rows2'),d);
   showLeakRows();
   $('row-portc-baud').style.display=d.has_portc?'':'none';
   $('portc-dup').style.display=d.portc_dup?'block':'none';
@@ -1457,11 +1461,14 @@ function fillBaud(sel,cur){ rcFillBaud(sel,cur); }
 // v1.23: Leck-Zeilen nur bei Rolle Leck, Aenderung wirkt sofort
 function showLeakRows(){
   const r=[parseInt($('sel-portb').value),parseInt($('sel-portc').value)];
-  $('leak-rows').style.display=(r[0]===5||($('row-portc').style.display!=='none'&&r[1]===5))?'':'none';
+  const lb=r[0]===5,lc=$('row-portc').style.display!=='none'&&r[1]===5;   // v1.42: je UART ein Fuehler
+  $('leak-rows').style.display=lb?'':'none';
+  $('leak-rows2').style.display=lc?'':'none';
+  const hint=$('leak-rows2').querySelector('div[style]'); if(hint) hint.style.display=lb?'none':'';
 }
 async function onLeakChange(o){
   await api('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});
-  const h=$('port-hint'); h.textContent=o.leak_test?'Test-Alarm 10 s: Telemetrie meldet Alarm.':'Leckagesensor gespeichert.'; h.style.color='var(--green)';
+  const h=$('port-hint'); h.textContent=(o.leak_test||o.leak2_test)?'Test-Alarm 10 s: Telemetrie meldet Alarm.':'Leckagesensor gespeichert.'; h.style.color='var(--green)';
 }
 async function onPortChange(){
   const r=[parseInt($('sel-portb').value),parseInt($('sel-portc').value)];
@@ -1750,10 +1757,10 @@ async function pollDebug(){
       });
       ph2+=`S.Port Polls: ${p.sport_polls}, Bytes: ${p.sport_bytes}, Frames: ${p.sport_frames}, CRC-Fehler: ${p.sport_crc}<br>`;
     }
-    if(p.leak){   // v1.23
-      const l=p.leak;
-      ph2+=`Leckagesensor: <b style="color:${l.alarm?'#c00':'inherit'}">${l.state}</b>`+(l.mv>=0?`, ${l.mv} mV`:'')+`, nasse Messungen in Folge ${l.wet_count}, Alarme ${l.alarms}<br>`;
-    }
+    [['leak','UART B'],['leak2','UART C']].forEach(([k,n])=>{if(!p[k])return;   // v1.23, v1.42: zwei Fuehler
+      const l=p[k];
+      ph2+=`Leckagesensor ${n}: <b style="color:${l.alarm?'#c00':'inherit'}">${l.state}</b>`+(l.mv>=0?`, ${l.mv} mV`:'')+`, nasse Messungen in Folge ${l.wet_count}, Alarme ${l.alarms}<br>`;
+    });
     if(p.gps){
       const g=p.gps;
       ph2+=`GPS: ${g.fix?'Fix':'kein Fix'}, ${g.sats} Sat., ${g.kmh.toFixed(1)} km/h<br>`;

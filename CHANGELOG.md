@@ -2,6 +2,13 @@
 
 Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben. v1.14 ist auf der Platine getestet (01.12.2026). Seit v1.17 entsteht das Release für den Web-Flasher automatisch, sobald eine neue Version oben in dieser Datei auf main landet (wie bei den anderen Modulen).
 
+## v1.42 (RC_Common 1.14.0)
+- **Zwei Leckagesensoren getrennt.** Die Rolle Leck geht jetzt an UART B und UART C gleichzeitig. Jeder Fühler hat eigene Einstellungen (Versorgung, Alarm nach, Schwelle, Telemetrie-ID) und meldet einen eigenen Alarm. Vorgabe Telemetrie-ID: UART B 5, UART C 6. Lua: UART B wie bisher Felder 83-88 („Leck B …“), UART C neu 95-100 („Leck C …“). WebUI: Blöcke „Leck UART B“ und „Leck UART C“, Diagnose zeigt beide.
+- Die Leck-Aktion der Ausgänge wirkt, sobald einer der beiden Fühler Alarm meldet.
+- Update von einer Version mit einem Fühler: Die bisherigen Einstellungen bleiben bei dem UART, der Leck hatte. Der andere bekommt eine Kopie mit der nächsten Telemetrie-ID.
+- **Neue Versorgung „Modul S8050“** für das rote Wassersensor-Modul (Anschlüsse S/+/−): S an RX, + an TX, − an GND. Trocken liegt S bei 0 V, nass ab 0,1 V meldet der Fühler Leck. Die Schwelle gilt in dieser Betriebsart nicht.
+- Noch nicht auf Hardware getestet.
+
 ## v1.41 (RC_Common 1.12.2)
 - **WLAN war nach dem Start immer sichtbar, auch bei „Dauerhaft an“ = aus.** Beim Start bereitete die Firmware das WLAN im AP-Betrieb vor (seit v2.00, damit der Webserver nicht abstürzt). Dabei startete der ESP32 aber sofort den zuletzt gespeicherten Zugang, obwohl das Modul sein WLAN für aus hielt. Deshalb schaltete es auch nichts wieder ab. Jetzt wird das WLAN beim Start nur im Empfangsbetrieb (STA, sendet nichts) vorbereitet. Der Zugang erscheint erst, wenn das WLAN wirklich eingeschaltet wird („Dauerhaft an“, Lua, BOOT-Taste, Auto-WLAN bei Signalverlust). ESP-NOW und Lua laufen unverändert.
 - Nebenwirkung des Fehlers behoben: Beim WM-Master suchte das Modul den Kanal des Masters nie, weil es das WLAN für eingeschaltet hielt. Jetzt sucht es bei ausgeschaltetem WLAN wie in v1.40 beschrieben.

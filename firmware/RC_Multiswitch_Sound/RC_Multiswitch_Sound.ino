@@ -99,8 +99,8 @@
 // "Version", Version (Zahl) als CRSF "Parameter Version Number" und in der
 // Web-UI. Der static_assert verhindert, dass beide auseinanderlaufen
 // (bis v1.14 stand im Lua fest "v1.11").
-#define FW_VERSION "1.41"
-constexpr uint16_t Version = 141; // 1.41 - CRSF Parameter Version Number
+#define FW_VERSION "1.42"
+constexpr uint16_t Version = 142; // 1.42 - CRSF Parameter Version Number
 // v1.36: RC-System 3 (HoTT SBUS) entfernt (Einkanal rechnete bei HoTT nicht
 //        um). Gespeicherte 3 wird beim Laden zu 0 (FrSky).
 // v1.27: Soundausgabe auf den neuen I2S-Treiber (driver/i2s_std.h).
@@ -227,7 +227,8 @@ static constexpr uint8_t UART_PORT_COUNT = 1;
 // Stand beim Booten (activeRole, duplicate, idle), gesetzt in setup()
 UartPort g_ports[2] = {};
 // v1.23: Leckagesensor (Rolle Leck, RC_Common leak_sensor.h). NVS lk*, wirkt sofort.
-LeakConfig g_leak = LEAK_DEFAULT;
+// v1.42: je UART einer (RC_Common 1.14.0): [0] UART B (NVS lk*), [1] UART C (NVS lk2*)
+LeakConfig g_leak[2] = {LEAK_DEFAULT, LEAK_DEFAULT2};
 
 // ======== Failsafe und Leck-Aktion je Ausgang (v1.24, wie RC-Multiswitch v5.12) ==
 // fs_mode: ohne gueltiges RC-Signal 0 Aus, 1 Halten, 2 An, 3 Blinken langsam,
@@ -396,7 +397,8 @@ static void nvsWriteNow() {
     p.putInt("ledpin",  g_led_pin);       // v1.00
     p.putBool("ledrgb", g_led_rgb);       // v1.08
     funkConfigSave(p, g_funk);            // v1.10
-    leakNvsSave(p, g_leak);               // v1.23: Leckagesensor
+    leakNvsSave(p, g_leak[0], 0);         // v1.23: Leckagesensor UART B
+    leakNvsSave(p, g_leak[1], 1);         // v1.42: Leckagesensor UART C
     for (int g = 0; g < MULTISW_NUM_GROUPS; g++) {
         char key[8];
         snprintf(key, sizeof(key), "gadr%d", g); p.putInt(key, EK_Gruppen_Adresse[g]);
@@ -463,7 +465,9 @@ static void nvsLoad() {
     g_led_pin     = clampLedPin(p.getInt("ledpin", STATUS_LED_PIN_DEFAULT));
     g_led_rgb     = p.getBool("ledrgb", BRD.ledRgb);   // v1.08; v1.22: Vorgabe je Platine
     funkConfigLoad(p, g_funk);            // v1.10
-    leakNvsLoad(p, g_leak);               // v1.23: Leckagesensor
+    bool leakOld = leakNvsHasSlot(p, 0) && !leakNvsHasSlot(p, 1);   // v1.42: Update von einem Fuehler
+    leakNvsLoad(p, g_leak[0], 0);         // v1.23: Leckagesensor UART B
+    leakNvsLoad(p, g_leak[1], 1);         // v1.42: Leckagesensor UART C
     for (int g = 0; g < MULTISW_NUM_GROUPS; g++) {
         char key[8];
         snprintf(key, sizeof(key), "gadr%d", g); EK_Gruppen_Adresse[g]   = p.getInt(key, 255);
@@ -503,6 +507,16 @@ static void nvsLoad() {
     commonToSettings(s);
     bool migrated = rcSettingsLoad(p, s, nullptr);
     settingsToCommon(s);
+    if (leakOld) {
+        // v1.42: Update von einer Version mit einem Fuehler: die alten
+        // Einstellungen gehoeren zu dem UART, der Leck hatte. Der andere
+        // bekommt eine Kopie mit der naechsten Telemetrie-ID.
+        LeakConfig old = g_leak[0], other = old;
+        other.teleId = old.teleId < 31 ? old.teleId + 1 : 30;
+        bool onC = g_port_role[1] == UROLE_LECK && g_port_role[0] != UROLE_LECK;
+        g_leak[onC ? 1 : 0] = old;
+        g_leak[onC ? 0 : 1] = other;
+    }
     p.end();
     nvsDirty = false;
     nvsSaveScheduled = false;
@@ -520,7 +534,8 @@ void nvsReset() {
     RC_System = 0; CRSF_Channel = 4; einkanal_mode = 0; modul_adress = 0;
     g_led_pin = STATUS_LED_PIN_DEFAULT; g_led_rgb = BRD.ledRgb;   // v1.22: Farbfolge je Platine
     g_funk = FunkConfig();                // v1.10
-    g_leak = LEAK_DEFAULT;                // v1.23
+    g_leak[0] = LEAK_DEFAULT;             // v1.23
+    g_leak[1] = LEAK_DEFAULT2;            // v1.42
     for (int g = 0; g < MULTISW_NUM_GROUPS; g++) {
         EK_Gruppen_Adresse[g] = 255; SBUS_Gruppen_Channel[g] = 999; SBUS_Gruppen_Mode[g] = 0;
     }
@@ -863,7 +878,8 @@ static constexpr uint8_t FACTORY_FI       = 78;   // v1.20: Ordner Werkseinstell
 static constexpr uint8_t BOARD_FI         = 82;   // v1.22: Platine (Ordner Global)
 static constexpr uint8_t LEAK_FI          = 83;   // v1.23: Leckagesensor (83-88, Ordner UART B/C)
 static constexpr uint8_t FS_FI            = 89;   // v1.24: PWM Kanal, Failsafe, Leck-Aktion (89-93), Leck Nachlauf (94)
-static constexpr uint8_t CRSF_PARAM_COUNT = 94;
+static constexpr uint8_t LEAK2_FI         = 95;   // v1.42: Leckagesensor UART C (95-100)
+static constexpr uint8_t CRSF_PARAM_COUNT = 100;
 static LuaItem luaItems[CRSF_PARAM_COUNT + 1];
 static LuaMenu luaMenu(luaItems, CRSF_PARAM_COUNT + 1);
 
@@ -1167,7 +1183,11 @@ static bool leakRoleSelected() {
     return false;
 }
 static void leakSaveHook() { nvsSave(); }
-static const LeakLuaHooks LEAK_HOOKS = {&g_leak, leakSaveHook, leakRoleSelected};
+// v1.42: je UART ein Fuehler, Felder nur bei Rolle Leck am jeweiligen UART
+static bool leakRoleSelectedB() { return UART_PORT_COUNT > 0 && g_port_role[0] == UROLE_LECK; }
+static bool leakRoleSelectedC() { return UART_PORT_COUNT > 1 && g_port_role[1] == UROLE_LECK; }
+static const LeakLuaHooks LEAK_HOOKS  = {&g_leak[0], leakSaveHook, leakRoleSelectedB};
+static const LeakLuaHooks LEAK2_HOOKS = {&g_leak[1], leakSaveHook, leakRoleSelectedC};
 // v1.24: Leck-Aktion nur sichtbar, wenn ein Port die Rolle Leck hat
 static void luaViewSelLkMode(uint8_t, LuaView& v, char*) { if (!leakRoleSelected()) v.hidden = true; }
 static void luaViewSelLkPwm(uint8_t, LuaView& v, char*) {
@@ -1266,9 +1286,10 @@ static void buildLuaMenu() {
     // v1.22: Platine, eigene ID hinten, angezeigt im Ordner "Global"
     m.select(BOARD_FI, 2, "Platine (Neustart)", "Multiswitch-Sound;RC-Sound-SD", luaGetBoard, luaSetBoard);
     // v1.23: Leckagesensor im Ordner UART B/C (RC_Common, 6 IDs)
-    static_assert(BOARD_FI + 1 == LEAK_FI && LEAK_FI + LEAK_LUA_FIELDS == FS_FI && FS_FI + 5 == CRSF_PARAM_COUNT,
+    static_assert(BOARD_FI + 1 == LEAK_FI && LEAK_FI + LEAK_LUA_FIELDS == FS_FI && FS_FI + 5 + 1 == LEAK2_FI && LEAK2_FI + LEAK_LUA_FIELDS - 1 == CRSF_PARAM_COUNT,
                   "Lua-Feldnummern nicht lueckenlos");
-    leakLuaAdd(m, LEAK_FI, 20, &LEAK_HOOKS);
+    leakLuaAdd(m, LEAK_FI, 20, &LEAK_HOOKS, 0, 'B');
+    leakLuaAdd(m, LEAK2_FI, 20, &LEAK2_HOOKS, 1, 'C');   // v1.42: zweiter Fuehler an UART C
     // v1.24: PWM Kanal, Failsafe und Leck-Aktion (Ordner Ausgaenge), Nachlauf (UART B/C)
     m.u8(FS_FI, A, "PWM Kanal", 1, 16, "", luaGetSelPwmKanal, luaSetSelPwmKanal)->view = luaViewSelPwmKanal;
     m.select(FS_FI + 1, A, "Failsafe", FS_MODE_OPTIONS, luaGetSelFsMode, luaSetSelFsMode);
@@ -1394,7 +1415,7 @@ static uint8_t patternDuty(uint8_t pattern, uint8_t pwm, unsigned long now) {
 }
 // Leck-Aktion aktiv: Alarm (auch Test-Alarm) oder Nachlauf nach dem Alarm
 static bool leakActionActive(unsigned long now) {
-    if (leakAlarm()) { g_leak_last_ms = now ? now : 1; return true; }
+    if (leakAlarm(0) || leakAlarm(1)) { g_leak_last_ms = now ? now : 1; return true; }
     return g_leak_last_ms != 0 && now - g_leak_last_ms < (unsigned long)g_leak_run * 1000UL;
 }
 
@@ -1552,7 +1573,8 @@ void setup() {
 #endif
     sportLipoUsePollIds(scfg.sport_poll_id);   // v1.00: Poll-IDs aus dem Soundteil (LiPo-Tab)
     sportLipoUseSourceIndex(&scfg.sport_src);   // v1.17: Zellen-Quelle
-    leakUseConfig(&g_leak);                      // v1.23: Leckagesensor
+    leakUseConfig(&g_leak[0], 0);                // v1.23: Leckagesensor UART B
+    leakUseConfig(&g_leak[1], 1);                // v1.42: Leckagesensor UART C
     uartPortsBegin(g_ports, UART_PORT_COUNT, crsf, rcIsCrsf(RC_System_boot));
     buildLuaMenu();
     Serial.printf("RC_Common %s, Lua-Menue %u Felder\n", RC_COMMON_VERSION, (unsigned)luaMenu.size());
