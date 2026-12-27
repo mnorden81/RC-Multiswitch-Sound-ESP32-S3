@@ -45,7 +45,7 @@ extern uint16_t      einkanal_Data;
 extern bool          BUS_OK;
 extern bool          Ausgang[8];
 extern const uint8_t OutPin[8];
-extern LeakConfig    g_leak;             // v1.23: Leckagesensor
+extern LeakConfig    g_leak[2];          // v1.23: Leckagesensor, v1.42: [1] = UART C
 extern char          g_wifi_ssid[33];
 extern char          g_wifi_pass[64];
 extern char          g_wifi_ip[16];
@@ -250,7 +250,8 @@ static void handleStatus() {
         j += ",\"sport_frames\":" + String(sportGetValidFrames());
         j += ",\"sport_crc\":"    + String(sportGetCrcErrors());
     }
-    if (leakIsActive()) j += "," + leakStatusJson();   // v1.23: Leckagesensor (RC_Common)
+    if (leakIsActive(0)) j += "," + leakStatusJson(0);   // v1.23: Leckagesensor UART B (RC_Common)
+    if (leakIsActive(1)) j += "," + leakStatusJson(1);   // v1.42: Leckagesensor UART C
     if (gpsIsActive()) {
         j += ",\"gps\":{\"fix\":" + String(gpsHasFix() ? "true" : "false");
         j += ",\"sats\":" + String(gpsGetSatellites());
@@ -305,7 +306,8 @@ static void handleConfig() {
         j += "\"has_portc\":false,";
 #endif
         j += "\"portc_dup\":" + String(g_ports[1].duplicate ? "true" : "false") + ",";
-        j += leakConfigJson(g_leak) + ",";   // v1.23: Leckagesensor (RC_Common)
+        j += leakConfigJson(g_leak[0], 0) + ",";   // v1.23: Leckagesensor UART B (RC_Common)
+        j += leakConfigJson(g_leak[1], 1) + ",";   // v1.42: Leckagesensor UART C
         j += "\"leak_run\":" + String(g_leak_run) + ",";   // v1.24: Nachlauf der Leck-Aktion
         // v1.00: Kombimodul (wirkt nach Neustart)
         j += "\"led_pin\":" + String(g_led_pin) + ",";
@@ -435,7 +437,8 @@ static void handleConfig() {
     }
 
     // v1.23: Leckagesensor (wirkt sofort), leak_test = 10 s Test-Alarm
-    if (leakConfigApply(body, g_leak)) changed = true;
+    if (leakConfigApply(body, g_leak[0], 0)) changed = true;
+    if (leakConfigApply(body, g_leak[1], 1)) changed = true;   // v1.42: UART C (leak2_*)
     // v1.24: Nachlauf der Leck-Aktion in s
     if (webJsonInt(body, "leak_run", v) && v >= 0 && v <= 250 && (uint8_t)v != g_leak_run) {
       g_leak_run = (uint8_t)v; changed = true;
