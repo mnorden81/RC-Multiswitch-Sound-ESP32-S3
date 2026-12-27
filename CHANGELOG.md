@@ -2,6 +2,10 @@
 
 Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben. v1.14 ist auf der Platine getestet (01.12.2026). Seit v1.17 entsteht das Release für den Web-Flasher automatisch, sobald eine neue Version oben in dieser Datei auf main landet (wie bei den anderen Modulen).
 
+## v1.43 (RC_Common 1.14.1)
+- **Schwelle bei „Modul S8050“ ausgeblendet (RC_Common 1.14.1).** Beim roten Modul wirkt die Schwelle nicht (nass ab 0,1 V fest). Die Zeile „Schwelle“ ist dann in der Weboberfläche und im Lua-Menü ausgeblendet, bei den anderen Versorgungen bleibt sie wie bisher.
+- Noch nicht auf Hardware getestet.
+
 ## v1.42 (RC_Common 1.14.0)
 - **Zwei Leckagesensoren getrennt.** Die Rolle Leck geht jetzt an UART B und UART C gleichzeitig. Jeder Fühler hat eigene Einstellungen (Versorgung, Alarm nach, Schwelle, Telemetrie-ID) und meldet einen eigenen Alarm. Vorgabe Telemetrie-ID: UART B 5, UART C 6. Lua: UART B wie bisher Felder 83-88 („Leck B …“), UART C neu 95-100 („Leck C …“). WebUI: Blöcke „Leck UART B“ und „Leck UART C“, Diagnose zeigt beide.
 - Die Leck-Aktion der Ausgänge wirkt, sobald einer der beiden Fühler Alarm meldet.
