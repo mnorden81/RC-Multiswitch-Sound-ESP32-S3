@@ -1,261 +1,179 @@
-ERC report (2026-12-25T19:45:29+0000, Encoding UTF8)
-Report includes: Errors, Warnings
+ERC-Bericht (2026-12-27T22:00:26+0100, UTF8-kodiert)
 
-***** Sheet /
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+***** Schaltplan /
+[lib_symbol_mismatch]: Symbol "GND" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(25.40 mm, 30.48 mm): Symbol #PWR104 [GND]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
+    @(1000 mils, 1200 mils): Symbol #PWR104 [GND]
+[lib_symbol_mismatch]: Symbol "NetTie_2" stimmt nicht mit Kopie in Bibliothek "Device" überein
     ; warning
-    @(33.02 mm, 27.94 mm): Symbol NT1 [NetTie_2]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(1300 mils, 1100 mils): Symbol NT1 [NetTie_2]
+[lib_symbol_mismatch]: Symbol "GNDPWR" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(40.64 mm, 27.94 mm): Symbol #FLG13 [PWR_FLAG]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(1600 mils, 1200 mils): Symbol #PWR105 [GNDPWR]
+[lib_symbol_mismatch]: Symbol "GND" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(40.64 mm, 30.48 mm): Symbol #PWR105 [GNDPWR]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(900 mils, 2200 mils): Symbol #PWR05 [GND]
+[lib_symbol_issues]: Die aktuelle Konfiguration enthält nicht die Symbolbibliothek "local"
     ; warning
-    @(22.86 mm, 55.88 mm): Symbol #PWR05 [GND]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'local'
+    @(1400 mils, 2100 mils): Symbol CN2 [Conn_VLOAD_In]
+[lib_symbol_mismatch]: Symbol "+5V" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(35.56 mm, 53.34 mm): Symbol CN2 [Conn_VLOAD_In]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(1900 mils, 2900 mils): Symbol #PWR01 [+5V]
+[lib_symbol_mismatch]: Symbol "GND" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(48.26 mm, 73.66 mm): Symbol #PWR01 [+5V]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
+    @(3050 mils, 2100 mils): Symbol #PWR06 [GND]
+[lib_symbol_mismatch]: Symbol "+3V3" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(71.12 mm, 53.34 mm): Symbol D1 [D_Zener]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(2100 mils, 3100 mils): Symbol #PWR02 [+3V3]
+[lib_symbol_mismatch]: Symbol "GND" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(77.47 mm, 53.34 mm): Symbol #PWR06 [GND]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(1900 mils, 3400 mils): Symbol #PWR04 [GND]
+[lib_symbol_mismatch]: Symbol "GND" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(53.34 mm, 78.74 mm): Symbol #PWR02 [+3V3]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(2100 mils, 3300 mils): Symbol #PWR03 [GND]
+[lib_symbol_mismatch]: Symbol "GND" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(48.26 mm, 86.36 mm): Symbol #PWR04 [GND]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(4100 mils, 2350 mils): Symbol #PWR07 [GND]
+[lib_symbol_issues]: Die aktuelle Konfiguration enthält nicht die Symbolbibliothek "local"
     ; warning
-    @(53.34 mm, 83.82 mm): Symbol #PWR03 [GND]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
+    @(3000 mils, 4200 mils): Symbol U1 [ESP32-S3-DevKitC-1]
+[lib_symbol_mismatch]: Symbol "LED" stimmt nicht mit Kopie in Bibliothek "Device" überein
     ; warning
-    @(104.14 mm, 53.34 mm): Symbol C1 [C_Polarized]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(5400 mils, 3300 mils): Symbol LED1 [LED]
+[lib_symbol_mismatch]: Symbol "GND" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(104.14 mm, 59.69 mm): Symbol #PWR07 [GND]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'local'
+    @(500 mils, 6400 mils): Symbol #PWR23 [GND]
+[lib_symbol_mismatch]: Symbol "LED" stimmt nicht mit Kopie in Bibliothek "Device" überein
     ; warning
-    @(76.20 mm, 106.68 mm): Symbol U1 [ESP32-S3-DevKitC-1]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
+    @(5400 mils, 3600 mils): Symbol LED2 [LED]
+[lib_symbol_mismatch]: Symbol "GND" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(124.46 mm, 83.82 mm): Symbol R1 [R]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
+    @(5650 mils, 3300 mils): Symbol #PWR15 [GND]
+[lib_symbol_issues]: Die aktuelle Konfiguration enthält nicht die Symbolbibliothek "local"
     ; warning
-    @(124.46 mm, 91.44 mm): Symbol R2 [R]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(1400 mils, 6500 mils): Symbol CN1 [Conn_UART_Up]
+[lib_symbol_mismatch]: Symbol "LED" stimmt nicht mit Kopie in Bibliothek "Device" überein
     ; warning
-    @(149.86 mm, 40.64 mm): Symbol #FLG09 [PWR_FLAG]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
+    @(5400 mils, 3900 mils): Symbol LED3 [LED]
+[lib_symbol_mismatch]: Symbol "GND" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(124.46 mm, 99.06 mm): Symbol R3 [R]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(5650 mils, 3600 mils): Symbol #PWR16 [GND]
+[lib_symbol_mismatch]: Symbol "GND" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(149.86 mm, 55.88 mm): Symbol #FLG12 [PWR_FLAG]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
+    @(6400 mils, 2200 mils): Symbol #PWR13 [GND]
+[lib_symbol_mismatch]: Symbol "LED" stimmt nicht mit Kopie in Bibliothek "Device" überein
     ; warning
-    @(137.16 mm, 83.82 mm): Symbol LED1 [LED]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(5400 mils, 4200 mils): Symbol LED4 [LED]
+[lib_symbol_mismatch]: Symbol "GND" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(12.70 mm, 162.56 mm): Symbol #PWR23 [GND]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
+    @(5650 mils, 3900 mils): Symbol #PWR17 [GND]
+[lib_symbol_mismatch]: Symbol "LED" stimmt nicht mit Kopie in Bibliothek "Device" überein
     ; warning
-    @(124.46 mm, 106.68 mm): Symbol R4 [R]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
+    @(5400 mils, 4500 mils): Symbol LED5 [LED]
+[lib_symbol_mismatch]: Symbol "GND" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(137.16 mm, 91.44 mm): Symbol LED2 [LED]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(5650 mils, 4200 mils): Symbol #PWR18 [GND]
+[lib_symbol_mismatch]: Symbol "GND" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(143.51 mm, 83.82 mm): Symbol #PWR15 [GND]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'local'
+    @(3000 mils, 6400 mils): Symbol #PWR25 [GND]
+[lib_symbol_mismatch]: Symbol "GND" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(35.56 mm, 165.10 mm): Symbol CN1 [Conn_UART_Up]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
+    @(5650 mils, 4500 mils): Symbol #PWR19 [GND]
+[lib_symbol_mismatch]: Symbol "LED" stimmt nicht mit Kopie in Bibliothek "Device" überein
     ; warning
-    @(124.46 mm, 114.30 mm): Symbol R5 [R]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
+    @(5400 mils, 4800 mils): Symbol LED6 [LED]
+[lib_symbol_mismatch]: Symbol "+5V" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(137.16 mm, 99.06 mm): Symbol LED3 [LED]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(3200 mils, 6500 mils): Symbol #PWR26 [+5V]
+[lib_symbol_mismatch]: Symbol "GND" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(143.51 mm, 91.44 mm): Symbol #PWR16 [GND]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(5650 mils, 4800 mils): Symbol #PWR20 [GND]
+[lib_symbol_mismatch]: Symbol "LED" stimmt nicht mit Kopie in Bibliothek "Device" überein
     ; warning
-    @(162.56 mm, 55.88 mm): Symbol #PWR13 [GND]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
+    @(5400 mils, 5100 mils): Symbol LED7 [LED]
+[lib_symbol_issues]: Die aktuelle Konfiguration enthält nicht die Symbolbibliothek "local"
     ; warning
-    @(137.16 mm, 106.68 mm): Symbol LED4 [LED]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
+    @(3900 mils, 6500 mils): Symbol J5 [Conn_UART_Down]
+[lib_symbol_mismatch]: Symbol "GND" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(124.46 mm, 121.92 mm): Symbol R6 [R]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(5650 mils, 5100 mils): Symbol #PWR21 [GND]
+[lib_symbol_mismatch]: Symbol "LED" stimmt nicht mit Kopie in Bibliothek "Device" überein
     ; warning
-    @(143.51 mm, 99.06 mm): Symbol #PWR17 [GND]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
+    @(5400 mils, 5400 mils): Symbol LED8 [LED]
+[lib_symbol_issues]: Die aktuelle Konfiguration enthält nicht die Symbolbibliothek "local"
     ; warning
-    @(137.16 mm, 114.30 mm): Symbol LED5 [LED]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(6500 mils, 4300 mils): Symbol U2 [TBD62083APG]
+[lib_symbol_mismatch]: Symbol "GND" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(143.51 mm, 106.68 mm): Symbol #PWR18 [GND]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(5650 mils, 5400 mils): Symbol #PWR22 [GND]
+[lib_symbol_mismatch]: Symbol "+5V" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(76.20 mm, 162.56 mm): Symbol #PWR25 [GND]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
+    @(200 mils, 8200 mils): Symbol #PWR29 [+5V]
+[lib_symbol_mismatch]: Symbol "GNDPWR" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(124.46 mm, 129.54 mm): Symbol R7 [R]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(6500 mils, 5100 mils): Symbol #PWR14 [GNDPWR]
+[lib_symbol_mismatch]: Symbol "GND" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(143.51 mm, 114.30 mm): Symbol #PWR19 [GND]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
+    @(200 mils, 8300 mils): Symbol #PWR30 [GND]
+[lib_symbol_mismatch]: Symbol "GND" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(137.16 mm, 121.92 mm): Symbol LED6 [LED]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(5600 mils, 6400 mils): Symbol #PWR27 [GND]
+[lib_symbol_issues]: Die aktuelle Konfiguration enthält nicht die Symbolbibliothek "local"
     ; warning
-    @(81.28 mm, 165.10 mm): Symbol #PWR26 [+5V]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
+    @(1400 mils, 8400 mils): Symbol J2 [Mod_PCM5102A]
+[lib_symbol_mismatch]: Symbol "GND" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(124.46 mm, 137.16 mm): Symbol R8 [R]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(1800 mils, 8500 mils): Symbol #PWR101 [GND]
+[lib_symbol_mismatch]: Symbol "GND" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(143.51 mm, 121.92 mm): Symbol #PWR20 [GND]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
+    @(200 mils, 8700 mils): Symbol #PWR31 [GND]
+[lib_symbol_mismatch]: Symbol "+5V" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(137.16 mm, 129.54 mm): Symbol LED7 [LED]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'local'
+    @(5800 mils, 6500 mils): Symbol #PWR28 [+5V]
+[lib_symbol_issues]: Die aktuelle Konfiguration enthält nicht die Symbolbibliothek "local"
     ; warning
-    @(99.06 mm, 165.10 mm): Symbol J5 [Conn_UART_Down]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(6500 mils, 6500 mils): Symbol J6 [Conn_UART_C]
+[lib_symbol_mismatch]: Symbol "GND" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(143.51 mm, 129.54 mm): Symbol #PWR21 [GND]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
+    @(3600 mils, 9700 mils): Symbol #PWR102 [GND]
+[lib_symbol_issues]: Die aktuelle Konfiguration enthält nicht die Symbolbibliothek "local"
     ; warning
-    @(137.16 mm, 137.16 mm): Symbol LED8 [LED]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'local'
+    @(4400 mils, 9600 mils): Symbol J11 [Mod_TPA3118]
+[endpoint_off_grid]: Symbolpin oder Verbindungsende liegt nicht auf Verbindungsraster
     ; warning
-    @(165.10 mm, 109.22 mm): Symbol U2 [TBD62083APG]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(4800 mils, 9600 mils): Horizontale Verbindung, Länge 706 mils
+[endpoint_off_grid]: Symbolpin oder Verbindungsende liegt nicht auf Verbindungsraster
     ; warning
-    @(143.51 mm, 137.16 mm): Symbol #PWR22 [GND]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(4800 mils, 9700 mils): Horizontale Verbindung, Länge 706 mils
+[endpoint_off_grid]: Symbolpin oder Verbindungsende liegt nicht auf Verbindungsraster
     ; warning
-    @(5.08 mm, 208.28 mm): Symbol #PWR29 [+5V]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(5506 mils, 9700 mils): Symbol CN4 Pin 2 [SPK-, Passive, Line]
+[lib_symbol_issues]: Die aktuelle Konfiguration enthält nicht die Symbolbibliothek "local"
     ; warning
-    @(165.10 mm, 129.54 mm): Symbol #PWR14 [GNDPWR]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(10300 mils, 4300 mils): Symbol J1 [Conn_Out_2x8]
+[lib_symbol_issues]: Die aktuelle Konfiguration enthält nicht die Symbolbibliothek "local"
     ; warning
-    @(5.08 mm, 210.82 mm): Symbol #PWR30 [GND]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(5906 mils, 9600 mils): Symbol CN4 [Conn_Speaker]
+[lib_symbol_mismatch]: Symbol "GND" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(142.24 mm, 162.56 mm): Symbol #PWR27 [GND]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'local'
+    @(9700 mils, 7400 mils): Symbol #PWR200 [GND]
+[lib_symbol_issues]: Die aktuelle Konfiguration enthält nicht die Symbolbibliothek "local"
     ; warning
-    @(35.56 mm, 213.36 mm): Symbol J2 [Mod_PCM5102A]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(10000 mils, 7300 mils): Symbol U3 [DCDC_5V_Modul]
+[lib_symbol_mismatch]: Symbol "+5V" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(45.72 mm, 215.90 mm): Symbol #PWR101 [GND]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(10300 mils, 7200 mils): Symbol #PWR201 [+5V]
+[lib_symbol_mismatch]: Symbol "GND" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(5.08 mm, 220.98 mm): Symbol #PWR31 [GND]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
+    @(10300 mils, 7400 mils): Symbol #PWR202 [GND]
+[lib_symbol_mismatch]: Symbol "GND" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(147.32 mm, 165.10 mm): Symbol #PWR28 [+5V]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'local'
+    @(10800 mils, 8700 mils): Symbol #PWR38 [GND]
+[lib_symbol_mismatch]: Symbol "+3V3" stimmt nicht mit Kopie in Bibliothek "power" überein
     ; warning
-    @(165.10 mm, 165.10 mm): Symbol J6 [Conn_UART_C]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
+    @(11500 mils, 8200 mils): Symbol #PWR103 [+3V3]
+[lib_symbol_issues]: Die aktuelle Konfiguration enthält nicht die Symbolbibliothek "local"
     ; warning
-    @(218.44 mm, 83.82 mm): Symbol R9 [R]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
-    ; warning
-    @(218.44 mm, 91.44 mm): Symbol R10 [R]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
-    ; warning
-    @(218.44 mm, 99.06 mm): Symbol R11 [R]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
-    ; warning
-    @(218.44 mm, 106.68 mm): Symbol R12 [R]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
-    ; warning
-    @(218.44 mm, 114.30 mm): Symbol R13 [R]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
-    ; warning
-    @(218.44 mm, 121.92 mm): Symbol R14 [R]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
-    ; warning
-    @(218.44 mm, 129.54 mm): Symbol R15 [R]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
-    ; warning
-    @(218.44 mm, 137.16 mm): Symbol R16 [R]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
-    ; warning
-    @(193.04 mm, 177.80 mm): Symbol R17 [R]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
-    ; warning
-    @(91.44 mm, 246.38 mm): Symbol #PWR102 [GND]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
-    ; warning
-    @(200.66 mm, 177.80 mm): Symbol R18 [R]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'local'
-    ; warning
-    @(111.76 mm, 243.84 mm): Symbol J11 [Mod_TPA3118]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
-    ; warning
-    @(208.28 mm, 177.80 mm): Symbol R19 [R]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
-    ; warning
-    @(215.90 mm, 177.80 mm): Symbol R20 [R]
-[endpoint_off_grid]: Symbol pin or wire end off connection grid
-    ; warning
-    @(121.92 mm, 243.84 mm): Horizontal Wire, length 17.92 mm
-[endpoint_off_grid]: Symbol pin or wire end off connection grid
-    ; warning
-    @(121.92 mm, 246.38 mm): Horizontal Wire, length 17.92 mm
-[endpoint_off_grid]: Symbol pin or wire end off connection grid
-    ; warning
-    @(139.84 mm, 246.38 mm): Symbol CN4 Pin 2 [SPK-, Passive, Line]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'local'
-    ; warning
-    @(261.62 mm, 109.22 mm): Symbol J1 [Conn_Out_2x8]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
-    ; warning
-    @(223.52 mm, 177.80 mm): Symbol R21 [R]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'local'
-    ; warning
-    @(150.00 mm, 243.84 mm): Symbol CN4 [Conn_Speaker]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'Device'
-    ; warning
-    @(231.14 mm, 177.80 mm): Symbol R22 [R]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
-    ; warning
-    @(246.38 mm, 187.96 mm): Symbol #PWR200 [GND]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'local'
-    ; warning
-    @(254.00 mm, 185.42 mm): Symbol U3 [DCDC_5V_Modul]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
-    ; warning
-    @(261.62 mm, 182.88 mm): Symbol #PWR201 [+5V]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
-    ; warning
-    @(261.62 mm, 187.96 mm): Symbol #PWR202 [GND]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
-    ; warning
-    @(274.32 mm, 220.98 mm): Symbol #PWR38 [GND]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'power'
-    ; warning
-    @(292.10 mm, 208.28 mm): Symbol #PWR103 [+3V3]
-[lib_symbol_issues]: The current configuration does not include the symbol library 'local'
-    ; warning
-    @(304.80 mm, 213.36 mm): Symbol J9 [Mod_microSD]
+    @(12000 mils, 8400 mils): Symbol J9 [Mod_microSD]
 
- ** ERC messages: 85  Errors 0  Warnings 85
+ ** ERC-Meldungen: 58  Fehler 0  Warnungen 58

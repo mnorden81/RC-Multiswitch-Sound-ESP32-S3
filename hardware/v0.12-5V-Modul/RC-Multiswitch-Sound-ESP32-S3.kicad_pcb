@@ -1648,7 +1648,7 @@
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=7.62mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 7.62mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R17"
-			(at 3.81 -2.37 270)
+			(at 3.81 0 270)
 			(layer "F.SilkS")
 			(uuid "202ac7ce-ae75-4bcc-a579-86906e204246")
 			(effects
@@ -2456,7 +2456,7 @@
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=7.62mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 7.62mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R20"
-			(at 3.81 -2.37 270)
+			(at 3.81 0 270)
 			(layer "F.SilkS")
 			(uuid "b4f753a8-179b-4961-a869-748677f9f3d8")
 			(effects
@@ -2469,6 +2469,7 @@
 		(property "Value" "470"
 			(at 3.81 2.37 270)
 			(layer "F.Fab")
+			(hide yes)
 			(uuid "189416ab-2fab-46de-b886-7b9909ff5ebc")
 			(effects
 				(font
@@ -4568,7 +4569,7 @@
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=7.62mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 7.62mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R18"
-			(at 3.81 -2.37 270)
+			(at 3.81 0 270)
 			(layer "F.SilkS")
 			(uuid "a36710b2-c9c2-4cd8-86a1-908f94e102bd")
 			(effects
@@ -4768,7 +4769,7 @@
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=7.62mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 7.62mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R21"
-			(at 3.81 -2.37 270)
+			(at 3.81 0 270)
 			(layer "F.SilkS")
 			(uuid "57024e93-ad52-499d-88c4-402c1cadffd3")
 			(effects
@@ -4781,6 +4782,7 @@
 		(property "Value" "470"
 			(at 3.81 2.37 270)
 			(layer "F.Fab")
+			(hide yes)
 			(uuid "1d629851-692f-4b8c-88ae-e1608c99ff9f")
 			(effects
 				(font
@@ -5392,7 +5394,7 @@
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=7.62mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 7.62mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R22"
-			(at 3.81 -2.37 270)
+			(at 3.81 0 270)
 			(layer "F.SilkS")
 			(uuid "12dad88d-e454-429b-8785-ac5d60c99d49")
 			(effects
@@ -7460,7 +7462,7 @@
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=7.62mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 7.62mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R19"
-			(at 3.81 -2.37 270)
+			(at 3.81 0 270)
 			(layer "F.SilkS")
 			(uuid "d970818c-ea8c-4acf-a7cc-a58dcdc57c16")
 			(effects
@@ -38226,16 +38228,6 @@
 		)
 	)
 	(gr_line
-		(start 151 79.6)
-		(end 151 147.75)
-		(stroke
-			(width 0.05)
-			(type default)
-		)
-		(layer "Edge.Cuts")
-		(uuid "d44a4330-3644-420e-a06f-88777358486c")
-	)
-	(gr_line
 		(start 151 147.75)
 		(end 257 147.75)
 		(stroke
@@ -38256,6 +38248,16 @@
 		(uuid "5c4e32bf-e2ae-4aa1-bf63-1f5b385ba1a1")
 	)
 	(gr_line
+		(start 151 79.6)
+		(end 151 147.75)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "d44a4330-3644-420e-a06f-88777358486c")
+	)
+	(gr_line
 		(start 257 147.75)
 		(end 257 79.6)
 		(stroke
@@ -38264,42 +38266,6 @@
 		)
 		(layer "Edge.Cuts")
 		(uuid "ecdd137c-3c47-4bcb-a8f8-60f538f85efe")
-	)
-	(gr_text "-"
-		(at 158.95 127.2 0)
-		(layer "F.SilkS")
-		(uuid "1d28428a-eb1a-496d-9965-07613a84cfc0")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-			(justify left)
-		)
-	)
-	(gr_text "nc"
-		(at 158.95 129.2 0)
-		(layer "F.SilkS")
-		(uuid "5766827f-5ab6-4285-9bf1-4663183e28b1")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-			(justify left)
-		)
-	)
-	(gr_text "RX"
-		(at 158.95 131.2 0)
-		(layer "F.SilkS")
-		(uuid "e9dab483-e61b-499b-b18d-97bc0bd3036b")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-			(justify left)
-		)
 	)
 	(gr_text "TX"
 		(at 158.95 133.2 0)
@@ -38313,208 +38279,29 @@
 			(justify left)
 		)
 	)
-	(gr_text "ANTENNE"
-		(at 217.93 94.8 90)
+	(gr_text "PCM5102A\n"
+		(at 179.55 97.2 90)
 		(layer "F.SilkS")
-		(uuid "efe30a12-26fb-4aaa-a997-452bff22374a")
+		(uuid "1ae6605a-4d80-478b-8023-79e91efe07b7")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.2)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "-"
+		(at 158.95 127.2 0)
+		(layer "F.SilkS")
+		(uuid "1d28428a-eb1a-496d-9965-07613a84cfc0")
 		(effects
 			(font
 				(size 0.8 0.8)
 				(thickness 0.12)
 			)
-		)
-	)
-	(gr_text "LED1\n"
-		(at 234.3 81.09 0)
-		(layer "F.SilkS")
-		(uuid "95092289-dbcd-43ee-9cab-286fb0f581f2")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.1)
-			)
-		)
-	)
-	(gr_text "Ausgänge"
-		(at 255.36 143.41 90)
-		(layer "F.SilkS")
-		(uuid "f79dbcf2-a370-46b7-82be-de3cbd7bc01e")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.1)
-			)
-		)
-	)
-	(gr_text "-"
-		(at 153.9 137.1 0)
-		(layer "F.SilkS")
-		(uuid "c638686f-2d8a-4040-97c5-0792a1233a4a")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-		)
-	)
-	(gr_text "+"
-		(at 155.9 137.1 0)
-		(layer "F.SilkS")
-		(uuid "eecdda1c-b9b3-4b33-b413-6fb4e000efd3")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-		)
-	)
-	(gr_text "TX"
-		(at 157.9 137.1 0)
-		(layer "F.SilkS")
-		(uuid "c772bbb5-3761-47e1-ae1a-dad4f0054612")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-		)
-	)
-	(gr_text "RX"
-		(at 159.9 137.1 0)
-		(layer "F.SilkS")
-		(uuid "d92ed45d-e0f2-4148-a009-0d972a5899ed")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-		)
-	)
-	(gr_text "-"
-		(at 165.6 137.1 0)
-		(layer "F.SilkS")
-		(uuid "370fac68-5e4d-49a5-a611-c6a4ff9355be")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-		)
-	)
-	(gr_text "+"
-		(at 167.6 137.1 0)
-		(layer "F.SilkS")
-		(uuid "67fbac58-6a33-4c47-bf5e-96f1b128093b")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-		)
-	)
-	(gr_text "TX"
-		(at 169.6 137.1 0)
-		(layer "F.SilkS")
-		(uuid "54ff9adf-d60a-4f13-b2ad-945e3e135c1a")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-		)
-	)
-	(gr_text "RX"
-		(at 171.6 137.1 0)
-		(layer "F.SilkS")
-		(uuid "c9e880c3-3259-43f5-8ca2-0b65ae994b7f")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-		)
-	)
-	(gr_text "+"
-		(at 177.3 137.1 0)
-		(layer "F.SilkS")
-		(uuid "f6b49073-6553-469e-9fa6-c977c0e12c43")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-		)
-	)
-	(gr_text "-"
-		(at 179.3 137.1 0)
-		(layer "F.SilkS")
-		(uuid "709652a6-6095-49ed-9d14-27e689feab42")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-		)
-	)
-	(gr_text "-"
-		(at 253.75 141.75 0)
-		(layer "F.SilkS")
-		(uuid "c4872a61-8e1b-4b3d-8b39-61a666e40047")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-		)
-	)
-	(gr_text "+"
-		(at 253.75 144.29 0)
-		(layer "F.SilkS")
-		(uuid "858c3135-f5f1-46e8-b0db-94fded4dfbfc")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-		)
-	)
-	(gr_text "TPA3118"
-		(at 205.9 127.995 0)
-		(layer "F.SilkS")
-		(uuid "ca0f201b-6908-4556-95ed-907761ef2052")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.2)
-				(bold yes)
-			)
-			(justify left bottom)
-		)
-	)
-	(gr_text "8\n"
-		(at 233.08 140.37 0)
-		(layer "F.SilkS")
-		(uuid "466854ec-d073-4e19-af74-1798a26413af")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.2)
-				(bold yes)
-			)
-			(justify left bottom)
-		)
-	)
-	(gr_text "7"
-		(at 235.73 140.37 0)
-		(layer "F.SilkS")
-		(uuid "c07d1523-e805-435b-bf85-846ffefe727f")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.2)
-				(bold yes)
-			)
-			(justify left bottom)
+			(justify left)
 		)
 	)
 	(gr_text "6"
@@ -38530,49 +38317,21 @@
 			(justify left bottom)
 		)
 	)
+	(gr_text "-"
+		(at 165.6 137.1 0)
+		(layer "F.SilkS")
+		(uuid "370fac68-5e4d-49a5-a611-c6a4ff9355be")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
 	(gr_text "TBD62083APG"
 		(at 238.65 122.21 0)
 		(layer "F.SilkS")
 		(uuid "3aea9cd7-8176-4806-96d0-28455b017d18")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.2)
-				(bold yes)
-			)
-			(justify left bottom)
-		)
-	)
-	(gr_text "5"
-		(at 241.03 140.37 0)
-		(layer "F.SilkS")
-		(uuid "6a2b6a60-b740-4fe6-930d-9895c5b6def6")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.2)
-				(bold yes)
-			)
-			(justify left bottom)
-		)
-	)
-	(gr_text "4"
-		(at 243.43 140.37 0)
-		(layer "F.SilkS")
-		(uuid "93d222e9-5819-4ce2-85f1-ebbe191fef27")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.2)
-				(bold yes)
-			)
-			(justify left bottom)
-		)
-	)
-	(gr_text "3"
-		(at 246.08 140.37 0)
-		(layer "F.SilkS")
-		(uuid "465d340f-9ca2-44cb-8014-7060ba0a4c1f")
 		(effects
 			(font
 				(size 1 1)
@@ -38595,10 +38354,10 @@
 			(justify left bottom)
 		)
 	)
-	(gr_text "1"
-		(at 251.23 140.37 0)
+	(gr_text "3"
+		(at 246.08 140.37 0)
 		(layer "F.SilkS")
-		(uuid "f3f02638-9a8e-4d72-87ee-d2a54a89c969")
+		(uuid "465d340f-9ca2-44cb-8014-7060ba0a4c1f")
 		(effects
 			(font
 				(size 1 1)
@@ -38608,10 +38367,10 @@
 			(justify left bottom)
 		)
 	)
-	(gr_text "PCM5102A\n"
-		(at 179.55 97.2 90)
+	(gr_text "8\n"
+		(at 233.08 140.37 0)
 		(layer "F.SilkS")
-		(uuid "1ae6605a-4d80-478b-8023-79e91efe07b7")
+		(uuid "466854ec-d073-4e19-af74-1798a26413af")
 		(effects
 			(font
 				(size 1 1)
@@ -38621,10 +38380,56 @@
 			(justify left bottom)
 		)
 	)
-	(gr_text "ESP32-S3 (N16R8)\n"
-		(at 214 102.05 90)
+	(gr_text "TX"
+		(at 169.6 137.1 0)
 		(layer "F.SilkS")
-		(uuid "de826b3c-c516-4757-9e93-36e1e80b9fd8")
+		(uuid "54ff9adf-d60a-4f13-b2ad-945e3e135c1a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "nc"
+		(at 158.95 129.2 0)
+		(layer "F.SilkS")
+		(uuid "5766827f-5ab6-4285-9bf1-4663183e28b1")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+			(justify left)
+		)
+	)
+	(gr_text "+"
+		(at 167.6 137.1 0)
+		(layer "F.SilkS")
+		(uuid "67fbac58-6a33-4c47-bf5e-96f1b128093b")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "Lautsprecher"
+		(at 173.43 147.32 0)
+		(layer "F.SilkS")
+		(uuid "686a8bae-7c88-4dd6-bf0f-1a70b3fd4802")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.1)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "5"
+		(at 241.03 140.37 0)
+		(layer "F.SilkS")
+		(uuid "6a2b6a60-b740-4fe6-930d-9895c5b6def6")
 		(effects
 			(font
 				(size 1 1)
@@ -38632,6 +38437,17 @@
 				(bold yes)
 			)
 			(justify left bottom)
+		)
+	)
+	(gr_text "-"
+		(at 179.3 137.1 0)
+		(layer "F.SilkS")
+		(uuid "709652a6-6095-49ed-9d14-27e689feab42")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
 		)
 	)
 	(gr_text "Micro-SD"
@@ -38647,34 +38463,232 @@
 			(justify left bottom)
 		)
 	)
-	(gr_text "PORT A (CRSF): - + RX TX"
-		(at 221 121 0)
-		(layer "B.SilkS")
-		(uuid "c63ab0be-2376-41f6-8630-c88786f288f0")
+	(gr_text "+"
+		(at 253.75 144.29 0)
+		(layer "F.SilkS")
+		(uuid "858c3135-f5f1-46e8-b0db-94fded4dfbfc")
 		(effects
 			(font
 				(size 1 1)
 				(thickness 0.15)
 			)
-			(justify left mirror)
 		)
 	)
-	(gr_text "PORT B / C: - + TX RX"
-		(at 221 123.2 0)
-		(layer "B.SilkS")
-		(uuid "6bc912ef-ea34-4a4f-9876-fcaddcc050c2")
+	(gr_text "4"
+		(at 243.43 140.37 0)
+		(layer "F.SilkS")
+		(uuid "93d222e9-5819-4ce2-85f1-ebbe191fef27")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.2)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "LED1\n"
+		(at 234.3 81.09 0)
+		(layer "F.SilkS")
+		(uuid "95092289-dbcd-43ee-9cab-286fb0f581f2")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.1)
+			)
+		)
+	)
+	(gr_text "UART C"
+		(at 165.85 147.38 0)
+		(layer "F.SilkS")
+		(uuid "98af7a27-ba5f-4eb3-bb78-1c6118a70f0c")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.1)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "7"
+		(at 235.73 140.37 0)
+		(layer "F.SilkS")
+		(uuid "c07d1523-e805-435b-bf85-846ffefe727f")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.2)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "-"
+		(at 253.75 141.75 0)
+		(layer "F.SilkS")
+		(uuid "c4872a61-8e1b-4b3d-8b39-61a666e40047")
 		(effects
 			(font
 				(size 1 1)
 				(thickness 0.15)
 			)
-			(justify left mirror)
 		)
 	)
-	(gr_text "CN2 XT30 3S 9-12,6V: - +"
-		(at 221 125.4 0)
+	(gr_text "-"
+		(at 153.9 137.1 0)
+		(layer "F.SilkS")
+		(uuid "c638686f-2d8a-4040-97c5-0792a1233a4a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "TX"
+		(at 157.9 137.1 0)
+		(layer "F.SilkS")
+		(uuid "c772bbb5-3761-47e1-ae1a-dad4f0054612")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "RX"
+		(at 171.6 137.1 0)
+		(layer "F.SilkS")
+		(uuid "c9e880c3-3259-43f5-8ca2-0b65ae994b7f")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "TPA3118"
+		(at 205.9 127.995 0)
+		(layer "F.SilkS")
+		(uuid "ca0f201b-6908-4556-95ed-907761ef2052")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.2)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "RX"
+		(at 159.9 137.1 0)
+		(layer "F.SilkS")
+		(uuid "d92ed45d-e0f2-4148-a009-0d972a5899ed")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "ESP32-S3 (N16R8)\n"
+		(at 215.56 103.06 90)
+		(layer "F.SilkS")
+		(uuid "de826b3c-c516-4757-9e93-36e1e80b9fd8")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.2)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "RX"
+		(at 158.95 131.2 0)
+		(layer "F.SilkS")
+		(uuid "e9dab483-e61b-499b-b18d-97bc0bd3036b")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+			(justify left)
+		)
+	)
+	(gr_text "+"
+		(at 155.9 137.1 0)
+		(layer "F.SilkS")
+		(uuid "eecdda1c-b9b3-4b33-b413-6fb4e000efd3")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "UART B"
+		(at 154.14 147.3 0)
+		(layer "F.SilkS")
+		(uuid "efd1a6df-bd5b-4307-9585-576d846f4ebb")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.1)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "ANTENNE"
+		(at 217.93 94.8 90)
+		(layer "F.SilkS")
+		(uuid "efe30a12-26fb-4aaa-a997-452bff22374a")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(gr_text "1"
+		(at 251.23 140.37 0)
+		(layer "F.SilkS")
+		(uuid "f3f02638-9a8e-4d72-87ee-d2a54a89c969")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.2)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "+"
+		(at 177.3 137.1 0)
+		(layer "F.SilkS")
+		(uuid "f6b49073-6553-469e-9fa6-c977c0e12c43")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "Ausgänge"
+		(at 255.36 143.41 90)
+		(layer "F.SilkS")
+		(uuid "f79dbcf2-a370-46b7-82be-de3cbd7bc01e")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.1)
+			)
+		)
+	)
+	(gr_text "RX/TX aus Sicht der Platine"
+		(at 221 129.8 0)
 		(layer "B.SilkS")
-		(uuid "ffb12882-af4e-4ed1-8188-3b87e2891429")
+		(uuid "1306dca2-8c21-40ce-bce1-c7de0db2147d")
 		(effects
 			(font
 				(size 1 1)
@@ -38695,10 +38709,34 @@
 			(justify left mirror)
 		)
 	)
-	(gr_text "RX/TX aus Sicht der Platine"
-		(at 221 129.8 0)
+	(gr_text "PORT B / C: - + TX RX"
+		(at 221 123.2 0)
 		(layer "B.SilkS")
-		(uuid "1306dca2-8c21-40ce-bce1-c7de0db2147d")
+		(uuid "6bc912ef-ea34-4a4f-9876-fcaddcc050c2")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify left mirror)
+		)
+	)
+	(gr_text "PORT A (CRSF): - + RX TX"
+		(at 221 121 0)
+		(layer "B.SilkS")
+		(uuid "c63ab0be-2376-41f6-8630-c88786f288f0")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify left mirror)
+		)
+	)
+	(gr_text "CN2 XT30 3S 9-12,6V: - +"
+		(at 221 125.4 0)
+		(layer "B.SilkS")
+		(uuid "ffb12882-af4e-4ed1-8188-3b87e2891429")
 		(effects
 			(font
 				(size 1 1)
