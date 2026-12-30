@@ -183,6 +183,13 @@ uint16_t soundEinkanalData() { return snd_einkanal_Data; }
 // richtigen Pins setzt soundSetupEarly() (I2SAudio.SetPins)
 XT_I2S_Class I2SAudio(I2S_LRC, I2S_BCLK, I2S_DOUT, I2S_NUM_0);
 
+// v1.44: vor einem gewollten Neustart (RC_Common rc_restart.h) alle Sounds
+// weich ausblenden und warten, bis der Ringpuffer (ca. 50 ms) leer gespielt ist
+void soundQuiet() {
+    I2SAudio.FadeAllSounds();
+    delay(150);
+}
+
 XT_Wav_Class Sound_loop ("/loop.wav");
 XT_Wav_Class Sound_shut ("/shut.wav");
 XT_Wav_Class Sound_start("/start.wav");

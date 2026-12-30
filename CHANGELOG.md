@@ -2,6 +2,13 @@
 
 Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben. v1.14 ist auf der Platine getestet (01.12.2026). Seit v1.17 entsteht das Release für den Web-Flasher automatisch, sobald eine neue Version oben in dieser Datei auf main landet (wie bei den anderen Modulen).
 
+## v1.44 (RC_Common 1.15.0)
+- **Neustart einheitlich (RC_Common 1.15.0).** Neue Taste „Modul neu starten“ im Reiter WLAN und neues Lua-Feld „Neustart“ (Nein/Jetzt, ID 101, wie beim CRSF-Router). Web, Lua, Firmware-Update und Werkseinstellung starten jetzt gleich neu: erst offene Einstellungen (Schalt- und Soundteil) speichern, laufende Sounds weich ausblenden (kein Knacken), dann 0,5 s nach der Antwort neu starten. Bei „Platine“ gibt es jetzt auch den Link „Jetzt neu starten“.
+- **WLAN bleibt nach einem Neustart an.** War das WLAN vor dem Neustart an (auch nur per BOOT-Taste, Lua oder Auto-WLAN), ist es danach sofort wieder an. Vorher war es nach „Jetzt neu starten“ oder einem Update aus, solange ein RC-Signal anlag, und die Seite fand das Modul nicht mehr. Nach Strom aus gilt wie bisher „Dauerhaft an“.
+- Die Seite wartet nach einem Neustart oder Update, bis das Modul wieder antwortet, und lädt dann neu (vorher fest 5 bzw. 15 s).
+- Gilt auch für das RC-Sound-SD (gleiche Firmware).
+- Noch nicht auf Hardware getestet.
+
 ## v1.43 (RC_Common 1.14.1)
 - **Schwelle bei „Modul S8050“ ausgeblendet (RC_Common 1.14.1).** Beim roten Modul wirkt die Schwelle nicht (nass ab 0,1 V fest). Die Zeile „Schwelle“ ist dann in der Weboberfläche und im Lua-Menü ausgeblendet, bei den anderen Versorgungen bleibt sie wie bisher.
 - Noch nicht auf Hardware getestet.

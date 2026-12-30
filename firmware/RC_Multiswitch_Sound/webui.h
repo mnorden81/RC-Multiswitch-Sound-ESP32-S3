@@ -636,11 +636,12 @@ static void handleOutput() {
 // ============================================================
 //  API: /api/restart
 // ============================================================
+// v1.44: RC_Common rc_restart.h - Antwort geht hinaus, 500 ms spaeter
+// speichert rcRestartLoop(), blendet die Sounds aus und startet neu (WLAN-AP
+// bleibt an, wenn er an war)
 static void handleRestart() {
-  storageSave();
     sendOk();
-    delay(200);
-    ESP.restart();
+    rcRestartRequest();
 }
 
 // ============================================================
@@ -737,7 +738,9 @@ void webui_init() {
     // in der .ino. Default AN, siehe Migrations-Default in nvsLoad().
     // v4.00: WifiPin (GPIO13) entfaellt auf den C3/S3-Platinen.
     // v4.01: Umschalten zur Laufzeit per BOOT-Taster (bootButtonCheck() in der .ino).
-    if (g_wifi_always_on) {
+    // v1.44: nach einem gewollten Neustart mit eingeschaltetem AP (Web, Lua,
+    // Update) sofort wieder an (RC_Common rc_restart.h)
+    if (g_wifi_always_on || rcRestartKeepAp()) {
         webui_enableAP();
     }
     webServer.on("/",            HTTP_GET,  []{ rcSendPage(webServer,"text/html",(const uint8_t*)WEBUI_HTML,strlen(WEBUI_HTML)); });   // RC_Common 1.10.2: 3 s Zeitlimit

@@ -788,6 +788,12 @@ select.miss{border-color:var(--red)}
       <span style="color:var(--yellow);font-size:12px;display:block;margin-top:8px">&#9888; W&auml;hrend des Uploads die Spannungsversorgung des Moduls NICHT unterbrechen. Update m&ouml;glichst bei &uuml;ber ESC/Akku bestromtem Modul durchf&uuml;hren, nicht nur &uuml;ber USB – manche USB-Anschl&uuml;sse liefern beim Flash-Schreiben nicht genug Strom, ein dadurch ausgel&ouml;ster Reset bricht den Upload ab. Nach Erfolg startet das Modul automatisch neu, die WLAN-Verbindung bricht dabei kurz ab – das ist normal.</span>
     </div>
     <div class="card">
+      <div class="card-title">Neustart</div>
+      <button class="btn btn-ghost btn-sm" onclick="rcRestart('restart-msg')">&#8635; Modul neu starten</button>
+      <div id="restart-msg" style="margin-top:8px;font-size:12px"></div>
+      <span style="color:var(--sub);font-size:12px;display:block;margin-top:8px">Speichert offene Einstellungen, blendet laufende Sounds aus und startet das Modul neu (auch im Lua-Men&uuml;: &bdquo;Neustart&ldquo;). Ein eingeschaltetes WLAN ist danach sofort wieder an, die Seite l&auml;dt neu, sobald das Modul antwortet.</span>
+    </div>
+    <div class="card">
       <div class="card-title">Werkseinstellungen</div>
       <div id="rc-factory"></div>
     </div>
@@ -1418,12 +1424,7 @@ async function onRcChange(){
     body:JSON.stringify({rc_system:newRc})});
   const hint=$('rc-hint');
   if(needsRestart){
-    api('/api/restart',{method:'POST'});
-    let s=5; hint.style.color='var(--yellow)';
-    const t=setInterval(()=>{
-      hint.textContent='Neustart… Verbinde in '+s+'s';
-      if(--s<0){clearInterval(t);window.location.reload();}
-    },1000);
+    rcRestart(hint);   // v1.44: wartet, bis das Modul wieder antwortet
   } else {
     hint.textContent='Gespeichert.'; hint.style.color='var(--green)';
     setTimeout(()=>{hint.textContent='';},2000);
@@ -1486,14 +1487,9 @@ async function onPortChange(){
   h.innerHTML='Gespeichert, wirkt nach Neustart. <a href="#" onclick="restartForPorts();return false">Jetzt neu starten</a>';
   h.style.color='var(--green)';
 }
-function restartForPorts(){
-  api('/api/restart',{method:'POST'});
-  let s=5; const h=$('port-hint'); h.style.color='var(--yellow)';
-  const t=setInterval(()=>{
-    h.textContent='Neustart… Verbinde in '+s+'s';
-    if(--s<0){clearInterval(t);window.location.reload();}
-  },1000);
-}
+// v1.44: gemeinsamer Neustart (rc_common.js): Seite laedt neu, sobald das
+// Modul wieder antwortet; ein eingeschaltetes WLAN bleibt an
+function restartForPorts(){ rcRestart($('port-hint')); }
 async function onAdrChange(){
   await api('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({modul_adress:parseInt($('sel-adr').value)})});
@@ -2544,7 +2540,7 @@ loadSoundFileStatus(); // Datei-Status initial laden (Tab "Motor" ist beim Start
     $('k-led-help').textContent=fixed?('Status-LED fest an IO'+c.led_fixed+' (S3-Zero).'):'Bleibt die Status-LED dunkel, auf IO38 umstellen. Wirkt nach einem Neustart.';
     var outs=(c.has_outputs!==false);
     ['tab-btn-outputs','tile-grid','ov-release'].forEach(function(i){var e=$(i);if(e)e.style.display=outs?'':'none';});
-    if(c.board!==c.board_boot) $('k-board-help').textContent='Neue Platine gespeichert: bitte neu starten.';});};
+    if(c.board!==c.board_boot) $('k-board-help').innerHTML='Neue Platine gespeichert, wirkt nach Neustart. <a href="#" onclick="rcRestart(\'k-board-help\');return false">Jetzt neu starten</a>';});};
   window.saveKombi=function(){var b=+document.getElementById('k-board').value;
     fetch('/api/config',{method:'POST',body:JSON.stringify({board:b,led_pin:+document.getElementById('k-led').value})})
     .then(function(){toast('Gespeichert, wirkt nach Neustart');loadKombi();});};

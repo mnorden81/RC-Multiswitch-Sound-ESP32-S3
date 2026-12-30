@@ -82,6 +82,7 @@ void soundMarkDirty();
 extern bool soundLuaInWrite;
 void soundLoadConfig();
 void soundSaveNow();           // sofort (Neustart, /api/save)
+void soundQuiet();             // v1.44: vor dem Neustart alle Sounds weich ausblenden
 void soundSavePending();       // aus loop()
 void soundResetConfig();       // Werkseinstellung des Soundteils
 void soundWipeFiles();         // v1.20: alle WAV-Dateien auf der SD loeschen (Werkseinstellung mit Haken)

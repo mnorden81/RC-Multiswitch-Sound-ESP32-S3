@@ -317,6 +317,7 @@ public:
 	void StopAllSounds();
 	void Stop(XT_PlayListItem_Class *Sound);
 	void StopFade(XT_PlayListItem_Class *Sound); // v1.26: weich ausblenden statt hart abschneiden
+	void FadeAllSounds(); // Neustart (RC_Common rc_restart.h): alle Sounds weich ausblenden
 	bool AlreadyPlaying(XT_PlayListItem_Class *Item);
 	void RemoveFromPlayList(XT_PlayListItem_Class *ItemToRemove);
 
