@@ -326,7 +326,7 @@ char        g_device_name[24]   = "MS-Sound S3";    // Geraetename im TBS Agent 
 // sondern erst nach g_wifi_auto_timeout Sekunden OHNE gueltiges RC-Signal -
 // bei normal gebundenem Sender bleibt WLAN also weiterhin aus, anders als
 // beim Soundmodul, das WLAN dort unabhaengig vom RC-Signal sofort startet.
-bool     g_wifi_auto         = true;
+bool     g_wifi_auto         = false;   // v1.44: ab Werk aus (alle Module gleich), gespeicherte Werte bleiben
 uint16_t g_wifi_auto_timeout = 60;   // Sekunden, gueltiger Bereich 5-240
 
 // WLAN dauerhaft aktiv (NEU v2.02, uebernommen aus dem Soundmodul-Projekt
@@ -553,7 +553,7 @@ void nvsReset() {
     strncpy(g_wifi_pass,   "123456789",   sizeof(g_wifi_pass)-1);
     strncpy(g_wifi_ip,     "192.168.1.1", sizeof(g_wifi_ip)-1);
     strncpy(g_device_name, BOARD_HAS_OUTPUTS ? "MS-Sound S3" : "Sound-SD S3", sizeof(g_device_name)-1);   // v1.22
-    g_wifi_auto = true; g_wifi_auto_timeout = 60;    // NEU v2.00, Default AN seit v2.01
+    g_wifi_auto = false; g_wifi_auto_timeout = 60;   // v1.44: Default AUS (bis v1.43 AN)
     g_wifi_always_on = true;                         // NEU v2.02
     for (int i = 0; i < 2; i++) { g_port_role[i] = UROLE_CRSF; g_port_baud[i] = uartRoleDefaultBaud(UROLE_CRSF); }  // v4.05
     nvsSave();

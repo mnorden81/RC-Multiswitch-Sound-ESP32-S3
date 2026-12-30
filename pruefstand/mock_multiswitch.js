@@ -14,7 +14,7 @@ PST.register('mock_multiswitch', function (variant, ctx) {
       ek_gadr0: 255, ek_gadr1: 255, sbus_gch0: 999, sbus_gch1: 999, sbus_gmode0: 0, sbus_gmode1: 0,
       ek_gadr2: 255, sbus_gch2: 999, sbus_gmode2: 0,   // MKan-Gruppe 3 (RC-Multiswitch-Sound ab v1.18)
       dnam: 'MultiSwitch', ssid: 'MultiSwitch', pass: '123456789', ip: '192.168.4.1',
-      wifi_auto: true, wifi_auto_timeout: 60, wifi_always_on: true,
+      wifi_auto: false, wifi_auto_timeout: 60, wifi_always_on: true,
       portb_role: 1, portc_role: 1, portb_baud: 420000, portc_baud: 420000,
       board: 0, funk_id: 1, funk_ch: 1, funk_pwr: 20, funk_rate: 10, funk_back: true, funk_uid: '',
       led_rgb: true,
