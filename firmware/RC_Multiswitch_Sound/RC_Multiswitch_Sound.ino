@@ -92,6 +92,7 @@
 #include "src/RC_Common/funk_link.h"       // v1.10: Funk (ESP-NOW)
 #include "src/RC_Common/factory_reset.h"   // v1.20: Werkseinstellung
 #include "src/RC_Common/leak_sensor.h"     // v1.23: Leckagesensor
+#include "src/RC_Common/rc_restart.h"      // v1.44: einheitlicher Neustart
 #include "sound.h"                          // Soundteil (Sound-Basis v7.21)
 #include "usb_drive.h"                      // v1.04: SD-Karte als USB-Laufwerk
 
@@ -99,8 +100,8 @@
 // "Version", Version (Zahl) als CRSF "Parameter Version Number" und in der
 // Web-UI. Der static_assert verhindert, dass beide auseinanderlaufen
 // (bis v1.14 stand im Lua fest "v1.11").
-#define FW_VERSION "1.43"
-constexpr uint16_t Version = 143; // 1.43 - CRSF Parameter Version Number
+#define FW_VERSION "1.44"
+constexpr uint16_t Version = 144; // 1.44 - CRSF Parameter Version Number
 // v1.36: RC-System 3 (HoTT SBUS) entfernt (Einkanal rechnete bei HoTT nicht
 //        um). Gespeicherte 3 wird beim Laden zu 0 (FrSky).
 // v1.27: Soundausgabe auf den neuen I2S-Treiber (driver/i2s_std.h).
@@ -325,7 +326,7 @@ char        g_device_name[24]   = "MS-Sound S3";    // Geraetename im TBS Agent 
 // sondern erst nach g_wifi_auto_timeout Sekunden OHNE gueltiges RC-Signal -
 // bei normal gebundenem Sender bleibt WLAN also weiterhin aus, anders als
 // beim Soundmodul, das WLAN dort unabhaengig vom RC-Signal sofort startet.
-bool     g_wifi_auto         = true;
+bool     g_wifi_auto         = false;   // v1.44: ab Werk aus (alle Module gleich), gespeicherte Werte bleiben
 uint16_t g_wifi_auto_timeout = 60;   // Sekunden, gueltiger Bereich 5-240
 
 // WLAN dauerhaft aktiv (NEU v2.02, uebernommen aus dem Soundmodul-Projekt
@@ -552,7 +553,7 @@ void nvsReset() {
     strncpy(g_wifi_pass,   "123456789",   sizeof(g_wifi_pass)-1);
     strncpy(g_wifi_ip,     "192.168.1.1", sizeof(g_wifi_ip)-1);
     strncpy(g_device_name, BOARD_HAS_OUTPUTS ? "MS-Sound S3" : "Sound-SD S3", sizeof(g_device_name)-1);   // v1.22
-    g_wifi_auto = true; g_wifi_auto_timeout = 60;    // NEU v2.00, Default AN seit v2.01
+    g_wifi_auto = false; g_wifi_auto_timeout = 60;   // v1.44: Default AUS (bis v1.43 AN)
     g_wifi_always_on = true;                         // NEU v2.02
     for (int i = 0; i < 2; i++) { g_port_role[i] = UROLE_CRSF; g_port_baud[i] = uartRoleDefaultBaud(UROLE_CRSF); }  // v4.05
     nvsSave();
@@ -879,7 +880,8 @@ static constexpr uint8_t BOARD_FI         = 82;   // v1.22: Platine (Ordner Glob
 static constexpr uint8_t LEAK_FI          = 83;   // v1.23: Leckagesensor (83-88, Ordner UART B/C)
 static constexpr uint8_t FS_FI            = 89;   // v1.24: PWM Kanal, Failsafe, Leck-Aktion (89-93), Leck Nachlauf (94)
 static constexpr uint8_t LEAK2_FI         = 95;   // v1.42: Leckagesensor UART C (95-100)
-static constexpr uint8_t CRSF_PARAM_COUNT = 100;
+static constexpr uint8_t RESTART_FI       = 101;  // v1.44: Neustart (Hauptmenue)
+static constexpr uint8_t CRSF_PARAM_COUNT = 101;
 static LuaItem luaItems[CRSF_PARAM_COUNT + 1];
 static LuaMenu luaMenu(luaItems, CRSF_PARAM_COUNT + 1);
 
@@ -962,6 +964,10 @@ static void    luaSetLedRgb(uint8_t, uint8_t v) { g_led_rgb = (v == 0); nvsSave(
 // v1.22: Platine (wirkt nach Neustart), Ordner Ausgaenge nur mit Ausgaengen
 static uint8_t luaGetBoard(uint8_t)            { return g_board; }
 static void    luaSetBoard(uint8_t, uint8_t v) { g_board = boardClamp(v); boardSave(); }
+// v1.44: Lua "Neustart" (RC_Common rc_restart.h): speichert und startet 500 ms
+// spaeter neu, ein eingeschaltetes WLAN bleibt an
+static uint8_t luaGetRestart(uint8_t)            { return rcRestartPending() ? 1 : 0; }
+static void    luaSetRestart(uint8_t, uint8_t v) { if (v) rcRestartRequest(); }
 static void luaHideNoOutputs(uint8_t, LuaView& v, char*) { if (!BOARD_HAS_OUTPUTS) v.hidden = true; }
 static char luaVersionText[32];
 
@@ -1286,7 +1292,7 @@ static void buildLuaMenu() {
     // v1.22: Platine, eigene ID hinten, angezeigt im Ordner "Global"
     m.select(BOARD_FI, 2, "Platine (Neustart)", "Multiswitch-Sound;RC-Sound-SD", luaGetBoard, luaSetBoard);
     // v1.23: Leckagesensor im Ordner UART B/C (RC_Common, 6 IDs)
-    static_assert(BOARD_FI + 1 == LEAK_FI && LEAK_FI + LEAK_LUA_FIELDS == FS_FI && FS_FI + 5 + 1 == LEAK2_FI && LEAK2_FI + LEAK_LUA_FIELDS - 1 == CRSF_PARAM_COUNT,
+    static_assert(BOARD_FI + 1 == LEAK_FI && LEAK_FI + LEAK_LUA_FIELDS == FS_FI && FS_FI + 5 + 1 == LEAK2_FI && LEAK2_FI + LEAK_LUA_FIELDS == RESTART_FI && RESTART_FI == CRSF_PARAM_COUNT,
                   "Lua-Feldnummern nicht lueckenlos");
     leakLuaAdd(m, LEAK_FI, 20, &LEAK_HOOKS, 0, 'B');
     leakLuaAdd(m, LEAK2_FI, 20, &LEAK2_HOOKS, 1, 'C');   // v1.42: zweiter Fuehler an UART C
@@ -1297,6 +1303,8 @@ static void buildLuaMenu() {
     m.select(FS_FI + 3, A, "Bei Leck", LK_MODE_OPTIONS, luaGetSelLkMode, luaSetSelLkMode)->view = luaViewSelLkMode;
     m.u8(FS_FI + 4, A, "Leck PWM", 0, 255, "", luaGetSelLkPwm, luaSetSelLkPwm)->view = luaViewSelLkPwm;
     m.u8(FS_FI + 5, 20, "Leck Nachlauf", 0, 250, "s", luaGetLeakRun, luaSetLeakRun)->view = luaViewLeakRun;
+    // v1.44: Neustart (wie CRSF-Router), wirkt 500 ms nach der Antwort
+    m.select(RESTART_FI, 0, "Neustart", "Nein;Jetzt", luaGetRestart, luaSetRestart);
 }
 
 // ======== Webinterface ==========================================
@@ -1307,6 +1315,11 @@ static void buildLuaMenu() {
 
 static bool leakActionActive(unsigned long now);   // v1.24, fuer /api/status
 #include "webui.h"
+
+// v1.44: einheitlicher Neustart (RC_Common rc_restart.h): vorher speichern
+// (Schalt- und Soundteil), Sounds weich ausblenden; war der WLAN-AP an, ist
+// er danach sofort wieder an (webui_init()).
+static const RcRestartConfig RESTART_CFG = {storageSave, soundQuiet, webui_isApActive};
 
 // ======== WLAN-Auto-Failsafe (NEU v2.00) ========================
 // Schaltet NUR ein, nie automatisch wieder aus: einmal aktiviertes WLAN
@@ -1516,6 +1529,7 @@ void setup() {
     nvsLoad();
     soundLoadConfig();   // v1.00: Soundteil (NVS "snd")
     rcFactoryBegin(FACTORY_CFG);   // v1.20
+    rcRestartBegin(RESTART_CFG);   // v1.44: liest den WLAN-Merker vom letzten Neustart
 
     // v1.39: SD-Karte, Motor-Dateien und Sound-Puffer ganz am Anfang, vor Funk
     // und WLAN (wie Sound-Basis v7.52): Der Funk startete mit 20 dBm vor dem
@@ -1607,6 +1621,7 @@ void setup() {
 void loop() {
 
     rcFactoryLoop();     // v1.20: Werkseinstellung/Rueckholen, startet danach neu
+    rcRestartLoop();     // v1.44: Neustart aus Web/Lua, 500 ms nach der Antwort
     nvsProcessPending();
     wifiFailsafeCheck(); // NEU v2.00 - unbedingt am Loop-Anfang, damit auch der SBUS-Failsafe-Fruehausstieg unten ihn nicht ueberspringt
     bootButtonCheck();   // NEU v4.01 - aus demselben Grund am Loop-Anfang
