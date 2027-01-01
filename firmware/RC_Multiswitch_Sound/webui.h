@@ -543,15 +543,14 @@ static void handleOutput() {
     }
     int pwm_old = pwm_wert[ch];
     if (webJsonInt(body, "pwm", val)) {
-      bool validPwm = (val >= 0 && val <= 255) || (val >= 300 && val <= 315);
+      bool validPwm = (val >= 0 && val <= 255) || (val >= 300 && val <= 315) || (val >= 400 && val <= 407);   // v1.45: MWprop 400-407
       if (validPwm && val != pwm_wert[ch]) {
         pwm_wert[ch] = val;
         changed = true;
       }
     }
     // MWprop aktiviert -> Ausgang automatisch einschalten
-    if (pwm_wert[ch] >= 200 && pwm_wert[ch] <= 207 &&
-        !(pwm_old >= 200 && pwm_old <= 207)) {
+    if (isMwProp(pwm_wert[ch]) && !isMwProp(pwm_old)) {
         einkanal_Data |= (1 << ch);
     }
     if (webJsonInt(body, "mode", val)) {
@@ -570,7 +569,7 @@ static void handleOutput() {
       }
     }
     if (webJsonInt(body, "pwm2", val)) {
-      bool validPwm = (val >= 0 && val <= 255) || (val >= 300 && val <= 315);
+      bool validPwm = (val >= 0 && val <= 255) || (val >= 300 && val <= 315) || (val >= 400 && val <= 407);   // v1.45: MWprop 400-407
       if (validPwm && val != pwm_wert2[ch]) {
         pwm_wert2[ch] = val;
         changed = true;
@@ -592,7 +591,7 @@ static void handleOutput() {
       }
     }
     if (webJsonInt(body, "pwm3", val)) {
-      bool validPwm = (val >= 0 && val <= 255) || (val >= 300 && val <= 315);
+      bool validPwm = (val >= 0 && val <= 255) || (val >= 300 && val <= 315) || (val >= 400 && val <= 407);   // v1.45: MWprop 400-407
       if (validPwm && val != pwm_wert3[ch]) {
         pwm_wert3[ch] = val;
         changed = true;
