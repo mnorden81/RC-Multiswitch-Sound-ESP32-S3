@@ -1056,13 +1056,13 @@ function buildSlotConfigHtml(slot,i,kanalVal,modeVal,pwmVal,isCrsf){
   // PWM-Quelle: MWprop nur bei CRSF
   // v1.24: zusaetzlich "RC-Kanal 1-16" (Helligkeit folgt Poti/Schieber, 300-315)
   const pwm=pwmVal;
-  const isMW=(pwm>=200&&pwm<=207);
+  const isMW=(pwm>=400&&pwm<=407);   // v1.45: MWprop 400-407
   const isCh=(pwm>=300&&pwm<=315);
   const isFest=!isMW&&!isCh;
   let pHtml=`<select id="sel-pwm-src${slot}" style="width:100%" onchange="saveOutPwmSrc(${slot})">`;
   pHtml+=`<option value="255"${isFest?' selected':''}>Festwert (0-255)</option>`;
   if(isCrsf){
-    pHtml+=`<option value="${200+i}"${isMW?' selected':''}>MWprop (Kanal=${i+1}, auto)</option>`;
+    pHtml+=`<option value="${400+i}"${isMW?' selected':''}>MWprop (Kanal=${i+1}, auto)</option>`;
   }
   for(let c=0;c<16;c++) pHtml+=`<option value="${300+c}"${pwm===300+c?' selected':''}>RC-Kanal ${c+1} (Poti/Schieber)</option>`;
   pHtml+='</select>';
@@ -1623,6 +1623,7 @@ function importConfigFile(file){
   // feuert bei unveraendertem value nicht erneut).
   $('cfg-import-file').value='';
 }
+const MWPROP_NEU_AB=145;   // v1.45: ab dieser Version MWprop 400-407
 async function importConfigData(data){
   // v4.06: bisherigen Stand vorher automatisch im Flash sichern
   await rcBackupSnapshot(collectConfig);
@@ -1643,8 +1644,14 @@ async function importConfigData(data){
       funk_id:s.funk_id, funk_ch:s.funk_ch, funk_pwr:s.funk_pwr, funk_rate:s.funk_rate, funk_back:s.funk_back,   // v1.10
       leak_run:s.leak_run   // v1.24
     })});
+  // v1.45: MWprop liegt auf 400-407. Dateien von aelteren Versionen
+  // (MWprop 200-207) beim Import umrechnen.
+  const vm=/v(\d+)\.(\d+)/.exec(data.version||'');
+  const altMw=!vm||(+vm[1]*100+ +vm[2])<MWPROP_NEU_AB;
+  const mw=p=>(altMw&&p>=200&&p<=207)?p+200:p;
   for(const o of (data.outputs||[])){
     if(o.ch===undefined) continue;
+    o.pwm=mw(o.pwm); o.pwm2=mw(o.pwm2); o.pwm3=mw(o.pwm3);
     await api('/api/output',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({ch:o.ch,kanal:o.kanal,pwm:o.pwm,mode:o.mode,name:o.name,
         kanal2:o.kanal2,pwm2:o.pwm2,mode2:o.mode2,     // NEU V3.10

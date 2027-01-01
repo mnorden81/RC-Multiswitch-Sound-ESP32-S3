@@ -2,6 +2,11 @@
 
 Die Version wird bei jeder Änderung erhöht, weil sie als CRSF „Parameter Version Number“ an den Sender geht. Neueste Version oben. v1.14 ist auf der Platine getestet (01.12.2026). Seit v1.17 entsteht das Release für den Web-Flasher automatisch, sobald eine neue Version oben in dieser Datei auf main landet (wie bei den anderen Modulen).
 
+## v1.45 (RC_Common 1.15.0)
+- **Fix: PWM-Festwert 200–207 ließ sich nicht einstellen** (wie Multiswitch v5.28). Die Firmware merkte sich „MWprop“ als PWM-Wert 200–207. Ein Festwert in diesem Bereich (im Lua oder mit dem Schieber der Weboberfläche, der in 5er-Schritten auf 200 und 205 landet) schaltete den Ausgang deshalb unbemerkt auf MWprop um: Das Lua-Feld „PWM Festwert“ verschwand, der Ausgang blieb dauernd an und folgte MWprop. MWprop liegt jetzt auf 400–407, alle Festwerte 0–255 sind frei.
+- Gespeicherte Einstellungen werden beim ersten Start einmal umgerechnet (MWprop bleibt MWprop). Konfigurationsdateien und Flash-Sicherungen älterer Versionen werden beim Import ebenso umgerechnet.
+- Noch nicht auf Hardware getestet.
+
 ## v1.44 (RC_Common 1.15.0)
 - **Neustart einheitlich (RC_Common 1.15.0).** Neue Taste „Modul neu starten“ im Reiter WLAN und neues Lua-Feld „Neustart“ (Nein/Jetzt, ID 101, wie beim CRSF-Router). Web, Lua, Firmware-Update und Werkseinstellung starten jetzt gleich neu: erst offene Einstellungen (Schalt- und Soundteil) speichern, laufende Sounds weich ausblenden (kein Knacken), dann 0,5 s nach der Antwort neu starten. Bei „Platine“ gibt es jetzt auch den Link „Jetzt neu starten“.
 - **WLAN bleibt nach einem Neustart an.** War das WLAN vor dem Neustart an (auch nur per BOOT-Taste, Lua oder Auto-WLAN), ist es danach sofort wieder an. Vorher war es nach „Jetzt neu starten“ oder einem Update aus, solange ein RC-Signal anlag, und die Seite fand das Modul nicht mehr. Nach Strom aus gilt wie bisher „Dauerhaft an“.
