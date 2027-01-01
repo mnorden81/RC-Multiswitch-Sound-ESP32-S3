@@ -100,8 +100,8 @@
 // "Version", Version (Zahl) als CRSF "Parameter Version Number" und in der
 // Web-UI. Der static_assert verhindert, dass beide auseinanderlaufen
 // (bis v1.14 stand im Lua fest "v1.11").
-#define FW_VERSION "1.45"
-constexpr uint16_t Version = 145; // 1.45 - CRSF Parameter Version Number
+#define FW_VERSION "1.46"
+constexpr uint16_t Version = 146; // 1.46 - CRSF Parameter Version Number
 // v1.45: MWprop auf pwm_wert 400-407 (vorher 200-207), Festwert 200-207 schaltete
 //        sonst unbemerkt auf MWprop um (Lua-Feld "PWM Festwert" verschwand).
 // v1.36: RC-System 3 (HoTT SBUS) entfernt (Einkanal rechnete bei HoTT nicht
